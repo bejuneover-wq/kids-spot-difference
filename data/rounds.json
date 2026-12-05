@@ -1,0 +1,229 @@
+{
+  "rounds": [
+    {
+      "id": "beach",
+      "name": "바닷가",
+      "a": "img/beach_a.svg",
+      "b": "img/beach_b.svg",
+      "w": 1200,
+      "h": 900,
+      "diffs": [
+        {
+          "x": 1010,
+          "y": 350,
+          "r": 100,
+          "label": "등대 줄무늬",
+          "easy": true
+        },
+        {
+          "x": 625,
+          "y": 400,
+          "r": 85,
+          "label": "돛 색깔",
+          "easy": true
+        },
+        {
+          "x": 560,
+          "y": 770,
+          "r": 62,
+          "label": "비치볼",
+          "easy": true
+        },
+        {
+          "x": 860,
+          "y": 262,
+          "r": 52,
+          "label": "갈매기",
+          "easy": false
+        },
+        {
+          "x": 210,
+          "y": 848,
+          "r": 45,
+          "label": "조개",
+          "easy": false
+        }
+      ]
+    },
+    {
+      "id": "farm",
+      "name": "농장",
+      "a": "img/farm_a.svg",
+      "b": "img/farm_b.svg",
+      "w": 1200,
+      "h": 900,
+      "diffs": [
+        {
+          "x": 260,
+          "y": 540,
+          "r": 95,
+          "label": "헛간 문 색깔",
+          "easy": true
+        },
+        {
+          "x": 735,
+          "y": 640,
+          "r": 125,
+          "label": "트랙터 색깔",
+          "easy": true
+        },
+        {
+          "x": 300,
+          "y": 778,
+          "r": 92,
+          "label": "양",
+          "easy": true
+        },
+        {
+          "x": 1095,
+          "y": 455,
+          "r": 42,
+          "label": "사과",
+          "easy": false
+        },
+        {
+          "x": 1085,
+          "y": 790,
+          "r": 48,
+          "label": "오리",
+          "easy": false
+        }
+      ]
+    },
+    {
+      "id": "sea",
+      "name": "바닷속",
+      "a": "img/sea_a.svg",
+      "b": "img/sea_b.svg",
+      "w": 1200,
+      "h": 900,
+      "diffs": [
+        {
+          "x": 420,
+          "y": 330,
+          "r": 120,
+          "label": "거북 등껍질 색깔",
+          "easy": true
+        },
+        {
+          "x": 800,
+          "y": 240,
+          "r": 100,
+          "label": "해파리",
+          "easy": true
+        },
+        {
+          "x": 600,
+          "y": 755,
+          "r": 95,
+          "label": "보물 상자 색깔",
+          "easy": true
+        },
+        {
+          "x": 272,
+          "y": 560,
+          "r": 52,
+          "label": "물고기",
+          "easy": false
+        },
+        {
+          "x": 1110,
+          "y": 390,
+          "r": 80,
+          "label": "해마 색깔",
+          "easy": false
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "name": "우주",
+      "a": "img/space_a.svg",
+      "b": "img/space_b.svg",
+      "w": 1200,
+      "h": 900,
+      "diffs": [
+        {
+          "x": 980,
+          "y": 210,
+          "r": 165,
+          "label": "행성 고리",
+          "easy": true
+        },
+        {
+          "x": 300,
+          "y": 345,
+          "r": 120,
+          "label": "비행접시",
+          "easy": true
+        },
+        {
+          "x": 450,
+          "y": 118,
+          "r": 90,
+          "label": "별똥별",
+          "easy": true
+        },
+        {
+          "x": 620,
+          "y": 360,
+          "r": 50,
+          "label": "로켓 창문 색깔",
+          "easy": false
+        },
+        {
+          "x": 950,
+          "y": 706,
+          "r": 52,
+          "label": "외계인 눈",
+          "easy": false
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "name": "생일 파티",
+      "a": "img/party_a.svg",
+      "b": "img/party_b.svg",
+      "w": 1200,
+      "h": 900,
+      "diffs": [
+        {
+          "x": 960,
+          "y": 260,
+          "r": 92,
+          "label": "풍선 색깔",
+          "easy": true
+        },
+        {
+          "x": 1010,
+          "y": 742,
+          "r": 110,
+          "label": "고양이",
+          "easy": true
+        },
+        {
+          "x": 236,
+          "y": 690,
+          "r": 100,
+          "label": "리본 색깔",
+          "easy": true
+        },
+        {
+          "x": 648,
+          "y": 318,
+          "r": 42,
+          "label": "촛불",
+          "easy": false
+        },
+        {
+          "x": 450,
+          "y": 200,
+          "r": 62,
+          "label": "시계 바늘",
+          "easy": false
+        }
+      ]
+    }
+  ]
+}

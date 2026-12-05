@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7cc8f5">
+<meta name="mobile-web-app-capable" content="yes">
+<title>지구 한 바퀴</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div id="app">
+  <div id="board">
+    <div id="center">
+      <div id="turn"><img id="tav" alt=""><span id="tname"></span></div>
+      <div id="dice"><div class="dwrap"><div class="die" id="d1"></div></div><div class="dwrap"><div class="die" id="d2"></div></div></div>
+      <div id="sum"></div>
+      <button id="roll" disabled>굴리기!</button>
+      <div id="msg"></div>
+    </div>
+    <div id="pawns"></div>
+    <div id="modal" hidden></div>
+  </div>
+  <div id="side">
+    <div id="bar">
+      <button class="ib" id="bHome" title="처음 화면"><img src="../img/fluent/house.png" alt=""></button>
+      <button class="ib" id="bRules" title="규칙">규칙</button>
+      <button class="ib" id="bSound" title="소리"></button>
+    </div>
+    <div id="players"></div>
+  </div>
+</div>
+<div id="fly"></div>
+<div id="screen" hidden></div>
+<script src="board.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/auto/.test(location.search)) {
+  const had = !!navigator.serviceWorker.controller;
+  let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+  addEventListener('load', () => navigator.serviceWorker.register('../sw.js').then(r => r.update()).catch(() => {}));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+}
+</script>
+</body>
+</html>

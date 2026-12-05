@@ -244,12 +244,13 @@ class Title extends Base {
     const hid = HSETS.length > 0, hcount = HSETS.reduce((t, s) => t + s.puzzles.length, 0);
     txt(this, tx, ty, hid ? '그림 찾기 놀이' : '틀린 그림 찾기', ts);
     txt(this, tx, ty + ts * 0.85, hid ? '틀린 그림 · 숨은 그림' : '두 그림에서 다른 곳을 콕!', ts * 0.36);
-    const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(hid ? 104 * u : 118 * u, H * (hid ? 0.12 : 0.14)), g2 = gap * (hid ? 0.7 : 1);
-    const by = land ? H * (hid ? 0.46 : 0.53) : H * (hid ? 0.64 : 0.7);
+    const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(hid ? 92 * u : 118 * u, H * (hid ? 0.105 : 0.14)), g2 = gap * (hid ? 0.7 : 1);
+    const by = land ? H * (hid ? 0.42 : 0.53) : H * (hid ? 0.625 : 0.7);
     const go = mode => { save.mode = mode; persist(); this.goFull(); say(mode === 'easy' ? '다섯 살 모드! 어디로 가 볼까?' : '일곱 살 모드! 어디로 가 볼까?'); this.scene.start('map'); };
     button(this, tx, by, bw, bh, hid ? '틀린 그림 · 5살' : '5살 · 쉬워요', { fill: C.teal, sub: '잘 보이는 다른 곳 3개', onClick: () => go('easy') });
     button(this, tx, by + bh + g2, bw, bh, hid ? '틀린 그림 · 7살' : '7살 · 도전!', { fill: C.red, sub: '작은 것까지 모두 찾기', onClick: () => go('normal') });
     if (hid) button(this, tx, by + (bh + g2) * 2, bw, bh, '숨은 그림 · 7살', { fill: C.purple, sub: `그림 ${hcount}장, 숨은 물건 찾기`, onClick: () => { this.goFull(); say('숨은 그림 찾기! 어디로 가 볼까?'); this.scene.start('map', { hidden: true }); } });
+    if (hid) button(this, tx, by + (bh + g2) * 3, bw, bh, '지구 한 바퀴', { fill: 0x2f86f6, sub: '나라 사고 통행료 받는 보드게임', onClick: () => { hush(); location.href = 'board/'; } });
     const sb = 76 * u;
     this.soundBtn(W - gap - sb / 2, gap + sb / 2, sb);
     if (this.scale.fullscreen.available) button(this, W - gap * 2 - sb * 1.5, gap + sb / 2, sb, sb, '', { fill: C.card, icon: ICON.full(C.ink), onClick: () => this.scale.toggleFullscreen() });

@@ -9,6 +9,7 @@ import { PACK as P2 } from './scenes2.mjs';
 import { PACK3 } from './scenes3.mjs';
 import { PUZZLES, iconSvg } from './hidden.mjs';
 import { PUZZLES2 } from './hidden2.mjs';
+import { PUZZLES3 } from './hidden3.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const img = path.join(root, 'img');
@@ -51,7 +52,13 @@ const out = (id, body, items) => {
   return { img: `img/hidden/${id}.svg`, w: W, h: H, items: items.map(it => ({ ...it, icon: FL[it.type] ? `img/fluent/${FL[it.type]}.png` : `img/hidden/icon_${it.type}.svg` })) };
 };
 // 앞에 있는 묶음이 먼저 보인다
-const sets = [
+const fl = k => { if (!fs.existsSync(path.join(img, 'fluent', k + '.png'))) throw new Error('missing fluent ' + k); return `img/fluent/${k}.png`; };
+const set3 = { id: 'h3', name: '숨은 그림 3 · 3D', hard: true, puzzles: PUZZLES3.map(p => {
+  fs.writeFileSync(path.join(hdir, `${p.id}_bg.svg`), svg(p.bg));
+  p.sprites.forEach(s => fl(s.k));
+  return { id: p.id, name: p.name, w: W, h: H, comp: { bg: `img/hidden/${p.id}_bg.svg`, a: p.sprites }, items: p.items.map(it => ({ ...it, icon: fl(it.type) })) };
+}) };
+const sets = [set3,
   { id: 'h2', name: '숨은 그림 2 · 어려움', hard: true, puzzles: PUZZLES2.map(p => ({ id: p.id, name: p.name, ...out(p.id, p.body, p.items) })) },
   { id: 'h1', name: '숨은 그림 1', puzzles: PUZZLES.map(p => ({ id: p.id, name: p.name, ...out(p.id, p.draw(), p.items) })) },
 ];

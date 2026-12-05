@@ -1,6 +1,5931 @@
 {
   "sets": [
     {
+      "id": "h3",
+      "name": "숨은 그림 3 · 3D",
+      "hard": true,
+      "puzzles": [
+        {
+          "id": "h3_toybox",
+          "name": "장난감 더미",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_toybox_bg.svg",
+            "a": [
+              {
+                "k": "basketball",
+                "x": 493,
+                "y": 443,
+                "s": 111,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "yo_yo",
+                "x": 631,
+                "y": 549,
+                "s": 91,
+                "rot": 24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "musical_note",
+                "x": 838,
+                "y": 400,
+                "s": 69,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 164,
+                "y": 296,
+                "s": 99,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "locomotive",
+                "x": 577,
+                "y": 696,
+                "s": 118,
+                "rot": 13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sauropod",
+                "x": 487,
+                "y": 617,
+                "s": 92,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "trophy",
+                "x": 531,
+                "y": 368,
+                "s": 80,
+                "rot": 0,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "confetti_ball",
+                "x": 319,
+                "y": 278,
+                "s": 83,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 659,
+                "y": 736,
+                "s": 73,
+                "rot": -30,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 281,
+                "y": 773,
+                "s": 71,
+                "rot": 15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "basketball",
+                "x": 558,
+                "y": 625,
+                "s": 75,
+                "rot": -6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ribbon",
+                "x": 1038,
+                "y": 139,
+                "s": 71,
+                "rot": -16,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "automobile",
+                "x": 1125,
+                "y": 398,
+                "s": 85,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 493,
+                "y": 740,
+                "s": 71,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 723,
+                "y": 806,
+                "s": 98,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "artist_palette",
+                "x": 1137,
+                "y": 311,
+                "s": 93,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "kite",
+                "x": 590,
+                "y": 141,
+                "s": 102,
+                "rot": -2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "confetti_ball",
+                "x": 373,
+                "y": 115,
+                "s": 109,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "party_popper",
+                "x": 1058,
+                "y": 309,
+                "s": 104,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "flying_disc",
+                "x": 150,
+                "y": 655,
+                "s": 78,
+                "rot": 14,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "artist_palette",
+                "x": 915,
+                "y": 826,
+                "s": 83,
+                "rot": 4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "light_bulb",
+                "x": 1034,
+                "y": 413,
+                "s": 70,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "robot",
+                "x": 118,
+                "y": 750,
+                "s": 70,
+                "rot": -27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "confetti_ball",
+                "x": 740,
+                "y": 302,
+                "s": 93,
+                "rot": -26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "nesting_dolls",
+                "x": 796,
+                "y": 545,
+                "s": 76,
+                "rot": -22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "crayon",
+                "x": 515,
+                "y": 213,
+                "s": 108,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 1052,
+                "y": 775,
+                "s": 112,
+                "rot": -30,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "key",
+                "x": 403,
+                "y": 488,
+                "s": 77,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "joystick",
+                "x": 1015,
+                "y": 505,
+                "s": 120,
+                "rot": -22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sauropod",
+                "x": 275,
+                "y": 509,
+                "s": 120,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "yo_yo",
+                "x": 865,
+                "y": 697,
+                "s": 93,
+                "rot": -9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "t_rex",
+                "x": 209,
+                "y": 756,
+                "s": 79,
+                "rot": -5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "magic_wand",
+                "x": 365,
+                "y": 226,
+                "s": 67,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 562,
+                "y": 289,
+                "s": 92,
+                "rot": 22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "artist_palette",
+                "x": 74,
+                "y": 853,
+                "s": 83,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "game_die",
+                "x": 220,
+                "y": 109,
+                "s": 100,
+                "rot": 15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "roller_skate",
+                "x": 741,
+                "y": 591,
+                "s": 113,
+                "rot": 14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "flying_disc",
+                "x": 307,
+                "y": 335,
+                "s": 105,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "video_game",
+                "x": 1127,
+                "y": 496,
+                "s": 114,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "soccer_ball",
+                "x": 1002,
+                "y": 851,
+                "s": 79,
+                "rot": 3,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "kite",
+                "x": 182,
+                "y": 520,
+                "s": 75,
+                "rot": 13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "roller_skate",
+                "x": 695,
+                "y": 165,
+                "s": 99,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 401,
+                "y": 369,
+                "s": 108,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "confetti_ball",
+                "x": 643,
+                "y": 279,
+                "s": 78,
+                "rot": -9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 618,
+                "y": 230,
+                "s": 73,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 1111,
+                "y": 584,
+                "s": 105,
+                "rot": -25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "joystick",
+                "x": 285,
+                "y": 128,
+                "s": 100,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ping_pong",
+                "x": 409,
+                "y": 783,
+                "s": 72,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "nesting_dolls",
+                "x": 202,
+                "y": 350,
+                "s": 117,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "joystick",
+                "x": 884,
+                "y": 765,
+                "s": 115,
+                "rot": -9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 515,
+                "y": 542,
+                "s": 108,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 96,
+                "y": 237,
+                "s": 91,
+                "rot": -10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "puzzle_piece",
+                "x": 745,
+                "y": 378,
+                "s": 112,
+                "rot": -29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 713,
+                "y": 231,
+                "s": 96,
+                "rot": 22,
+                "flip": true,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "magic_wand",
+              "label": "요술봉",
+              "x": 365,
+              "y": 226,
+              "r": 40,
+              "icon": "img/fluent/magic_wand.png"
+            },
+            {
+              "type": "t_rex",
+              "label": "티라노",
+              "x": 209,
+              "y": 756,
+              "r": 46,
+              "icon": "img/fluent/t_rex.png"
+            },
+            {
+              "type": "ping_pong",
+              "label": "탁구채",
+              "x": 409,
+              "y": 783,
+              "r": 42,
+              "icon": "img/fluent/ping_pong.png"
+            },
+            {
+              "type": "trophy",
+              "label": "트로피",
+              "x": 531,
+              "y": 368,
+              "r": 46,
+              "icon": "img/fluent/trophy.png"
+            },
+            {
+              "type": "ribbon",
+              "label": "리본",
+              "x": 1038,
+              "y": 139,
+              "r": 42,
+              "icon": "img/fluent/ribbon.png"
+            },
+            {
+              "type": "musical_note",
+              "label": "음표",
+              "x": 838,
+              "y": 400,
+              "r": 41,
+              "icon": "img/fluent/musical_note.png"
+            },
+            {
+              "type": "light_bulb",
+              "label": "전구",
+              "x": 1034,
+              "y": 413,
+              "r": 41,
+              "icon": "img/fluent/light_bulb.png"
+            },
+            {
+              "type": "key",
+              "label": "열쇠",
+              "x": 403,
+              "y": 488,
+              "r": 45,
+              "icon": "img/fluent/key.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_market",
+          "name": "과일 가게",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_market_bg.svg",
+            "a": [
+              {
+                "k": "kiwi_fruit",
+                "x": 324,
+                "y": 155,
+                "s": 114,
+                "rot": 3,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "garlic",
+                "x": 743,
+                "y": 625,
+                "s": 106,
+                "rot": 23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cucumber",
+                "x": 704,
+                "y": 760,
+                "s": 80,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cucumber",
+                "x": 147,
+                "y": 621,
+                "s": 87,
+                "rot": 0,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "blueberries",
+                "x": 490,
+                "y": 638,
+                "s": 78,
+                "rot": 11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "egg",
+                "x": 881,
+                "y": 689,
+                "s": 75,
+                "rot": 0,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "mango",
+                "x": 844,
+                "y": 431,
+                "s": 78,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "watermelon",
+                "x": 699,
+                "y": 853,
+                "s": 90,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "melon",
+                "x": 984,
+                "y": 566,
+                "s": 89,
+                "rot": 23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "peach",
+                "x": 1021,
+                "y": 777,
+                "s": 77,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "kiwi_fruit",
+                "x": 268,
+                "y": 497,
+                "s": 101,
+                "rot": -21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "snail",
+                "x": 434,
+                "y": 676,
+                "s": 77,
+                "rot": 22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "mushroom",
+                "x": 791,
+                "y": 193,
+                "s": 79,
+                "rot": -6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 262,
+                "y": 558,
+                "s": 83,
+                "rot": -10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bell_pepper",
+                "x": 1127,
+                "y": 464,
+                "s": 106,
+                "rot": -6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 919,
+                "y": 344,
+                "s": 95,
+                "rot": -9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 1109,
+                "y": 378,
+                "s": 104,
+                "rot": 21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ear_of_corn",
+                "x": 139,
+                "y": 244,
+                "s": 73,
+                "rot": 26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 713,
+                "y": 338,
+                "s": 107,
+                "rot": 20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "watermelon",
+                "x": 343,
+                "y": 343,
+                "s": 109,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "kiwi_fruit",
+                "x": 1098,
+                "y": 781,
+                "s": 119,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tomato",
+                "x": 62,
+                "y": 715,
+                "s": 93,
+                "rot": -7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "coconut",
+                "x": 628,
+                "y": 170,
+                "s": 70,
+                "rot": -25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "carrot",
+                "x": 1127,
+                "y": 682,
+                "s": 73,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 610,
+                "y": 468,
+                "s": 68,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "broccoli",
+                "x": 88,
+                "y": 342,
+                "s": 74,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ear_of_corn",
+                "x": 626,
+                "y": 299,
+                "s": 98,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 910,
+                "y": 819,
+                "s": 102,
+                "rot": -3,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "eggplant",
+                "x": 296,
+                "y": 246,
+                "s": 71,
+                "rot": -8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 638,
+                "y": 688,
+                "s": 90,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "onion",
+                "x": 1081,
+                "y": 605,
+                "s": 91,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "kiwi_fruit",
+                "x": 450,
+                "y": 783,
+                "s": 98,
+                "rot": 2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "potato",
+                "x": 383,
+                "y": 229,
+                "s": 82,
+                "rot": -12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "grapes",
+                "x": 529,
+                "y": 586,
+                "s": 105,
+                "rot": 9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "potato",
+                "x": 988,
+                "y": 321,
+                "s": 82,
+                "rot": 25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "grapes",
+                "x": 243,
+                "y": 324,
+                "s": 83,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "avocado",
+                "x": 128,
+                "y": 834,
+                "s": 116,
+                "rot": -17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 332,
+                "y": 804,
+                "s": 82,
+                "rot": -3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "coconut",
+                "x": 458,
+                "y": 592,
+                "s": 85,
+                "rot": -6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "hot_pepper",
+                "x": 429,
+                "y": 495,
+                "s": 85,
+                "rot": 12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "honey_pot",
+                "x": 507,
+                "y": 200,
+                "s": 79,
+                "rot": -5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bell_pepper",
+                "x": 252,
+                "y": 827,
+                "s": 81,
+                "rot": 6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "blueberries",
+                "x": 76,
+                "y": 169,
+                "s": 116,
+                "rot": 28,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "blueberries",
+                "x": 180,
+                "y": 741,
+                "s": 105,
+                "rot": 26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "blueberries",
+                "x": 792,
+                "y": 348,
+                "s": 80,
+                "rot": -21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "leafy_green",
+                "x": 545,
+                "y": 796,
+                "s": 106,
+                "rot": 18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "banana",
+                "x": 105,
+                "y": 474,
+                "s": 76,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "strawberry",
+                "x": 603,
+                "y": 797,
+                "s": 77,
+                "rot": 28,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pear",
+                "x": 824,
+                "y": 503,
+                "s": 103,
+                "rot": 22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ear_of_corn",
+                "x": 768,
+                "y": 435,
+                "s": 90,
+                "rot": -13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "leafy_green",
+                "x": 216,
+                "y": 183,
+                "s": 82,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 1086,
+                "y": 159,
+                "s": 101,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 1073,
+                "y": 293,
+                "s": 115,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "eggplant",
+                "x": 990,
+                "y": 818,
+                "s": 78,
+                "rot": -21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pear",
+                "x": 897,
+                "y": 397,
+                "s": 89,
+                "rot": -24,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "broccoli",
+                "x": 500,
+                "y": 313,
+                "s": 110,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "broccoli",
+                "x": 541,
+                "y": 733,
+                "s": 80,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cherries",
+                "x": 928,
+                "y": 450,
+                "s": 100,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 507,
+                "y": 398,
+                "s": 92,
+                "rot": 12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "kiwi_fruit",
+                "x": 322,
+                "y": 643,
+                "s": 88,
+                "rot": 3,
+                "flip": true,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "banana",
+              "label": "바나나",
+              "x": 105,
+              "y": 474,
+              "r": 44,
+              "icon": "img/fluent/banana.png"
+            },
+            {
+              "type": "carrot",
+              "label": "당근",
+              "x": 1127,
+              "y": 682,
+              "r": 43,
+              "icon": "img/fluent/carrot.png"
+            },
+            {
+              "type": "mushroom",
+              "label": "버섯",
+              "x": 791,
+              "y": 193,
+              "r": 46,
+              "icon": "img/fluent/mushroom.png"
+            },
+            {
+              "type": "egg",
+              "label": "달걀",
+              "x": 881,
+              "y": 689,
+              "r": 44,
+              "icon": "img/fluent/egg.png"
+            },
+            {
+              "type": "cheese_wedge",
+              "label": "치즈",
+              "x": 610,
+              "y": 468,
+              "r": 40,
+              "icon": "img/fluent/cheese_wedge.png"
+            },
+            {
+              "type": "bread",
+              "label": "식빵",
+              "x": 332,
+              "y": 804,
+              "r": 47,
+              "icon": "img/fluent/bread.png"
+            },
+            {
+              "type": "honey_pot",
+              "label": "꿀단지",
+              "x": 507,
+              "y": 200,
+              "r": 46,
+              "icon": "img/fluent/honey_pot.png"
+            },
+            {
+              "type": "snail",
+              "label": "달팽이",
+              "x": 434,
+              "y": 676,
+              "r": 45,
+              "icon": "img/fluent/snail.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_seafloor",
+          "name": "바닷속 보물",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_seafloor_bg.svg",
+            "a": [
+              {
+                "k": "diving_mask",
+                "x": 703,
+                "y": 336,
+                "s": 80,
+                "rot": 3,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "jellyfish",
+                "x": 1125,
+                "y": 344,
+                "s": 120,
+                "rot": -14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 1050,
+                "y": 469,
+                "s": 75,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 371,
+                "y": 280,
+                "s": 77,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "spiral_shell",
+                "x": 559,
+                "y": 161,
+                "s": 106,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 522,
+                "y": 579,
+                "s": 108,
+                "rot": 14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 480,
+                "y": 699,
+                "s": 88,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "squid",
+                "x": 380,
+                "y": 114,
+                "s": 89,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 447,
+                "y": 442,
+                "s": 85,
+                "rot": -5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "coin",
+                "x": 377,
+                "y": 414,
+                "s": 73,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "dolphin",
+                "x": 231,
+                "y": 149,
+                "s": 107,
+                "rot": -28,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "coral",
+                "x": 892,
+                "y": 139,
+                "s": 104,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "compass",
+                "x": 594,
+                "y": 701,
+                "s": 74,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ring",
+                "x": 133,
+                "y": 95,
+                "s": 75,
+                "rot": 17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "crab",
+                "x": 412,
+                "y": 231,
+                "s": 118,
+                "rot": 4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "octopus",
+                "x": 128,
+                "y": 325,
+                "s": 94,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 742,
+                "y": 215,
+                "s": 102,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 318,
+                "y": 679,
+                "s": 96,
+                "rot": -14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 930,
+                "y": 551,
+                "s": 79,
+                "rot": -4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "gem_stone",
+                "x": 1088,
+                "y": 782,
+                "s": 67,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "crown",
+                "x": 866,
+                "y": 428,
+                "s": 68,
+                "rot": -2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 705,
+                "y": 529,
+                "s": 109,
+                "rot": -29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 846,
+                "y": 194,
+                "s": 111,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "whale",
+                "x": 624,
+                "y": 372,
+                "s": 103,
+                "rot": 23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 464,
+                "y": 510,
+                "s": 93,
+                "rot": 21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 145,
+                "y": 802,
+                "s": 89,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "shrimp",
+                "x": 74,
+                "y": 819,
+                "s": 104,
+                "rot": 19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "jellyfish",
+                "x": 203,
+                "y": 298,
+                "s": 89,
+                "rot": 22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 1074,
+                "y": 584,
+                "s": 102,
+                "rot": -25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 285,
+                "y": 191,
+                "s": 105,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 1094,
+                "y": 137,
+                "s": 109,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "whale",
+                "x": 717,
+                "y": 699,
+                "s": 105,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "spiral_shell",
+                "x": 69,
+                "y": 621,
+                "s": 115,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 595,
+                "y": 833,
+                "s": 109,
+                "rot": 15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "crab",
+                "x": 155,
+                "y": 454,
+                "s": 102,
+                "rot": -9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "blowfish",
+                "x": 596,
+                "y": 616,
+                "s": 81,
+                "rot": 27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "shrimp",
+                "x": 341,
+                "y": 509,
+                "s": 78,
+                "rot": -6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 392,
+                "y": 817,
+                "s": 94,
+                "rot": 10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "dolphin",
+                "x": 817,
+                "y": 606,
+                "s": 110,
+                "rot": -4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "whale",
+                "x": 208,
+                "y": 693,
+                "s": 99,
+                "rot": 25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 429,
+                "y": 591,
+                "s": 87,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 824,
+                "y": 285,
+                "s": 87,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "octopus",
+                "x": 507,
+                "y": 783,
+                "s": 82,
+                "rot": 0,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "coral",
+                "x": 466,
+                "y": 202,
+                "s": 73,
+                "rot": 30,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bubbles",
+                "x": 60,
+                "y": 122,
+                "s": 75,
+                "rot": -27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "blowfish",
+                "x": 962,
+                "y": 206,
+                "s": 80,
+                "rot": -17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 984,
+                "y": 152,
+                "s": 75,
+                "rot": -29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bubbles",
+                "x": 311,
+                "y": 451,
+                "s": 101,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "dolphin",
+                "x": 481,
+                "y": 316,
+                "s": 104,
+                "rot": 6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "anchor",
+                "x": 925,
+                "y": 676,
+                "s": 67,
+                "rot": 23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 1088,
+                "y": 420,
+                "s": 88,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "old_key",
+                "x": 256,
+                "y": 603,
+                "s": 74,
+                "rot": 15,
+                "flip": true,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "anchor",
+              "label": "닻",
+              "x": 925,
+              "y": 676,
+              "r": 40,
+              "icon": "img/fluent/anchor.png"
+            },
+            {
+              "type": "gem_stone",
+              "label": "보석",
+              "x": 1088,
+              "y": 782,
+              "r": 40,
+              "icon": "img/fluent/gem_stone.png"
+            },
+            {
+              "type": "coin",
+              "label": "동전",
+              "x": 377,
+              "y": 414,
+              "r": 43,
+              "icon": "img/fluent/coin.png"
+            },
+            {
+              "type": "old_key",
+              "label": "옛날 열쇠",
+              "x": 256,
+              "y": 603,
+              "r": 43,
+              "icon": "img/fluent/old_key.png"
+            },
+            {
+              "type": "compass",
+              "label": "나침반",
+              "x": 594,
+              "y": 701,
+              "r": 43,
+              "icon": "img/fluent/compass.png"
+            },
+            {
+              "type": "diving_mask",
+              "label": "물안경",
+              "x": 703,
+              "y": 336,
+              "r": 46,
+              "icon": "img/fluent/diving_mask.png"
+            },
+            {
+              "type": "crown",
+              "label": "왕관",
+              "x": 866,
+              "y": 428,
+              "r": 40,
+              "icon": "img/fluent/crown.png"
+            },
+            {
+              "type": "ring",
+              "label": "반지",
+              "x": 133,
+              "y": 95,
+              "r": 44,
+              "icon": "img/fluent/ring.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_garden",
+          "name": "꽃밭 벌레 친구들",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_garden_bg.svg",
+            "a": [
+              {
+                "k": "fallen_leaf",
+                "x": 482,
+                "y": 657,
+                "s": 95,
+                "rot": -27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bug",
+                "x": 1018,
+                "y": 163,
+                "s": 77,
+                "rot": 19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hibiscus",
+                "x": 553,
+                "y": 76,
+                "s": 97,
+                "rot": 26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ant",
+                "x": 474,
+                "y": 120,
+                "s": 75,
+                "rot": 4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "blossom",
+                "x": 306,
+                "y": 148,
+                "s": 80,
+                "rot": -21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "leaf_fluttering_in_wind",
+                "x": 124,
+                "y": 175,
+                "s": 103,
+                "rot": 25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bouquet",
+                "x": 1092,
+                "y": 400,
+                "s": 106,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rock",
+                "x": 1092,
+                "y": 579,
+                "s": 73,
+                "rot": -20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "blossom",
+                "x": 369,
+                "y": 802,
+                "s": 74,
+                "rot": 0,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "blossom",
+                "x": 792,
+                "y": 562,
+                "s": 106,
+                "rot": 16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tulip",
+                "x": 629,
+                "y": 131,
+                "s": 101,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sunflower",
+                "x": 665,
+                "y": 769,
+                "s": 85,
+                "rot": -13,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "blossom",
+                "x": 227,
+                "y": 730,
+                "s": 114,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tulip",
+                "x": 241,
+                "y": 802,
+                "s": 103,
+                "rot": -6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "worm",
+                "x": 1105,
+                "y": 845,
+                "s": 69,
+                "rot": -1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "hedgehog",
+                "x": 520,
+                "y": 737,
+                "s": 76,
+                "rot": -23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "maple_leaf",
+                "x": 128,
+                "y": 440,
+                "s": 76,
+                "rot": -5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sunflower",
+                "x": 1027,
+                "y": 478,
+                "s": 111,
+                "rot": 14,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "maple_leaf",
+                "x": 867,
+                "y": 85,
+                "s": 81,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "maple_leaf",
+                "x": 549,
+                "y": 539,
+                "s": 119,
+                "rot": 26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "honeybee",
+                "x": 802,
+                "y": 129,
+                "s": 79,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "potted_plant",
+                "x": 902,
+                "y": 365,
+                "s": 79,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "shamrock",
+                "x": 648,
+                "y": 657,
+                "s": 88,
+                "rot": -18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rose",
+                "x": 349,
+                "y": 369,
+                "s": 102,
+                "rot": 23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "spider",
+                "x": 835,
+                "y": 396,
+                "s": 80,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rock",
+                "x": 658,
+                "y": 338,
+                "s": 73,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tulip",
+                "x": 197,
+                "y": 147,
+                "s": 101,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bouquet",
+                "x": 135,
+                "y": 539,
+                "s": 73,
+                "rot": -29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lady_beetle",
+                "x": 665,
+                "y": 267,
+                "s": 75,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hibiscus",
+                "x": 639,
+                "y": 822,
+                "s": 109,
+                "rot": 21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "maple_leaf",
+                "x": 917,
+                "y": 128,
+                "s": 97,
+                "rot": -21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tulip",
+                "x": 769,
+                "y": 482,
+                "s": 117,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rose",
+                "x": 229,
+                "y": 71,
+                "s": 72,
+                "rot": 23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "potted_plant",
+                "x": 255,
+                "y": 316,
+                "s": 79,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bouquet",
+                "x": 957,
+                "y": 859,
+                "s": 103,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "leaf_fluttering_in_wind",
+                "x": 289,
+                "y": 93,
+                "s": 81,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "shamrock",
+                "x": 437,
+                "y": 354,
+                "s": 71,
+                "rot": 4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tulip",
+                "x": 356,
+                "y": 75,
+                "s": 113,
+                "rot": 13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fallen_leaf",
+                "x": 982,
+                "y": 572,
+                "s": 116,
+                "rot": 10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "leaf_fluttering_in_wind",
+                "x": 230,
+                "y": 402,
+                "s": 120,
+                "rot": 22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "maple_leaf",
+                "x": 428,
+                "y": 433,
+                "s": 92,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "potted_plant",
+                "x": 352,
+                "y": 265,
+                "s": 89,
+                "rot": 16,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "potted_plant",
+                "x": 689,
+                "y": 145,
+                "s": 82,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "leaf_fluttering_in_wind",
+                "x": 385,
+                "y": 681,
+                "s": 89,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "herb",
+                "x": 108,
+                "y": 777,
+                "s": 87,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "maple_leaf",
+                "x": 566,
+                "y": 144,
+                "s": 108,
+                "rot": 14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "fallen_leaf",
+                "x": 579,
+                "y": 397,
+                "s": 103,
+                "rot": 2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "herb",
+                "x": 790,
+                "y": 743,
+                "s": 98,
+                "rot": 11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "cricket",
+                "x": 96,
+                "y": 102,
+                "s": 68,
+                "rot": 8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "cherry_blossom",
+                "x": 1101,
+                "y": 140,
+                "s": 82,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rock",
+                "x": 760,
+                "y": 815,
+                "s": 82,
+                "rot": 28,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tulip",
+                "x": 949,
+                "y": 765,
+                "s": 79,
+                "rot": 17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "butterfly",
+                "x": 417,
+                "y": 763,
+                "s": 70,
+                "rot": -20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "blossom",
+                "x": 1139,
+                "y": 723,
+                "s": 117,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "leaf_fluttering_in_wind",
+                "x": 237,
+                "y": 253,
+                "s": 85,
+                "rot": -18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "butterfly",
+                "x": 173,
+                "y": 656,
+                "s": 90,
+                "rot": 28,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rock",
+                "x": 937,
+                "y": 497,
+                "s": 100,
+                "rot": 21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fallen_leaf",
+                "x": 1131,
+                "y": 78,
+                "s": 75,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "lady_beetle",
+              "label": "무당벌레",
+              "x": 665,
+              "y": 267,
+              "r": 44,
+              "icon": "img/fluent/lady_beetle.png"
+            },
+            {
+              "type": "honeybee",
+              "label": "꿀벌",
+              "x": 802,
+              "y": 129,
+              "r": 46,
+              "icon": "img/fluent/honeybee.png"
+            },
+            {
+              "type": "ant",
+              "label": "개미",
+              "x": 474,
+              "y": 120,
+              "r": 44,
+              "icon": "img/fluent/ant.png"
+            },
+            {
+              "type": "bug",
+              "label": "애벌레",
+              "x": 1018,
+              "y": 163,
+              "r": 45,
+              "icon": "img/fluent/bug.png"
+            },
+            {
+              "type": "spider",
+              "label": "거미",
+              "x": 835,
+              "y": 396,
+              "r": 46,
+              "icon": "img/fluent/spider.png"
+            },
+            {
+              "type": "cricket",
+              "label": "귀뚜라미",
+              "x": 96,
+              "y": 102,
+              "r": 40,
+              "icon": "img/fluent/cricket.png"
+            },
+            {
+              "type": "worm",
+              "label": "지렁이",
+              "x": 1105,
+              "y": 845,
+              "r": 41,
+              "icon": "img/fluent/worm.png"
+            },
+            {
+              "type": "hedgehog",
+              "label": "고슴도치",
+              "x": 520,
+              "y": 737,
+              "r": 44,
+              "icon": "img/fluent/hedgehog.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_winter",
+          "name": "겨울 오두막",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_winter_bg.svg",
+            "a": [
+              {
+                "k": "fox",
+                "x": 431,
+                "y": 316,
+                "s": 77,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "socks",
+                "x": 806,
+                "y": 165,
+                "s": 67,
+                "rot": 16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 305,
+                "y": 708,
+                "s": 104,
+                "rot": 30,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "candle",
+                "x": 405,
+                "y": 484,
+                "s": 66,
+                "rot": -9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "snowflake",
+                "x": 754,
+                "y": 696,
+                "s": 70,
+                "rot": -21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 879,
+                "y": 130,
+                "s": 71,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "gloves",
+                "x": 92,
+                "y": 799,
+                "s": 102,
+                "rot": 25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 148,
+                "y": 757,
+                "s": 84,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bell",
+                "x": 640,
+                "y": 531,
+                "s": 73,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 290,
+                "y": 374,
+                "s": 101,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 1126,
+                "y": 448,
+                "s": 116,
+                "rot": 14,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 816,
+                "y": 761,
+                "s": 74,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 249,
+                "y": 141,
+                "s": 112,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "owl",
+                "x": 76,
+                "y": 608,
+                "s": 100,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "polar_bear",
+                "x": 238,
+                "y": 473,
+                "s": 118,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "cloud_with_snow",
+                "x": 460,
+                "y": 651,
+                "s": 76,
+                "rot": -6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "fox",
+                "x": 654,
+                "y": 796,
+                "s": 115,
+                "rot": 10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ice_skate",
+                "x": 1118,
+                "y": 816,
+                "s": 73,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 829,
+                "y": 407,
+                "s": 108,
+                "rot": -3,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 681,
+                "y": 117,
+                "s": 118,
+                "rot": 15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "sled",
+                "x": 1016,
+                "y": 169,
+                "s": 74,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 856,
+                "y": 653,
+                "s": 81,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "penguin",
+                "x": 262,
+                "y": 199,
+                "s": 77,
+                "rot": -9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 1124,
+                "y": 157,
+                "s": 116,
+                "rot": 19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "deer",
+                "x": 541,
+                "y": 205,
+                "s": 87,
+                "rot": 22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 1109,
+                "y": 96,
+                "s": 80,
+                "rot": -10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 61,
+                "y": 126,
+                "s": 86,
+                "rot": 15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "scarf",
+                "x": 761,
+                "y": 444,
+                "s": 73,
+                "rot": -14,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "coat",
+                "x": 796,
+                "y": 70,
+                "s": 114,
+                "rot": -4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "scarf",
+                "x": 1133,
+                "y": 532,
+                "s": 78,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "polar_bear",
+                "x": 816,
+                "y": 826,
+                "s": 111,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "fox",
+                "x": 563,
+                "y": 851,
+                "s": 112,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "wood",
+                "x": 1092,
+                "y": 220,
+                "s": 89,
+                "rot": -9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fire",
+                "x": 370,
+                "y": 806,
+                "s": 72,
+                "rot": 8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "snowman",
+                "x": 538,
+                "y": 627,
+                "s": 102,
+                "rot": -25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "snowflake",
+                "x": 337,
+                "y": 186,
+                "s": 97,
+                "rot": 17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "coat",
+                "x": 897,
+                "y": 186,
+                "s": 82,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "coat",
+                "x": 126,
+                "y": 138,
+                "s": 118,
+                "rot": -13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "owl",
+                "x": 125,
+                "y": 210,
+                "s": 93,
+                "rot": 19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "snowman",
+                "x": 280,
+                "y": 589,
+                "s": 115,
+                "rot": 18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "wood",
+                "x": 562,
+                "y": 139,
+                "s": 70,
+                "rot": 22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "deer",
+                "x": 1003,
+                "y": 382,
+                "s": 74,
+                "rot": -7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "polar_bear",
+                "x": 186,
+                "y": 676,
+                "s": 115,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "wood",
+                "x": 127,
+                "y": 417,
+                "s": 76,
+                "rot": -29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cookie",
+                "x": 319,
+                "y": 79,
+                "s": 93,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 624,
+                "y": 123,
+                "s": 70,
+                "rot": -8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 428,
+                "y": 618,
+                "s": 75,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "star",
+                "x": 460,
+                "y": 122,
+                "s": 70,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "christmas_tree",
+                "x": 692,
+                "y": 399,
+                "s": 79,
+                "rot": -22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cookie",
+                "x": 753,
+                "y": 796,
+                "s": 100,
+                "rot": -8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "penguin",
+                "x": 378,
+                "y": 569,
+                "s": 103,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "penguin",
+                "x": 671,
+                "y": 192,
+                "s": 110,
+                "rot": 19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "cloud_with_snow",
+                "x": 377,
+                "y": 665,
+                "s": 85,
+                "rot": 17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "deer",
+                "x": 920,
+                "y": 739,
+                "s": 78,
+                "rot": -22,
+                "flip": true,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "candle",
+              "label": "양초",
+              "x": 405,
+              "y": 484,
+              "r": 39,
+              "icon": "img/fluent/candle.png"
+            },
+            {
+              "type": "bell",
+              "label": "종",
+              "x": 640,
+              "y": 531,
+              "r": 43,
+              "icon": "img/fluent/bell.png"
+            },
+            {
+              "type": "wrapped_gift",
+              "label": "선물",
+              "x": 856,
+              "y": 653,
+              "r": 47,
+              "icon": "img/fluent/wrapped_gift.png"
+            },
+            {
+              "type": "star",
+              "label": "별",
+              "x": 460,
+              "y": 122,
+              "r": 41,
+              "icon": "img/fluent/star.png"
+            },
+            {
+              "type": "socks",
+              "label": "양말",
+              "x": 806,
+              "y": 165,
+              "r": 40,
+              "icon": "img/fluent/socks.png"
+            },
+            {
+              "type": "fire",
+              "label": "불",
+              "x": 370,
+              "y": 806,
+              "r": 42,
+              "icon": "img/fluent/fire.png"
+            },
+            {
+              "type": "sled",
+              "label": "썰매",
+              "x": 1016,
+              "y": 169,
+              "r": 43,
+              "icon": "img/fluent/sled.png"
+            },
+            {
+              "type": "ice_skate",
+              "label": "스케이트",
+              "x": 1118,
+              "y": 816,
+              "r": 43,
+              "icon": "img/fluent/ice_skate.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_space",
+          "name": "우주 정거장",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_space_bg.svg",
+            "a": [
+              {
+                "k": "ringed_planet",
+                "x": 181,
+                "y": 319,
+                "s": 118,
+                "rot": -24,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "crescent_moon",
+                "x": 140,
+                "y": 378,
+                "s": 106,
+                "rot": -19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "dizzy",
+                "x": 242,
+                "y": 838,
+                "s": 85,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 423,
+                "y": 732,
+                "s": 112,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sun_with_face",
+                "x": 525,
+                "y": 484,
+                "s": 103,
+                "rot": 19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rocket",
+                "x": 342,
+                "y": 377,
+                "s": 104,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 914,
+                "y": 790,
+                "s": 81,
+                "rot": -16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "full_moon",
+                "x": 808,
+                "y": 581,
+                "s": 98,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "telescope",
+                "x": 865,
+                "y": 808,
+                "s": 77,
+                "rot": -20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "telescope",
+                "x": 82,
+                "y": 401,
+                "s": 78,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "satellite",
+                "x": 740,
+                "y": 783,
+                "s": 105,
+                "rot": 20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "dizzy",
+                "x": 525,
+                "y": 724,
+                "s": 103,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "full_moon",
+                "x": 854,
+                "y": 144,
+                "s": 93,
+                "rot": -5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "crescent_moon",
+                "x": 574,
+                "y": 576,
+                "s": 94,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "joystick",
+                "x": 644,
+                "y": 622,
+                "s": 70,
+                "rot": -7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 919,
+                "y": 724,
+                "s": 85,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "alien_monster",
+                "x": 637,
+                "y": 72,
+                "s": 81,
+                "rot": 17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "satellite",
+                "x": 640,
+                "y": 358,
+                "s": 78,
+                "rot": 4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ringed_planet",
+                "x": 760,
+                "y": 479,
+                "s": 89,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sun_with_face",
+                "x": 927,
+                "y": 430,
+                "s": 96,
+                "rot": -15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rocket",
+                "x": 339,
+                "y": 291,
+                "s": 114,
+                "rot": -7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "glowing_star",
+                "x": 784,
+                "y": 732,
+                "s": 79,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "watch",
+                "x": 861,
+                "y": 462,
+                "s": 68,
+                "rot": 8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "satellite",
+                "x": 206,
+                "y": 159,
+                "s": 78,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "dizzy",
+                "x": 1133,
+                "y": 845,
+                "s": 113,
+                "rot": 18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 1041,
+                "y": 140,
+                "s": 103,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "telescope",
+                "x": 1001,
+                "y": 550,
+                "s": 75,
+                "rot": -18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 133,
+                "y": 840,
+                "s": 85,
+                "rot": 17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "telescope",
+                "x": 361,
+                "y": 498,
+                "s": 79,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "sparkles",
+                "x": 1023,
+                "y": 666,
+                "s": 70,
+                "rot": -21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sparkles",
+                "x": 786,
+                "y": 230,
+                "s": 71,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "full_moon",
+                "x": 271,
+                "y": 514,
+                "s": 75,
+                "rot": -29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "headphone",
+                "x": 1042,
+                "y": 241,
+                "s": 79,
+                "rot": 18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 718,
+                "y": 345,
+                "s": 102,
+                "rot": 22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "glowing_star",
+                "x": 903,
+                "y": 300,
+                "s": 115,
+                "rot": -24,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "alien",
+                "x": 478,
+                "y": 326,
+                "s": 67,
+                "rot": -5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "telescope",
+                "x": 1041,
+                "y": 599,
+                "s": 70,
+                "rot": -19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sparkles",
+                "x": 133,
+                "y": 164,
+                "s": 89,
+                "rot": 16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 257,
+                "y": 394,
+                "s": 118,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sun_with_face",
+                "x": 688,
+                "y": 235,
+                "s": 95,
+                "rot": 18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sparkles",
+                "x": 700,
+                "y": 677,
+                "s": 75,
+                "rot": 0,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "magnet",
+                "x": 1087,
+                "y": 478,
+                "s": 82,
+                "rot": 10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ringed_planet",
+                "x": 373,
+                "y": 138,
+                "s": 79,
+                "rot": 29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "flying_saucer",
+                "x": 145,
+                "y": 580,
+                "s": 75,
+                "rot": 25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "dizzy",
+                "x": 433,
+                "y": 131,
+                "s": 92,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 599,
+                "y": 451,
+                "s": 72,
+                "rot": -6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "comet",
+                "x": 604,
+                "y": 256,
+                "s": 104,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "sparkles",
+                "x": 80,
+                "y": 801,
+                "s": 95,
+                "rot": 6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "glowing_star",
+                "x": 218,
+                "y": 603,
+                "s": 86,
+                "rot": -10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "satellite",
+                "x": 128,
+                "y": 716,
+                "s": 74,
+                "rot": -8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "robot",
+                "x": 1073,
+                "y": 785,
+                "s": 80,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "dizzy",
+                "x": 460,
+                "y": 819,
+                "s": 103,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "flying_saucer",
+              "label": "비행접시",
+              "x": 145,
+              "y": 580,
+              "r": 44,
+              "icon": "img/fluent/flying_saucer.png"
+            },
+            {
+              "type": "alien",
+              "label": "외계인",
+              "x": 478,
+              "y": 326,
+              "r": 40,
+              "icon": "img/fluent/alien.png"
+            },
+            {
+              "type": "alien_monster",
+              "label": "외계 괴물",
+              "x": 637,
+              "y": 72,
+              "r": 47,
+              "icon": "img/fluent/alien_monster.png"
+            },
+            {
+              "type": "robot",
+              "label": "로봇",
+              "x": 1073,
+              "y": 785,
+              "r": 46,
+              "icon": "img/fluent/robot.png"
+            },
+            {
+              "type": "joystick",
+              "label": "조이스틱",
+              "x": 644,
+              "y": 622,
+              "r": 41,
+              "icon": "img/fluent/joystick.png"
+            },
+            {
+              "type": "headphone",
+              "label": "헤드폰",
+              "x": 1042,
+              "y": 241,
+              "r": 46,
+              "icon": "img/fluent/headphone.png"
+            },
+            {
+              "type": "watch",
+              "label": "손목시계",
+              "x": 861,
+              "y": 462,
+              "r": 40,
+              "icon": "img/fluent/watch.png"
+            },
+            {
+              "type": "magnet",
+              "label": "자석",
+              "x": 1087,
+              "y": 478,
+              "r": 47,
+              "icon": "img/fluent/magnet.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_music",
+          "name": "음악실",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_music_bg.svg",
+            "a": [
+              {
+                "k": "maracas",
+                "x": 420,
+                "y": 601,
+                "s": 77,
+                "rot": 9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "studio_microphone",
+                "x": 826,
+                "y": 701,
+                "s": 100,
+                "rot": -28,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "studio_microphone",
+                "x": 195,
+                "y": 580,
+                "s": 104,
+                "rot": -14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 91,
+                "y": 656,
+                "s": 89,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "guitar",
+                "x": 1040,
+                "y": 798,
+                "s": 117,
+                "rot": 13,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 222,
+                "y": 795,
+                "s": 86,
+                "rot": -29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "musical_notes",
+                "x": 932,
+                "y": 97,
+                "s": 103,
+                "rot": 0,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "accordion",
+                "x": 357,
+                "y": 470,
+                "s": 110,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bell",
+                "x": 858,
+                "y": 813,
+                "s": 84,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "backpack",
+                "x": 483,
+                "y": 344,
+                "s": 75,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "radio",
+                "x": 166,
+                "y": 706,
+                "s": 114,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "balloon",
+                "x": 652,
+                "y": 482,
+                "s": 72,
+                "rot": 12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "accordion",
+                "x": 737,
+                "y": 685,
+                "s": 118,
+                "rot": -17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "studio_microphone",
+                "x": 427,
+                "y": 848,
+                "s": 116,
+                "rot": 27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 531,
+                "y": 484,
+                "s": 105,
+                "rot": 27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "trumpet",
+                "x": 129,
+                "y": 775,
+                "s": 91,
+                "rot": -4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 753,
+                "y": 418,
+                "s": 112,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "postal_horn",
+                "x": 818,
+                "y": 559,
+                "s": 111,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "saxophone",
+                "x": 1139,
+                "y": 651,
+                "s": 119,
+                "rot": -17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "musical_notes",
+                "x": 307,
+                "y": 379,
+                "s": 96,
+                "rot": -13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "billed_cap",
+                "x": 563,
+                "y": 91,
+                "s": 77,
+                "rot": 19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "saxophone",
+                "x": 630,
+                "y": 783,
+                "s": 109,
+                "rot": -8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "flute",
+                "x": 925,
+                "y": 417,
+                "s": 88,
+                "rot": -9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "guitar",
+                "x": 586,
+                "y": 614,
+                "s": 117,
+                "rot": 12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "microphone",
+                "x": 683,
+                "y": 584,
+                "s": 82,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "musical_notes",
+                "x": 790,
+                "y": 236,
+                "s": 119,
+                "rot": -4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "violin",
+                "x": 334,
+                "y": 130,
+                "s": 74,
+                "rot": -8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "glasses",
+                "x": 316,
+                "y": 640,
+                "s": 79,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "radio",
+                "x": 950,
+                "y": 806,
+                "s": 95,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "postal_horn",
+                "x": 766,
+                "y": 324,
+                "s": 119,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "violin",
+                "x": 793,
+                "y": 650,
+                "s": 80,
+                "rot": 26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "musical_notes",
+                "x": 283,
+                "y": 765,
+                "s": 103,
+                "rot": 27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "long_drum",
+                "x": 453,
+                "y": 82,
+                "s": 118,
+                "rot": 0,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "trumpet",
+                "x": 764,
+                "y": 822,
+                "s": 118,
+                "rot": -16,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "musical_notes",
+                "x": 743,
+                "y": 133,
+                "s": 81,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "guitar",
+                "x": 832,
+                "y": 373,
+                "s": 108,
+                "rot": -20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teddy_bear",
+                "x": 401,
+                "y": 210,
+                "s": 68,
+                "rot": 14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "microphone",
+                "x": 941,
+                "y": 686,
+                "s": 109,
+                "rot": 23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "studio_microphone",
+                "x": 692,
+                "y": 805,
+                "s": 98,
+                "rot": 18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "trumpet",
+                "x": 466,
+                "y": 707,
+                "s": 77,
+                "rot": 27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "books",
+                "x": 1048,
+                "y": 713,
+                "s": 82,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "long_drum",
+                "x": 476,
+                "y": 146,
+                "s": 104,
+                "rot": 29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "alarm_clock",
+                "x": 540,
+                "y": 782,
+                "s": 82,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "microphone",
+                "x": 594,
+                "y": 379,
+                "s": 97,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "radio",
+                "x": 435,
+                "y": 445,
+                "s": 102,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "postal_horn",
+                "x": 969,
+                "y": 556,
+                "s": 79,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "banjo",
+                "x": 561,
+                "y": 710,
+                "s": 85,
+                "rot": 0,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "saxophone",
+                "x": 961,
+                "y": 628,
+                "s": 70,
+                "rot": -5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "postal_horn",
+                "x": 621,
+                "y": 690,
+                "s": 118,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "musical_keyboard",
+                "x": 874,
+                "y": 460,
+                "s": 81,
+                "rot": -27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "musical_keyboard",
+                "x": 328,
+                "y": 845,
+                "s": 115,
+                "rot": 19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "studio_microphone",
+                "x": 247,
+                "y": 610,
+                "s": 83,
+                "rot": -2,
+                "flip": false,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "bell",
+              "label": "종",
+              "x": 858,
+              "y": 813,
+              "r": 48,
+              "icon": "img/fluent/bell.png"
+            },
+            {
+              "type": "glasses",
+              "label": "안경",
+              "x": 316,
+              "y": 640,
+              "r": 46,
+              "icon": "img/fluent/glasses.png"
+            },
+            {
+              "type": "billed_cap",
+              "label": "모자",
+              "x": 563,
+              "y": 91,
+              "r": 45,
+              "icon": "img/fluent/billed_cap.png"
+            },
+            {
+              "type": "backpack",
+              "label": "가방",
+              "x": 483,
+              "y": 344,
+              "r": 44,
+              "icon": "img/fluent/backpack.png"
+            },
+            {
+              "type": "books",
+              "label": "책",
+              "x": 1048,
+              "y": 713,
+              "r": 47,
+              "icon": "img/fluent/books.png"
+            },
+            {
+              "type": "alarm_clock",
+              "label": "알람 시계",
+              "x": 540,
+              "y": 782,
+              "r": 47,
+              "icon": "img/fluent/alarm_clock.png"
+            },
+            {
+              "type": "teddy_bear",
+              "label": "곰 인형",
+              "x": 401,
+              "y": 210,
+              "r": 40,
+              "icon": "img/fluent/teddy_bear.png"
+            },
+            {
+              "type": "balloon",
+              "label": "풍선",
+              "x": 652,
+              "y": 482,
+              "r": 42,
+              "icon": "img/fluent/balloon.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_sports",
+          "name": "운동장 창고",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_sports_bg.svg",
+            "a": [
+              {
+                "k": "skis",
+                "x": 791,
+                "y": 737,
+                "s": 90,
+                "rot": -26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "badminton",
+                "x": 474,
+                "y": 810,
+                "s": 98,
+                "rot": -10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "soccer_ball",
+                "x": 970,
+                "y": 432,
+                "s": 98,
+                "rot": -10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bowling",
+                "x": 766,
+                "y": 106,
+                "s": 86,
+                "rot": -17,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "billed_cap",
+                "x": 422,
+                "y": 120,
+                "s": 79,
+                "rot": -20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "flying_disc",
+                "x": 726,
+                "y": 809,
+                "s": 108,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "volleyball",
+                "x": 547,
+                "y": 428,
+                "s": 101,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "sports_medal",
+                "x": 968,
+                "y": 596,
+                "s": 117,
+                "rot": -21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "flying_disc",
+                "x": 1062,
+                "y": 598,
+                "s": 107,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "sunglasses",
+                "x": 921,
+                "y": 236,
+                "s": 84,
+                "rot": 24,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rugby_football",
+                "x": 475,
+                "y": 594,
+                "s": 86,
+                "rot": -18,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "american_football",
+                "x": 616,
+                "y": 801,
+                "s": 88,
+                "rot": 14,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "t_shirt",
+                "x": 154,
+                "y": 164,
+                "s": 73,
+                "rot": 14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "basketball",
+                "x": 391,
+                "y": 392,
+                "s": 81,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "banana",
+                "x": 89,
+                "y": 389,
+                "s": 72,
+                "rot": 19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "1st_place_medal",
+                "x": 90,
+                "y": 639,
+                "s": 106,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "backpack",
+                "x": 524,
+                "y": 300,
+                "s": 73,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "flying_disc",
+                "x": 816,
+                "y": 222,
+                "s": 97,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rugby_football",
+                "x": 461,
+                "y": 537,
+                "s": 82,
+                "rot": 8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "roller_skate",
+                "x": 820,
+                "y": 363,
+                "s": 95,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "skateboard",
+                "x": 1018,
+                "y": 515,
+                "s": 79,
+                "rot": -14,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "alarm_clock",
+                "x": 207,
+                "y": 664,
+                "s": 66,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "soccer_ball",
+                "x": 288,
+                "y": 701,
+                "s": 112,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "badminton",
+                "x": 344,
+                "y": 494,
+                "s": 116,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tennis",
+                "x": 871,
+                "y": 174,
+                "s": 91,
+                "rot": 2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bowling",
+                "x": 74,
+                "y": 757,
+                "s": 82,
+                "rot": 24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bowling",
+                "x": 488,
+                "y": 726,
+                "s": 90,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "goal_net",
+                "x": 745,
+                "y": 523,
+                "s": 105,
+                "rot": 3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "baseball",
+                "x": 291,
+                "y": 130,
+                "s": 111,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "flag_in_hole",
+                "x": 856,
+                "y": 439,
+                "s": 73,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ice_skate",
+                "x": 397,
+                "y": 202,
+                "s": 112,
+                "rot": 16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rugby_football",
+                "x": 1130,
+                "y": 432,
+                "s": 105,
+                "rot": 21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "tennis",
+                "x": 1041,
+                "y": 731,
+                "s": 71,
+                "rot": -3,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "goal_net",
+                "x": 584,
+                "y": 712,
+                "s": 98,
+                "rot": 2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "trophy",
+                "x": 340,
+                "y": 619,
+                "s": 81,
+                "rot": -25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "ice_skate",
+                "x": 904,
+                "y": 825,
+                "s": 88,
+                "rot": 6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "trophy",
+                "x": 539,
+                "y": 130,
+                "s": 118,
+                "rot": 20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "goal_net",
+                "x": 647,
+                "y": 216,
+                "s": 86,
+                "rot": -11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "softball",
+                "x": 882,
+                "y": 358,
+                "s": 93,
+                "rot": 9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "softball",
+                "x": 964,
+                "y": 836,
+                "s": 85,
+                "rot": 25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "american_football",
+                "x": 96,
+                "y": 309,
+                "s": 105,
+                "rot": 16,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "trophy",
+                "x": 669,
+                "y": 361,
+                "s": 83,
+                "rot": -28,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "basketball",
+                "x": 1099,
+                "y": 731,
+                "s": 89,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "american_football",
+                "x": 1051,
+                "y": 107,
+                "s": 88,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tennis",
+                "x": 1104,
+                "y": 285,
+                "s": 106,
+                "rot": -3,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "volleyball",
+                "x": 303,
+                "y": 552,
+                "s": 112,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rugby_football",
+                "x": 736,
+                "y": 427,
+                "s": 107,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "running_shoe",
+                "x": 705,
+                "y": 262,
+                "s": 75,
+                "rot": -7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "tennis",
+                "x": 908,
+                "y": 659,
+                "s": 103,
+                "rot": 6,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "badminton",
+                "x": 570,
+                "y": 610,
+                "s": 110,
+                "rot": 21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "softball",
+                "x": 111,
+                "y": 534,
+                "s": 113,
+                "rot": 4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cup_with_straw",
+                "x": 947,
+                "y": 731,
+                "s": 68,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "ice_skate",
+                "x": 849,
+                "y": 83,
+                "s": 89,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rugby_football",
+                "x": 1129,
+                "y": 795,
+                "s": 112,
+                "rot": -13,
+                "flip": false,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "running_shoe",
+              "label": "운동화",
+              "x": 705,
+              "y": 262,
+              "r": 44,
+              "icon": "img/fluent/running_shoe.png"
+            },
+            {
+              "type": "t_shirt",
+              "label": "티셔츠",
+              "x": 154,
+              "y": 164,
+              "r": 43,
+              "icon": "img/fluent/t_shirt.png"
+            },
+            {
+              "type": "sunglasses",
+              "label": "선글라스",
+              "x": 921,
+              "y": 236,
+              "r": 48,
+              "icon": "img/fluent/sunglasses.png"
+            },
+            {
+              "type": "cup_with_straw",
+              "label": "음료",
+              "x": 947,
+              "y": 731,
+              "r": 40,
+              "icon": "img/fluent/cup_with_straw.png"
+            },
+            {
+              "type": "banana",
+              "label": "바나나",
+              "x": 89,
+              "y": 389,
+              "r": 42,
+              "icon": "img/fluent/banana.png"
+            },
+            {
+              "type": "alarm_clock",
+              "label": "알람 시계",
+              "x": 207,
+              "y": 664,
+              "r": 39,
+              "icon": "img/fluent/alarm_clock.png"
+            },
+            {
+              "type": "billed_cap",
+              "label": "모자",
+              "x": 422,
+              "y": 120,
+              "r": 46,
+              "icon": "img/fluent/billed_cap.png"
+            },
+            {
+              "type": "backpack",
+              "label": "가방",
+              "x": 524,
+              "y": 300,
+              "r": 43,
+              "icon": "img/fluent/backpack.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_desk",
+          "name": "책상 서랍",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_desk_bg.svg",
+            "a": [
+              {
+                "k": "fountain_pen",
+                "x": 151,
+                "y": 663,
+                "s": 78,
+                "rot": 0,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "glasses",
+                "x": 444,
+                "y": 486,
+                "s": 83,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "abacus",
+                "x": 974,
+                "y": 75,
+                "s": 100,
+                "rot": 30,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "mobile_phone",
+                "x": 1113,
+                "y": 160,
+                "s": 73,
+                "rot": -16,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "envelope",
+                "x": 1046,
+                "y": 261,
+                "s": 91,
+                "rot": 21,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fountain_pen",
+                "x": 308,
+                "y": 235,
+                "s": 90,
+                "rot": -24,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pushpin",
+                "x": 1065,
+                "y": 336,
+                "s": 89,
+                "rot": -10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "package",
+                "x": 122,
+                "y": 341,
+                "s": 116,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 65,
+                "y": 444,
+                "s": 101,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 630,
+                "y": 154,
+                "s": 86,
+                "rot": -19,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "straight_ruler",
+                "x": 725,
+                "y": 822,
+                "s": 110,
+                "rot": 24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "books",
+                "x": 1005,
+                "y": 342,
+                "s": 92,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "candy",
+                "x": 694,
+                "y": 546,
+                "s": 66,
+                "rot": 12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 113,
+                "y": 260,
+                "s": 73,
+                "rot": -12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "calendar",
+                "x": 216,
+                "y": 609,
+                "s": 100,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "books",
+                "x": 399,
+                "y": 204,
+                "s": 73,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "abacus",
+                "x": 526,
+                "y": 441,
+                "s": 85,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "abacus",
+                "x": 1005,
+                "y": 646,
+                "s": 94,
+                "rot": 29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "magnet",
+                "x": 1130,
+                "y": 319,
+                "s": 117,
+                "rot": 13,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "calendar",
+                "x": 471,
+                "y": 206,
+                "s": 95,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "paperclip",
+                "x": 793,
+                "y": 444,
+                "s": 96,
+                "rot": 8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "straight_ruler",
+                "x": 390,
+                "y": 736,
+                "s": 80,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "coin",
+                "x": 223,
+                "y": 375,
+                "s": 73,
+                "rot": -21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "triangular_ruler",
+                "x": 1056,
+                "y": 88,
+                "s": 98,
+                "rot": -29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "camera",
+                "x": 754,
+                "y": 188,
+                "s": 80,
+                "rot": -10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "triangular_ruler",
+                "x": 1061,
+                "y": 503,
+                "s": 85,
+                "rot": -4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "notebook",
+                "x": 334,
+                "y": 487,
+                "s": 117,
+                "rot": -6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fountain_pen",
+                "x": 736,
+                "y": 370,
+                "s": 81,
+                "rot": -5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pen",
+                "x": 756,
+                "y": 600,
+                "s": 88,
+                "rot": -12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "notebook_with_decorative_cover",
+                "x": 557,
+                "y": 584,
+                "s": 93,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 66,
+                "y": 204,
+                "s": 107,
+                "rot": -17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 427,
+                "y": 624,
+                "s": 82,
+                "rot": 22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "triangular_ruler",
+                "x": 677,
+                "y": 422,
+                "s": 104,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "magnet",
+                "x": 473,
+                "y": 385,
+                "s": 85,
+                "rot": -30,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "straight_ruler",
+                "x": 221,
+                "y": 286,
+                "s": 108,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fountain_pen",
+                "x": 702,
+                "y": 260,
+                "s": 96,
+                "rot": -13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pushpin",
+                "x": 581,
+                "y": 761,
+                "s": 90,
+                "rot": 23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "calendar",
+                "x": 511,
+                "y": 167,
+                "s": 70,
+                "rot": 8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "watch",
+                "x": 326,
+                "y": 651,
+                "s": 79,
+                "rot": 2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "card_index",
+                "x": 631,
+                "y": 679,
+                "s": 87,
+                "rot": 15,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 1015,
+                "y": 189,
+                "s": 110,
+                "rot": -20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "notebook_with_decorative_cover",
+                "x": 357,
+                "y": 105,
+                "s": 97,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "scissors",
+                "x": 160,
+                "y": 779,
+                "s": 73,
+                "rot": 16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "paintbrush",
+                "x": 618,
+                "y": 305,
+                "s": 91,
+                "rot": 26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 564,
+                "y": 404,
+                "s": 87,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "fountain_pen",
+                "x": 479,
+                "y": 708,
+                "s": 87,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pushpin",
+                "x": 676,
+                "y": 753,
+                "s": 85,
+                "rot": -29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "paperclip",
+                "x": 415,
+                "y": 816,
+                "s": 85,
+                "rot": 13,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "paperclip",
+                "x": 338,
+                "y": 850,
+                "s": 76,
+                "rot": -26,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "package",
+                "x": 803,
+                "y": 656,
+                "s": 86,
+                "rot": -2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "package",
+                "x": 924,
+                "y": 300,
+                "s": 72,
+                "rot": 19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "key",
+                "x": 1072,
+                "y": 859,
+                "s": 67,
+                "rot": 24,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "abacus",
+                "x": 286,
+                "y": 852,
+                "s": 90,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "scissors",
+                "x": 924,
+                "y": 788,
+                "s": 107,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "abacus",
+                "x": 874,
+                "y": 281,
+                "s": 94,
+                "rot": 18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "memo",
+                "x": 87,
+                "y": 826,
+                "s": 73,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "triangular_ruler",
+                "x": 884,
+                "y": 100,
+                "s": 73,
+                "rot": 23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "light_bulb",
+                "x": 390,
+                "y": 331,
+                "s": 79,
+                "rot": 2,
+                "flip": false,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "glasses",
+              "label": "안경",
+              "x": 444,
+              "y": 486,
+              "r": 48,
+              "icon": "img/fluent/glasses.png"
+            },
+            {
+              "type": "key",
+              "label": "열쇠",
+              "x": 1072,
+              "y": 859,
+              "r": 40,
+              "icon": "img/fluent/key.png"
+            },
+            {
+              "type": "coin",
+              "label": "동전",
+              "x": 223,
+              "y": 375,
+              "r": 43,
+              "icon": "img/fluent/coin.png"
+            },
+            {
+              "type": "light_bulb",
+              "label": "전구",
+              "x": 390,
+              "y": 331,
+              "r": 46,
+              "icon": "img/fluent/light_bulb.png"
+            },
+            {
+              "type": "candy",
+              "label": "사탕",
+              "x": 694,
+              "y": 546,
+              "r": 39,
+              "icon": "img/fluent/candy.png"
+            },
+            {
+              "type": "mobile_phone",
+              "label": "휴대폰",
+              "x": 1113,
+              "y": 160,
+              "r": 43,
+              "icon": "img/fluent/mobile_phone.png"
+            },
+            {
+              "type": "camera",
+              "label": "카메라",
+              "x": 754,
+              "y": 188,
+              "r": 46,
+              "icon": "img/fluent/camera.png"
+            },
+            {
+              "type": "watch",
+              "label": "손목시계",
+              "x": 326,
+              "y": 651,
+              "r": 46,
+              "icon": "img/fluent/watch.png"
+            }
+          ]
+        },
+        {
+          "id": "h3_kitchen",
+          "name": "부엌 찬장",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/hidden/h3_kitchen_bg.svg",
+            "a": [
+              {
+                "k": "hot_beverage",
+                "x": 639,
+                "y": 677,
+                "s": 87,
+                "rot": 8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "mouse",
+                "x": 184,
+                "y": 168,
+                "s": 74,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teapot",
+                "x": 308,
+                "y": 351,
+                "s": 113,
+                "rot": 11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "baby_bottle",
+                "x": 986,
+                "y": 680,
+                "s": 85,
+                "rot": -22,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 98,
+                "y": 90,
+                "s": 75,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "jar",
+                "x": 856,
+                "y": 795,
+                "s": 105,
+                "rot": 5,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lollipop",
+                "x": 128,
+                "y": 600,
+                "s": 67,
+                "rot": 20,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "waffle",
+                "x": 827,
+                "y": 345,
+                "s": 76,
+                "rot": -7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 912,
+                "y": 856,
+                "s": 72,
+                "rot": 9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "rice_ball",
+                "x": 300,
+                "y": 420,
+                "s": 101,
+                "rot": 27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 470,
+                "y": 388,
+                "s": 103,
+                "rot": 23,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 79,
+                "y": 860,
+                "s": 81,
+                "rot": -21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 435,
+                "y": 870,
+                "s": 75,
+                "rot": -9,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 140,
+                "y": 320,
+                "s": 98,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rice_ball",
+                "x": 1113,
+                "y": 180,
+                "s": 89,
+                "rot": 17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pancakes",
+                "x": 129,
+                "y": 716,
+                "s": 88,
+                "rot": -19,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teacup_without_handle",
+                "x": 726,
+                "y": 304,
+                "s": 73,
+                "rot": -17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 622,
+                "y": 355,
+                "s": 74,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 494,
+                "y": 173,
+                "s": 102,
+                "rot": 28,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 904,
+                "y": 333,
+                "s": 92,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "chopsticks",
+                "x": 952,
+                "y": 110,
+                "s": 77,
+                "rot": 8,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "butter",
+                "x": 523,
+                "y": 599,
+                "s": 72,
+                "rot": 1,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 61,
+                "y": 303,
+                "s": 81,
+                "rot": 29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "jar",
+                "x": 389,
+                "y": 151,
+                "s": 112,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "kitchen_knife",
+                "x": 875,
+                "y": 96,
+                "s": 75,
+                "rot": -12,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "glass_of_milk",
+                "x": 786,
+                "y": 644,
+                "s": 109,
+                "rot": -15,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 606,
+                "y": 791,
+                "s": 79,
+                "rot": 14,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cookie",
+                "x": 331,
+                "y": 98,
+                "s": 70,
+                "rot": 4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "jar",
+                "x": 486,
+                "y": 819,
+                "s": 103,
+                "rot": 24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "glass_of_milk",
+                "x": 769,
+                "y": 109,
+                "s": 82,
+                "rot": 18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "strawberry",
+                "x": 605,
+                "y": 139,
+                "s": 80,
+                "rot": -16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 129,
+                "y": 432,
+                "s": 98,
+                "rot": 26,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "honey_pot",
+                "x": 394,
+                "y": 379,
+                "s": 117,
+                "rot": 13,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "kitchen_knife",
+                "x": 185,
+                "y": 792,
+                "s": 105,
+                "rot": 24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "baby_bottle",
+                "x": 229,
+                "y": 695,
+                "s": 101,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "baby_bottle",
+                "x": 461,
+                "y": 316,
+                "s": 88,
+                "rot": 5,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "glass_of_milk",
+                "x": 211,
+                "y": 452,
+                "s": 100,
+                "rot": 4,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "hot_beverage",
+                "x": 885,
+                "y": 675,
+                "s": 80,
+                "rot": 29,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "kitchen_knife",
+                "x": 251,
+                "y": 377,
+                "s": 80,
+                "rot": -27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cupcake",
+                "x": 1086,
+                "y": 100,
+                "s": 81,
+                "rot": 0,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "salt",
+                "x": 664,
+                "y": 311,
+                "s": 81,
+                "rot": -21,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bowl_with_spoon",
+                "x": 385,
+                "y": 691,
+                "s": 107,
+                "rot": -27,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "egg",
+                "x": 323,
+                "y": 817,
+                "s": 75,
+                "rot": -4,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pretzel",
+                "x": 744,
+                "y": 701,
+                "s": 101,
+                "rot": -20,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fork_and_knife",
+                "x": 828,
+                "y": 148,
+                "s": 76,
+                "rot": 1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "baby_bottle",
+                "x": 976,
+                "y": 154,
+                "s": 74,
+                "rot": -1,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "chopsticks",
+                "x": 555,
+                "y": 643,
+                "s": 97,
+                "rot": 17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "spoon",
+                "x": 920,
+                "y": 727,
+                "s": 76,
+                "rot": -10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "teacup_without_handle",
+                "x": 598,
+                "y": 860,
+                "s": 113,
+                "rot": -2,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 1037,
+                "y": 374,
+                "s": 107,
+                "rot": -7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bowl_with_spoon",
+                "x": 944,
+                "y": 603,
+                "s": 91,
+                "rot": 7,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "croissant",
+                "x": 1133,
+                "y": 324,
+                "s": 95,
+                "rot": 23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fork_and_knife",
+                "x": 221,
+                "y": 306,
+                "s": 112,
+                "rot": -17,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "teacup_without_handle",
+                "x": 423,
+                "y": 638,
+                "s": 73,
+                "rot": 24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "fork_and_knife",
+                "x": 205,
+                "y": 78,
+                "s": 101,
+                "rot": -25,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "kitchen_knife",
+                "x": 1140,
+                "y": 585,
+                "s": 115,
+                "rot": -11,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 665,
+                "y": 863,
+                "s": 78,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 1029,
+                "y": 178,
+                "s": 92,
+                "rot": -23,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 1010,
+                "y": 113,
+                "s": 96,
+                "rot": -29,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "glass_of_milk",
+                "x": 1087,
+                "y": 649,
+                "s": 105,
+                "rot": -9,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "red_apple",
+                "x": 910,
+                "y": 443,
+                "s": 78,
+                "rot": -16,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "glass_of_milk",
+                "x": 81,
+                "y": 802,
+                "s": 79,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 717,
+                "y": 584,
+                "s": 92,
+                "rot": 27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "doughnut",
+                "x": 1090,
+                "y": 806,
+                "s": 72,
+                "rot": 8,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "jar",
+                "x": 762,
+                "y": 341,
+                "s": 98,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "butter",
+                "x": 765,
+                "y": 863,
+                "s": 95,
+                "rot": 27,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 524,
+                "y": 373,
+                "s": 71,
+                "rot": -24,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "spoon",
+                "x": 320,
+                "y": 867,
+                "s": 72,
+                "rot": 10,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cooking",
+                "x": 1025,
+                "y": 841,
+                "s": 79,
+                "rot": -6,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "cheese_wedge",
+                "x": 423,
+                "y": 805,
+                "s": 103,
+                "rot": -25,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "bread",
+                "x": 499,
+                "y": 77,
+                "s": 118,
+                "rot": 12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "fork_and_knife",
+                "x": 283,
+                "y": 644,
+                "s": 74,
+                "rot": -22,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "rice_ball",
+                "x": 527,
+                "y": 702,
+                "s": 79,
+                "rot": -18,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pancakes",
+                "x": 99,
+                "y": 363,
+                "s": 78,
+                "rot": -12,
+                "flip": true,
+                "shadow": false
+              },
+              {
+                "k": "baby_bottle",
+                "x": 1135,
+                "y": 406,
+                "s": 86,
+                "rot": 11,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "teapot",
+                "x": 730,
+                "y": 187,
+                "s": 109,
+                "rot": -10,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "pancakes",
+                "x": 1009,
+                "y": 583,
+                "s": 104,
+                "rot": -28,
+                "flip": false,
+                "shadow": false
+              },
+              {
+                "k": "spoon",
+                "x": 373,
+                "y": 614,
+                "s": 93,
+                "rot": 7,
+                "flip": true,
+                "shadow": false
+              }
+            ]
+          },
+          "items": [
+            {
+              "type": "mouse",
+              "label": "생쥐",
+              "x": 184,
+              "y": 168,
+              "r": 43,
+              "icon": "img/fluent/mouse.png"
+            },
+            {
+              "type": "red_apple",
+              "label": "사과",
+              "x": 910,
+              "y": 443,
+              "r": 45,
+              "icon": "img/fluent/red_apple.png"
+            },
+            {
+              "type": "strawberry",
+              "label": "딸기",
+              "x": 605,
+              "y": 139,
+              "r": 46,
+              "icon": "img/fluent/strawberry.png"
+            },
+            {
+              "type": "lemon",
+              "label": "레몬",
+              "x": 912,
+              "y": 856,
+              "r": 42,
+              "icon": "img/fluent/lemon.png"
+            },
+            {
+              "type": "cookie",
+              "label": "쿠키",
+              "x": 331,
+              "y": 98,
+              "r": 41,
+              "icon": "img/fluent/cookie.png"
+            },
+            {
+              "type": "doughnut",
+              "label": "도넛",
+              "x": 1090,
+              "y": 806,
+              "r": 42,
+              "icon": "img/fluent/doughnut.png"
+            },
+            {
+              "type": "cupcake",
+              "label": "컵케이크",
+              "x": 1086,
+              "y": 100,
+              "r": 47,
+              "icon": "img/fluent/cupcake.png"
+            },
+            {
+              "type": "lollipop",
+              "label": "막대사탕",
+              "x": 128,
+              "y": 600,
+              "r": 40,
+              "icon": "img/fluent/lollipop.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "h2",
       "name": "숨은 그림 2 · 어려움",
       "hard": true,

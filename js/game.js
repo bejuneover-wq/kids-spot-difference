@@ -160,7 +160,10 @@ class Boot extends Phaser.Scene {
     this.load.once('filecomplete-json-hidden', (k, t, data) => {
       const icons = new Set();
       for (const p of (data.sets || [{ puzzles: data.puzzles }]).flatMap(s => s.puzzles)) {
-        this.load.svg('h_' + p.id, p.img, { width: p.w, height: p.h });
+        if (p.comp) {
+          this.load.svg('hbg_' + p.id, p.comp.bg, { width: p.w, height: p.h });
+          for (const s of p.comp.a) this.load.image('f_' + s.k, 'img/fluent/' + s.k + '.png');
+        } else this.load.svg('h_' + p.id, p.img, { width: p.w, height: p.h });
         for (const it of p.items) if (!icons.has(it.type)) { icons.add(it.type); if (/\.svg$/i.test(it.icon)) this.load.svg('hi_' + it.type, it.icon, { width: 160, height: 160 }); else this.load.image('hi_' + it.type, it.icon); }
       }
     });
@@ -181,24 +184,26 @@ class Boot extends Phaser.Scene {
   create() {
     const data = this.cache.json.get('rounds');
     PACKS = data.packs || [{ id: 'pack1', name: '그림', rounds: data.rounds }];
-    // 3D 묶음: 배경 + 그림 배치를 a/b 두 장으로 합성해 보통 그림처럼 쓴다
-    for (const r of PACKS.flatMap(p => p.rounds)) if (r.comp) for (const side of ['a', 'b']) {
-      const rt = this.make.renderTexture({ x: 0, y: 0, width: r.w, height: r.h }, false);
-      rt.draw('bg_' + r.id, 0, 0);
-      const sh = this.make.graphics({ add: false }), im = this.make.image({ key: 'f_' + r.comp[side][0].k, add: false });
-      for (const s of r.comp[side]) {
+    // 3D 그림: 배경 + 그림 배치를 한 장으로 합성해 보통 그림처럼 쓴다
+    const compose = (key, w, h, bg, list, fg) => {
+      const rt = this.make.renderTexture({ x: 0, y: 0, width: w, height: h }, false);
+      rt.draw(bg, 0, 0);
+      const sh = this.make.graphics({ add: false }), im = this.make.image({ key: 'f_' + list[0].k, add: false });
+      for (const s of list) {
         if (s.shadow) { sh.clear(); sh.fillStyle(0x1b1030, 0.18).fillEllipse(0, 0, s.s * 0.76, s.s * 0.16); rt.draw(sh, s.x, s.y + s.s * 0.45); }
         im.setTexture('f_' + s.k).setOrigin(0.5).setScale(s.s / im.width).setFlipX(!!s.flip).setAngle(s.rot || 0).setPosition(0, 0);
         rt.draw(im, s.x, s.y);
       }
-      if (r.comp.fg) rt.draw('fg_' + r.id, 0, 0);
-      rt.saveTexture(r.id + '_' + side);
+      if (fg) rt.draw(fg, 0, 0);
+      rt.saveTexture(key);
       sh.destroy(); im.destroy();
-    }
+    };
+    for (const r of PACKS.flatMap(p => p.rounds)) if (r.comp) for (const side of ['a', 'b']) compose(r.id + '_' + side, r.w, r.h, 'bg_' + r.id, r.comp[side], r.comp.fg ? 'fg_' + r.id : null);
     setPack(save.pack);
     const hd = this.cache.json.get('hidden') || {};
     HSETS = hd.sets || (hd.puzzles ? [{ id: 'h1', name: '숨은 그림', puzzles: hd.puzzles }] : []);
     setHset(save.hset);
+    for (const p of HSETS.flatMap(s => s.puzzles)) if (p.comp) compose('h_' + p.id, p.w, p.h, 'hbg_' + p.id, p.comp.a, null);
     makeTextures(this);
     const el = document.getElementById('boot'); if (el) el.remove();
     this.scene.start('title');

@@ -21,5 +21,6 @@
 
 ## 그림 출처
 - `img/fluent/` — Microsoft Fluent Emoji 3D (https://github.com/microsoft/fluentui-emoji), MIT License. 라이선스 전문은 `img/fluent/LICENSE.txt`.
+- `tools/hidden3.mjs` 숨은 그림 3 · 3D: 3D 물건 40~70개 사이에서 8개 찾기 (자리는 씨앗 값으로 고정)
 - `tools/scenes3.mjs` 의 '3D 친구들' 묶음은 배경 SVG 위에 위 그림을 배치하고, 게임 시작 때 두 장으로 합성한다.
 - 그 밖의 그림은 `tools/` 의 코드로 그린 것.

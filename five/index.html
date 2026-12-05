@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffb84d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>다섯 줄 잇기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../img/fluent/glowing_star.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="five.css">
+</head>
+<body>
+<div id="app">
+  <div id="board"></div>
+  <div id="side">
+    <div id="bar">
+      <span id="room"></span>
+      <button class="ib" id="bHome" title="처음 화면"><img src="../img/fluent/house.png" alt=""></button>
+      <button class="ib" id="bRules">규칙</button>
+      <button class="ib" id="bSound"></button>
+    </div>
+    <div id="players"></div>
+    <div id="turn"><img id="tav" alt=""><span id="tname"></span></div>
+    <div id="msg"></div>
+    <div id="handwrap"><div id="handlab"></div><div id="hand"></div></div>
+  </div>
+</div>
+<div id="screen" hidden></div>
+<script src="five.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/auto/.test(location.search)) {
+  const had = !!navigator.serviceWorker.controller;
+  let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done && !window.__busy) { done = true; location.reload(); } });
+  addEventListener('load', () => navigator.serviceWorker.register('../sw.js').then(r => r.update()).catch(() => {}));
+}
+</script>
+</body>
+</html>

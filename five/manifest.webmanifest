@@ -1,0 +1,15 @@
+{
+  "name": "다섯 줄 잇기",
+  "short_name": "다섯 줄 잇기",
+  "description": "그림 카드를 내고 칩을 놓아 다섯 개를 한 줄로 잇는 놀이",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#ffb84d",
+  "theme_color": "#ffb84d",
+  "lang": "ko",
+  "icons": [
+    { "src": "../img/fluent/glowing_star.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

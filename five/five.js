@@ -1,0 +1,593 @@
+/* 다섯 줄 잇기 — 그림 카드를 내고 칩을 놓아 같은 색 다섯 개를 한 줄로 (2~4명, 4명이면 2대2)
+   한 기기로도, 방 코드로 여러 기기(판은 태블릿, 카드는 각자 폰)로도 놀 수 있어요. 방장 기기가 게임을 진행해요. */
+'use strict';
+
+const Q = new URLSearchParams(location.search);
+const AUTO = Q.has('auto');
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const IMG = k => `../img/fluent/${k}.png`;
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
+
+/* ---------- 그림 48가지 (판에 두 번씩) ---------- */
+const PICS = [
+  ['red_apple', '사과'], ['banana', '바나나'], ['strawberry', '딸기'], ['grapes', '포도'], ['watermelon', '수박'], ['cherries', '체리'],
+  ['pineapple', '파인애플'], ['carrot', '당근'], ['ear_of_corn', '옥수수'], ['doughnut', '도넛'], ['pizza', '피자'], ['birthday_cake', '케이크'],
+  ['elephant', '코끼리'], ['giraffe', '기린'], ['monkey', '원숭이'], ['bear', '곰'], ['whale', '고래'], ['dolphin', '돌고래'],
+  ['turtle', '거북이'], ['frog', '개구리'], ['butterfly', '나비'], ['octopus', '문어'], ['owl', '부엉이'], ['duck', '오리'],
+  ['automobile', '자동차'], ['bicycle', '자전거'], ['rocket', '로켓'], ['sailboat', '돛단배'], ['locomotive', '기차'], ['umbrella', '우산'],
+  ['balloon', '풍선'], ['kite', '연'], ['guitar', '기타'], ['drum', '북'], ['teddy_bear', '곰인형'], ['soccer_ball', '축구공'],
+  ['sun', '해'], ['crescent_moon', '달'], ['cloud', '구름'], ['snowman', '눈사람'], ['snowflake', '눈송이'], ['sunflower', '해바라기'],
+  ['tulip', '튤립'], ['mushroom', '버섯'], ['cactus', '선인장'], ['house', '집'], ['crown', '왕관'], ['gem_stone', '보석'],
+];
+const W = 'W', R = 'R'; // 무지개 카드(빈칸 아무 데나), 요술봉 카드(친구 칩 하나 없애기)
+const CORNERS = [0, 9, 90, 99];
+const isCorner = i => CORNERS.includes(i);
+const cardImg = c => (c === W ? 'rainbow' : c === R ? 'magic_wand' : PICS[c][0]);
+const cardName = c => (c === W ? '무지개' : c === R ? '요술봉' : PICS[c][1]);
+
+// 판 배치는 늘 같아요(익숙해지게). 같은 그림 두 칸은 서로 3칸 이상 떨어지게
+const LAYOUT = (() => {
+  let s = 20261206; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const cells = [...Array(100).keys()].filter(i => !isCorner(i)), pics = [];
+  for (let k = 0; k < 48; k++) pics.push(k, k);
+  for (let i = pics.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pics[i], pics[j]] = [pics[j], pics[i]]; }
+  const L = Array(100).fill(-1); cells.forEach((c, k) => { L[c] = pics[k]; });
+  const far = (a, b) => Math.max(Math.abs((a / 10 | 0) - (b / 10 | 0)), Math.abs(a % 10 - b % 10)) >= 3;
+  for (let it = 0; it < 20000; it++) {
+    let bad = -1;
+    for (let k = 0; k < 48 && bad < 0; k++) { const [a, b] = cells.filter(c => L[c] === k); if (!far(a, b)) bad = b; }
+    if (bad < 0) break;
+    const o = cells[Math.floor(r() * cells.length)]; [L[bad], L[o]] = [L[o], L[bad]];
+  }
+  return L;
+})();
+
+const ANIMALS = [['rabbit', '토끼'], ['dog', '강아지'], ['cat', '고양이'], ['fox', '여우'], ['tiger', '호랑이'], ['penguin', '펭귄'], ['pig', '돼지'], ['lion', '사자']];
+const animalName = a => ANIMALS.find(x => x[0] === a)[1];
+const TCOL = ['#ff4f6d', '#2f86f6', '#1fb36b', '#ff9a1a'];
+
+/* ---------- 소리, 목소리 ---------- */
+const SET = Object.assign({ sound: true }, JSON.parse(localStorage.getItem('wt-set') || '{}'));
+let AC = null;
+const ac = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; };
+function tone(f, d = 0.12, type = 'sine', vol = 0.12, at = 0, f2) {
+  if (AUTO || !SET.sound) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const SFX = {
+  click: () => tone(520, 0.07, 'triangle', 0.1),
+  put: () => { tone(330, 0.1, 'sine', 0.14); tone(660, 0.12, 'triangle', 0.08, 0.06); },
+  rm: () => tone(900, 0.4, 'sine', 0.1, 0, 200),
+  turn: () => [523, 784].forEach((f, k) => tone(f, 0.14, 'triangle', 0.08, k * 0.1)),
+  win: () => [523, 659, 784, 659, 784, 1047].forEach((f, k) => tone(f, 0.18, 'triangle', 0.1, k * 0.11)),
+  join: () => [392, 523, 659].forEach((f, k) => tone(f, 0.12, 'square', 0.06, k * 0.08)),
+};
+let voiceKo = null;
+const pickVoice = () => { try { voiceKo = speechSynthesis.getVoices().find(v => /^ko/i.test(v.lang)) || null; } catch (e) {} };
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t) {
+  if (AUTO || !SET.sound || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, '')); u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1.15; if (voiceKo) u.voice = voiceKo; speechSynthesis.speak(u); } catch (e) {}
+}
+
+/* =========================================================
+   게임 규칙 (방장 기기에서만 진행)
+   ========================================================= */
+let G = null;
+const STATS = [];
+const owns = (chip, i, t) => isCorner(i) || (chip[i] && chip[i].t === t);
+function legalCells(chip, team, card) {
+  const out = [];
+  for (let i = 0; i < 100; i++) {
+    if (isCorner(i)) continue;
+    if (card === W) { if (!chip[i]) out.push(i); }
+    else if (card === R) { if (chip[i] && chip[i].t !== team) out.push(i); }
+    else if (LAYOUT[i] === card && !chip[i]) out.push(i);
+  }
+  return out;
+}
+const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+// 방금 놓은 칸을 지나는, 같은 팀(귀퉁이 포함) need개 줄
+function findLine(chip, cell, t, need) {
+  const r0 = cell / 10 | 0, c0 = cell % 10;
+  for (const [dr, dc] of DIRS) {
+    const run = [cell];
+    for (const s of [1, -1]) for (let k = 1; ; k++) {
+      const r = r0 + dr * k * s, c = c0 + dc * k * s, i = r * 10 + c;
+      if (r < 0 || r > 9 || c < 0 || c > 9 || !owns(chip, i, t)) break;
+      if (s > 0) run.push(i); else run.unshift(i);
+    }
+    if (run.length >= need) { const at = run.indexOf(cell), st = Math.max(0, Math.min(at, run.length - need)); return run.slice(st, st + need); }
+  }
+  return null;
+}
+function newGame(seats, need) {
+  const n = seats.length, deck = [];
+  for (let k = 0; k < 48; k++) deck.push(k, k);
+  for (let k = 0; k < 4; k++) deck.push(W, R);
+  shuffle(deck);
+  const hs = n === 2 ? 6 : 5;
+  G = {
+    chip: Array(100).fill(null), need, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
+    seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, team: n === 4 ? k % 2 : k, hand: [] })),
+  };
+  for (let k = 0; k < hs; k++) for (const s of G.seats) s.hand.push(G.deck.pop());
+  startTurn();
+}
+function draw() {
+  if (!G.deck.length) { G.deck = shuffle(G.disc); G.disc = []; }
+  return G.deck.pop();
+}
+// 차례가 오면 놓을 곳이 없는 그림 카드는 새 카드로 바꿔 줘요
+function startTurn() {
+  const s = G.seats[G.cur]; let k = 0;
+  s.hand = s.hand.map(c => { if (typeof c === 'number' && !legalCells(G.chip, s.team, c).length) { G.disc.push(c); k++; return draw(); } return c; }).filter(c => c != null);
+  G.note = k ? `놓을 곳이 없는 카드 ${k}장을 새 카드로 바꿨어요` : '';
+}
+const canMove = s => s.hand.some(c => legalCells(G.chip, s.team, c).length);
+function play(si, hi, cell) {
+  if (!G || G.over || si !== G.cur) return false;
+  const s = G.seats[si], card = s.hand[hi];
+  if (card == null || !legalCells(G.chip, s.team, card).includes(cell)) return false;
+  s.hand.splice(hi, 1); G.disc.push(card);
+  if (card === R) { G.last = { cell, kind: 'rm', by: si, card, was: G.chip[cell] }; G.chip[cell] = null; }
+  else { G.chip[cell] = { t: s.team, a: s.animal }; G.last = { cell, kind: 'put', by: si, card }; }
+  const c = draw(); if (c != null) s.hand.push(c);
+  G.seq++; G.turns++;
+  if (card !== R) { const line = findLine(G.chip, cell, s.team, G.need); if (line) { G.over = true; G.win = line; G.winner = s.team; return true; } }
+  nextTurn();
+  return true;
+}
+function nextTurn() {
+  for (let k = 0; k < G.seats.length; k++) {
+    G.cur = (G.cur + 1) % G.seats.length; startTurn();
+    if (canMove(G.seats[G.cur])) return;
+  }
+  // 아무도 놓을 수 없으면(판이 꽉 참) 가장 긴 줄을 만든 쪽이 이겨요. 길이가 같으면 칩이 많은 쪽, 그것도 같으면 비김
+  G.over = true; G.full = true;
+  const sc = t => { const run = longestRun(t); return { t, run, k: run.length * 1000 + G.chip.filter(c => c && c.t === t).length }; };
+  const best = [...new Set(G.seats.map(s => s.team))].map(sc).sort((a, b) => b.k - a.k);
+  if (best.length > 1 && best[0].k > best[1].k) { G.winner = best[0].t; G.win = best[0].run; G.tieChips = best[0].run.length === best[1].run.length; } else G.winner = null;
+}
+function longestRun(t) {
+  let best = [];
+  const ok = (r, c) => r >= 0 && r <= 9 && c >= 0 && c <= 9 && owns(G.chip, r * 10 + c, t);
+  for (let i = 0; i < 100; i++) for (const [dr, dc] of DIRS) {
+    const run = []; let r = i / 10 | 0, c = i % 10;
+    while (ok(r, c)) { run.push(r * 10 + c); r += dr; c += dc; }
+    if (run.length > best.length && run.some(j => !isCorner(j))) best = run;
+  }
+  return best;
+}
+
+/* 컴퓨터 친구: 아직 막히지 않은 줄을 키우고, 친구 줄을 막아요 */
+function windowsThrough(i, need) {
+  const out = [], r0 = i / 10 | 0, c0 = i % 10;
+  for (const [dr, dc] of DIRS) for (let st = -(need - 1); st <= 0; st++) {
+    const w = [];
+    for (let k = 0; k < need; k++) { const r = r0 + dr * (st + k), c = c0 + dc * (st + k); if (r < 0 || r > 9 || c < 0 || c > 9) break; w.push(r * 10 + c); }
+    if (w.length === need) out.push(w);
+  }
+  return out;
+}
+function cellValue(chip, i, t, need, teams) {
+  let v = 0;
+  for (const w of windowsThrough(i, need)) {
+    const mine = w.filter(j => j !== i && owns(chip, j, t)).length, theirs = w.some(j => chip[j] && chip[j].t !== t);
+    if (!theirs) v += Math.pow(5, mine);
+    for (const o of teams) if (o !== t) {
+      const blk = w.some(j => j !== i && chip[j] && chip[j].t !== o), cnt = w.filter(j => j !== i && owns(chip, j, o)).length;
+      if (!blk) v += 0.9 * Math.pow(5, cnt);
+    }
+  }
+  return v;
+}
+function aiMove(si) {
+  const s = G.seats[si], teams = [...new Set(G.seats.map(q => q.team))];
+  let best = null;
+  s.hand.forEach((c, hi) => {
+    for (const i of legalCells(G.chip, s.team, c)) {
+      let v;
+      if (c === R) { const o = G.chip[i].t; v = 0; for (const w of windowsThrough(i, G.need)) if (!w.some(j => G.chip[j] && G.chip[j].t !== o)) v += 0.8 * Math.pow(5, w.filter(j => owns(G.chip, j, o)).length - 1); v -= 40; }
+      else { v = cellValue(G.chip, i, s.team, G.need, teams); if (c === W) v -= 30; }
+      v += Math.random();
+      if (!best || v > best.v) best = { v, hi, i };
+    }
+  });
+  return best;
+}
+
+/* ---------- 보여줄 상태 (기기마다 자기 카드만) ---------- */
+function viewFor(me) {
+  return {
+    chip: G.chip, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
+    seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
+    me, hand: me >= 0 ? G.seats[me].hand.slice() : null,
+  };
+}
+
+/* =========================================================
+   화면 (방장, 참가자 모두 같은 그리기)
+   ========================================================= */
+let V = null, SEL = -1, lastSeq = -1;
+function layout() {
+  const vw = innerWidth, vh = innerHeight, land = vw >= vh * 1.05;
+  const S = Math.floor(land ? Math.min(vh - 24, vw * 0.6) : Math.min(vw - 16, vh * 0.58));
+  const r = document.documentElement.style;
+  r.setProperty('--S', S + 'px'); r.setProperty('--u', (S / 100) + 'px');
+  $('#app').className = land ? 'land' : 'port';
+}
+addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 120); });
+
+function buildBoard() {
+  const b = $('#board');
+  for (let i = 0; i < 100; i++) {
+    const d = el('div', 'c' + (isCorner(i) ? ' corner' : ''), `<img class="pic" src="${IMG(isCorner(i) ? 'glowing_star' : PICS[LAYOUT[i]][0])}" alt="">`);
+    d.onclick = () => onCell(i);
+    b.append(d);
+  }
+  $('#bHome').onclick = () => { if (!G || G.over || confirm('게임을 그만하고 처음 화면으로 갈까요?')) location.href = '../'; };
+  $('#bRules').onclick = () => showRules();
+  $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); soundIcon(); };
+  soundIcon();
+}
+const soundIcon = () => { $('#bSound').innerHTML = SET.sound ? '소리 켬' : '소리 끔'; };
+
+const myTeam = () => (V && V.me >= 0 ? V.seats[V.me].team : -1);
+const myTurn = () => V && !V.over && V.me >= 0 && V.cur === V.me;
+function render(v) {
+  const fresh = v.seq !== lastSeq; V = v;
+  if (fresh) SEL = -1;
+  const ok = myTurn() && SEL >= 0 ? legalCells(v.chip, myTeam(), v.hand[SEL]) : [];
+  const cells = $('#board').children;
+  for (let i = 0; i < 100; i++) {
+    const d = cells[i], ch = v.chip[i];
+    let chip = d.querySelector('.chip');
+    if (ch) {
+      if (!chip || chip.dataset.k !== ch.t + ch.a) { if (chip) chip.remove(); chip = el('div', 'chip', `<img src="${IMG(ch.a)}" alt="">`); chip.dataset.k = ch.t + ch.a; chip.style.setProperty('--tc', TCOL[ch.t]); d.append(chip); }
+    } else if (chip) chip.remove();
+    d.classList.toggle('ok', ok.includes(i));
+    d.classList.toggle('rm', SEL >= 0 && v.hand[SEL] === R);
+    d.classList.toggle('dim', SEL >= 0 && !ok.includes(i) && !ch);
+    d.classList.toggle('last', !!(v.last && v.last.cell === i && v.last.kind === 'put'));
+    d.classList.toggle('win', !!(v.win && v.win.includes(i)));
+  }
+  if (fresh && v.last && v.last.kind === 'rm') { const d = cells[v.last.cell]; d.classList.remove('gone'); void d.offsetWidth; d.classList.add('gone'); }
+  // 친구들
+  const box = $('#players'); box.innerHTML = '';
+  v.seats.forEach((s, k) => {
+    const c = el('div', 'pl' + (k === v.cur && !v.over ? ' cur' : '') + (s.off ? ' off' : ''), `<img src="${IMG(s.animal)}" alt=""><span class="nm">${s.name}</span><span class="k">${s.kind === 'ai' ? '컴퓨터' : s.off ? '연결 끊김' : '카드 ' + s.n}</span>`);
+    c.style.setProperty('--tc', TCOL[s.team]); box.append(c);
+  });
+  const cs = v.seats[v.cur], t = $('#turn');
+  t.classList.toggle('none', v.over); t.style.setProperty('--tc', TCOL[cs.team]);
+  $('#tav').src = IMG(cs.animal); $('#tname').textContent = myTurn() ? '내 차례!' : `${cs.name} 차례`;
+  // 메시지
+  let m = '';
+  if (v.last) { const b = v.seats[v.last.by]; m = v.last.kind === 'rm' ? `${b.name}: <b>요술봉</b>으로 칩을 없앴어요` : `${b.name}: <b>${cardName(v.last.card)}</b> 카드`; }
+  if (myTurn()) m = SEL >= 0 ? (v.hand[SEL] === R ? '없앨 <b>친구 칩</b>을 눌러요' : '반짝이는 칸을 눌러 칩을 놓아요') : (v.note ? v.note + '<br>' : '') + '카드를 고르거나, 같은 그림 칸을 바로 눌러요';
+  $('#msg').innerHTML = m;
+  // 내 카드
+  const hw = $('#handwrap'); hw.hidden = !v.hand;
+  if (v.hand) {
+    $('#handlab').textContent = v.me >= 0 ? `${v.seats[v.me].name}의 카드` : '';
+    const h = $('#hand'); h.innerHTML = '';
+    v.hand.forEach((c, k) => {
+      const dead = !legalCells(v.chip, myTeam(), c).length;
+      const b = el('button', 'cd' + (c === W ? ' wild' : c === R ? ' rm' : '') + (k === SEL ? ' sel' : '') + (dead ? ' dead' : ''), `<img src="${IMG(cardImg(c))}" alt="">${cardName(c)}`);
+      b.onclick = () => { if (!myTurn() || dead) return; ac(); SFX.click(); SEL = SEL === k ? -1 : k; if (SEL >= 0) say(cardName(c)); render(V); };
+      h.append(b);
+    });
+  }
+  if (fresh) {
+    lastSeq = v.seq;
+    if (v.last) { if (v.last.kind === 'rm') SFX.rm(); else { SFX.put(); if (!v.over) say(cardName(v.last.card)); } }
+    if (v.over) setTimeout(() => showOver(v), AUTO ? 0 : 1400);
+    else if (myTurn() && v.last) setTimeout(SFX.turn, 350);
+  }
+}
+function onCell(i) {
+  if (!myTurn()) return;
+  let hi = SEL;
+  if (hi < 0) hi = V.hand.findIndex(c => typeof c === 'number' && c === LAYOUT[i]); // 같은 그림 칸을 바로 눌러도 돼요
+  if (hi < 0 || !legalCells(V.chip, myTeam(), V.hand[hi]).includes(i)) return;
+  ac(); act(hi, i);
+}
+function act(hi, cell) {
+  if (HOST) { if (play(V.me, hi, cell)) afterChange(); }
+  else if (CLIENT && CLIENT.conn) { CLIENT.conn.send({ t: 'play', cid: CID, hi, cell }); SEL = -1; }
+}
+
+/* =========================================================
+   방장: 진행, 화면 가리기, 컴퓨터 차례, 보내기
+   ========================================================= */
+let HOST = null;      // { peer, code, conns: Map(cid→conn), seats, need, ready }
+let SHOWN = -1;       // 방장 기기에서 보여주는 카드 주인
+const localSeats = () => G.seats.map((s, k) => (s.kind === 'local' ? k : -1)).filter(k => k >= 0);
+function afterChange() {
+  // 원격 친구들에게 각자 화면 보내기
+  for (const [cid, conn] of HOST.conns) { const k = G.seats.findIndex(s => s.cid === cid); try { conn.send({ t: 'view', v: viewFor(k) }); } catch (e) {} }
+  const loc = localSeats(), cur = G.cur;
+  if (!G.over && G.seats[cur].kind === 'local' && loc.length >= 2 && SHOWN !== cur) { SHOWN = -1; render(viewFor(-1)); return cover(cur); }
+  if (G.seats[cur].kind === 'local') SHOWN = cur; else if (loc.length === 1) SHOWN = loc[0]; else SHOWN = -1;
+  render(viewFor(SHOWN));
+  if (!G.over && G.seats[cur].kind === 'ai') setTimeout(aiTurn, AUTO ? 0 : 1100);
+  if (!G.over && G.seats[cur].kind === 'local' && !AUTO) say(`${G.seats[cur].name} 차례`);
+}
+function aiTurn() {
+  if (!G || G.over || G.seats[G.cur].kind !== 'ai') return;
+  const m = aiMove(G.cur);
+  if (m) play(G.cur, m.hi, m.i); else nextTurn();
+  afterChange();
+}
+// 한 기기에서 여럿이 하면: 차례마다 "다른 친구는 눈 감기"
+function cover(k) {
+  const s = G.seats[k], sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  sc.innerHTML = `<div class="panel cover"><img src="${IMG(s.animal)}" alt=""><h2>${s.name} 차례!</h2><p class="sub">다른 친구는 <b>눈 감기</b>! ${s.name}만 카드를 봐요</p>
+    <div class="row"><button class="btn go" id="see">내 카드 보기</button></div></div>`;
+  say(`${s.name} 차례! 다른 친구는 눈 감아요`);
+  $('#see').onclick = () => { SFX.click(); sc.hidden = true; SHOWN = k; afterChange(); };
+}
+function hostStart() {
+  newGame(HOST.seats, HOST.need); SHOWN = -2; lastSeq = -1;
+  $('#screen').hidden = true; window.__busy = true;
+  wake();
+  afterChange();
+}
+let WL = null;
+const wake = () => { try { if (navigator.wakeLock && !WL) navigator.wakeLock.request('screen').then(l => { WL = l; l.addEventListener('release', () => { WL = null; }); }).catch(() => {}); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G && !G.over) wake(); });
+
+/* ---------- 접속 (PeerJS: 기기끼리 직접, 방 코드 4자리) ---------- */
+const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const PREFIX = 'kidsfive-2026-';
+let peerLib = null;
+const loadPeer = () => peerLib || (peerLib = new Promise((res, rej) => { if (window.Peer) return res(); const s = document.createElement('script'); s.src = PEER_JS; s.onload = res; s.onerror = rej; document.head.append(s); }));
+const CID = localStorage.getItem('five-cid') || (() => { const c = Math.random().toString(36).slice(2, 10); localStorage.setItem('five-cid', c); return c; })();
+
+function lobbyMsg(cid) {
+  return { t: 'lobby', seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
+}
+const sendLobby = () => { for (const [cid, conn] of HOST.conns) try { conn.send(lobbyMsg(cid)); } catch (e) {} };
+function openRoom() {
+  HOST.status = '방을 여는 중…'; renderLobby();
+  loadPeer().then(() => {
+    const tryOpen = () => {
+      const code = String(1000 + rnd(9000)), peer = new window.Peer(PREFIX + code, { debug: 0 });
+      peer.on('open', () => { HOST.peer = peer; HOST.code = code; HOST.status = ''; renderLobby(); });
+      peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); tryOpen(); } else if (!HOST.code) { HOST.status = '접속 방을 못 열었어요 (인터넷 확인). 이 기기 친구·컴퓨터 친구와는 할 수 있어요'; renderLobby(); } });
+      peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+      peer.on('connection', conn => {
+        conn.on('data', d => onHostData(conn, d));
+        conn.on('close', () => {
+          for (const [cid, c] of HOST.conns) if (c === conn) {
+            HOST.conns.delete(cid);
+            if (!G || G.over) { HOST.seats = HOST.seats.filter(s => s.cid !== cid); sendLobby(); renderLobby(); }
+            else afterChange();
+          }
+        });
+      });
+    };
+    tryOpen();
+  }).catch(() => { HOST.status = '접속 기능을 못 불러왔어요 (인터넷 확인). 이 기기 친구·컴퓨터 친구와는 할 수 있어요'; renderLobby(); });
+}
+function onHostData(conn, d) {
+  if (!d || !d.cid) return;
+  if (d.t === 'hi') {
+    HOST.conns.set(d.cid, conn);
+    const k = G && !G.over ? G.seats.findIndex(s => s.cid === d.cid) : -1;
+    if (k >= 0) { afterChange(); return; } // 다시 들어온 친구: 자기 자리로
+    if (G && !G.over) { conn.send({ t: 'busy' }); return; }
+    conn.send(lobbyMsg(d.cid));
+  } else if (d.t === 'seat') {
+    if (G && !G.over) return;
+    const name = cleanName(d.name || '') || animalName(d.animal), old = HOST.seats.findIndex(s => s.cid === d.cid);
+    if (old >= 0) HOST.seats.splice(old, 1);
+    if (HOST.seats.length >= 4 || HOST.seats.some(s => s.animal === d.animal) || !ANIMALS.some(a => a[0] === d.animal)) { conn.send(lobbyMsg(d.cid)); return; }
+    HOST.seats.push({ kind: 'remote', cid: d.cid, name, animal: d.animal });
+    SFX.join(); say(`${name} 들어왔어요`);
+    sendLobby(); renderLobby();
+  } else if (d.t === 'play') {
+    const k = G ? G.seats.findIndex(s => s.cid === d.cid) : -1;
+    if (k >= 0 && play(k, d.hi, d.cell)) afterChange();
+  }
+}
+
+/* ---------- 방장 대기실 ---------- */
+function hostLobby() {
+  if (!HOST) { HOST = { conns: new Map(), seats: [], need: localStorage.getItem('five-easy') === '1' ? 4 : 5, status: '' }; if (!AUTO) openRoom(); }
+  G = null; window.__busy = false;
+  if (HOST.code) sendLobby();
+  renderLobby();
+}
+function renderLobby() {
+  if (G && !G.over) return;
+  const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+  const url = HOST.code ? `${location.origin}${location.pathname}?room=${HOST.code}` : '';
+  const free = ANIMALS.filter(a => !HOST.seats.some(s => s.animal === a[0]));
+  sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
+    <h2>함께 할 친구 모으기</h2>
+    ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url}</div>` : `<div class="sub">${HOST.status || ''}</div>`}
+    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? k % 2 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? '이 기기' : '폰으로 접속'}</div></div>`).join('')}
+      ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
+    ${HOST.seats.length === 3 && HOST.need === 5 ? `<div class="sub">3명은 서로 막느라 판이 꽉 차기 쉬워요. <b>쉬움(네 개)</b>을 켜면 더 재밌어요</div>` : ''}
+    ${HOST.seats.length === 4 ? `<div class="sub">4명이면 <b style="color:${TCOL[0]}">빨강 팀</b>(1·3번)과 <b style="color:${TCOL[1]}">파랑 팀</b>(2·4번)으로 나눠요</div>` : ''}
+    <div class="row"><button class="btn" id="addLocal" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 이 기기에서 할 친구</button><button class="btn" id="addAI" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 컴퓨터 친구</button></div>
+    <div class="row"><button class="opt ${HOST.need === 4 ? 'on' : ''}" id="easy"><span class="sw"></span>쉬움: <b>네 개</b>만 이어도 이겨요</button></div>
+    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 ? 'disabled' : ''}>시작!</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
+  sc.querySelectorAll('.del').forEach(b => b.onclick = () => {
+    const s = HOST.seats[+b.dataset.k]; HOST.seats.splice(+b.dataset.k, 1);
+    if (s.kind === 'remote') { const c = HOST.conns.get(s.cid); if (c) try { c.send(lobbyMsg(s.cid)); } catch (e) {} }
+    SFX.click(); sendLobby(); renderLobby();
+  });
+  $('#addLocal').onclick = () => pickAnimal(HOST.seats.map(s => s.animal), (a, name) => { HOST.seats.push({ kind: 'local', name, animal: a }); sendLobby(); renderLobby(); }, renderLobby);
+  $('#addAI').onclick = () => { if (!free.length) return; const a = free[rnd(free.length)][0]; HOST.seats.push({ kind: 'ai', name: animalName(a), animal: a }); SFX.join(); sendLobby(); renderLobby(); };
+  $('#easy').onclick = () => { HOST.need = HOST.need === 4 ? 5 : 4; localStorage.setItem('five-easy', HOST.need === 4 ? '1' : '0'); SFX.click(); sendLobby(); renderLobby(); };
+  $('#start').onclick = () => { ac(); SFX.join(); goFull(); hostStart(); };
+  $('#rl').onclick = () => showRules(renderLobby);
+  $('#lHome').onclick = () => { location.href = location.pathname; };
+  $('#room').innerHTML = HOST.code ? `방 <b>${HOST.code}</b>` : '';
+}
+
+/* ---------- 동물 고르고 이름 쓰기 ---------- */
+const NAMES = (() => { try { return JSON.parse(localStorage.getItem('wt-names') || '{}'); } catch (e) { return {}; } })();
+const saveNames = () => { try { localStorage.setItem('wt-names', JSON.stringify(NAMES)); } catch (e) {} };
+const cleanName = t => String(t).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6);
+function pickAnimal(taken, onDone, onBack) {
+  const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+  sc.innerHTML = `<div class="panel"><h2>누가 할까요?</h2><div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}" ${taken.includes(k) ? 'disabled' : ''}><img src="${IMG(k)}" alt=""><span class="lab">${NAMES[k] || n}</span></button>`).join('')}</div>
+    <div class="row"><button class="btn no" id="back">돌아가기</button></div></div>`;
+  $('#back').onclick = () => { SFX.click(); onBack(); };
+  sc.querySelectorAll('.an').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; ac(); SFX.click(); say(NAMES[k] || animalName(k));
+    const box = el('div', 'namebox');
+    box.innerHTML = `<div class="nb"><img src="${IMG(k)}" alt=""><h2>이름을 써요</h2><input id="nmIn" maxlength="6" autocomplete="off" placeholder="${animalName(k)}" value="${NAMES[k] || ''}">
+      <div class="hint">비워 두면 '${animalName(k)}'(으)로 해요 · 6글자까지</div><div class="row"><button class="btn go" id="nmOk">좋아요</button><button class="btn no" id="nmNo">다시 고르기</button></div></div>`;
+    sc.append(box);
+    const inp = box.querySelector('#nmIn');
+    const ok = () => { NAMES[k] = cleanName(inp.value); saveNames(); box.remove(); SFX.join(); onDone(k, NAMES[k] || animalName(k)); };
+    box.querySelector('#nmOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    box.querySelector('#nmNo').onclick = () => box.remove();
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+
+/* =========================================================
+   참가자 (폰): 방 코드 → 동물 고르기 → 기다리기 → 내 카드
+   ========================================================= */
+let CLIENT = null; // { peer, conn, code, seated }
+function joinScreen(pre = '') {
+  const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+  let code = pre;
+  sc.innerHTML = `<div class="panel"><button class="ib x" id="jHome"><img src="${IMG('house')}" alt=""></button><h2>방 숫자 4개를 넣어요</h2><div class="codein" id="cin"></div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '←', 0, '들어가기'].map(k => `<button data-k="${k}" ${k === '들어가기' ? 'style="font-size:4vmin;background:#2fc56a;color:#fff"' : ''}>${k}</button>`).join('')}</div>
+    <div class="sub" id="jmsg"></div></div>`;
+  const show = () => { $('#cin').textContent = code; };
+  sc.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; ac(); SFX.click();
+    if (k === '←') code = code.slice(0, -1); else if (k === '들어가기') { if (code.length === 4) connect(code); } else if (code.length < 4) code += k;
+    show();
+  });
+  $('#jHome').onclick = () => { location.href = location.pathname; };
+  show();
+  if (pre.length === 4) connect(pre);
+}
+function connect(code) {
+  $('#jmsg') && ($('#jmsg').textContent = '찾는 중…');
+  loadPeer().then(() => {
+    if (CLIENT && CLIENT.peer) try { CLIENT.peer.destroy(); } catch (e) {}
+    const peer = new window.Peer({ debug: 0 });
+    CLIENT = { peer, conn: null, code };
+    peer.on('open', () => {
+      const conn = peer.connect(PREFIX + code, { reliable: true });
+      conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: CID }); $('#room').innerHTML = `방 <b>${code}</b>`; });
+      conn.on('data', onClientData);
+      conn.on('close', lost);
+    });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { const m = $('#jmsg'); if (m) m.textContent = '그 방을 못 찾았어요. 숫자를 다시 봐 주세요'; else lost(); }
+      else lost();
+    });
+  }).catch(() => { const m = $('#jmsg'); if (m) m.textContent = '인터넷 연결을 확인해 주세요'; });
+}
+function lost() {
+  if (!CLIENT || CLIENT.lost) return; CLIENT.lost = true; CLIENT.conn = null;
+  const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  sc.innerHTML = `<div class="panel"><h2>연결이 끊겼어요</h2><p class="sub">방장 태블릿이 켜져 있는지 봐 주세요</p><div class="row"><button class="btn go" id="re">다시 연결</button><button class="btn no" id="out">나가기</button></div></div>`;
+  $('#re').onclick = () => { const c = CLIENT.code; CLIENT = null; joinScreen(c); };
+  $('#out').onclick = () => { location.href = location.pathname; };
+}
+function onClientData(d) {
+  if (!d) return;
+  if (d.t === 'busy') { const m = $('#jmsg'); if (m) m.textContent = '이미 게임 중인 방이에요'; return; }
+  if (d.t === 'lobby') {
+    CLIENT.lost = false; G = null; window.__busy = false;
+    const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+    if (d.you < 0) return pickAnimal(d.seats.map(s => s.animal), (a, name) => { CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }); }, () => { location.href = location.pathname; });
+    const me = d.seats[d.you];
+    sc.innerHTML = `<div class="panel wait"><img src="${IMG(me.animal)}" alt=""><h2>${me.name}, 들어왔어요!</h2><p class="sub">방장이 <b>시작</b>을 누르면 내 카드가 나와요 ${d.need === 4 ? '(쉬움: 네 개 잇기)' : ''}</p>
+      <div class="seats">${d.seats.map(s => `<div class="seat"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
+      <div class="row"><button class="btn no" id="chg">동물 바꾸기</button></div></div>`;
+    $('#chg').onclick = () => pickAnimal(d.seats.filter((s, k) => k !== d.you).map(s => s.animal), (a, name) => CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }), () => onClientData(d));
+    return;
+  }
+  if (d.t === 'view') {
+    CLIENT.lost = false; window.__busy = true;
+    if (!d.v.over) $('#screen').hidden = true;
+    render(d.v);
+  }
+}
+
+/* ---------- 끝 ---------- */
+function showOver(v) {
+  if (AUTO) { if (HOST && G && G.over) { STATS.push({ n: G.seats.length, turns: G.turns, winner: G.winner, need: G.need }); setTimeout(autoNext, 0); } return; }
+  const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  const ws = v.winner == null ? [] : v.seats.filter(s => s.team === v.winner), mine = V.me >= 0 && V.seats[V.me].team === v.winner;
+  const title = v.winner == null ? '비겼어요!' : `${ws.map(s => s.name).join(' · ')} ${ws.length > 1 ? '팀 ' : ''}승리!`;
+  SFX.win(); say(title);
+  sc.innerHTML = `<div class="panel over"><h1><img src="${IMG('trophy')}" alt=""> ${title}</h1>
+    <div class="seats">${ws.map(s => `<div class="seat" style="--tc:${TCOL[s.team]}"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
+    <p class="sub">${v.full ? `판이 꽉 찼어요! ${v.winner == null ? '가장 긴 줄이 같아요' : (v.tieChips ? `가장 긴 줄은 같고, 칩이 더 많아요` : `가장 긴 줄(${v.win.length}개)을 만들었어요`)}` : `${v.need}개를 한 줄로 이었어요!`} ${mine ? '축하해요!' : ''}</p>
+    <div class="row">${HOST ? `<button class="btn" id="see">판 보기</button><button class="btn go" id="again">다시 하기</button>` : `<button class="btn" id="see">판 보기</button><span class="sub">방장이 다시 하기를 누르면 이어서 해요</span>`}</div></div>`;
+  $('#see').onclick = () => { sc.hidden = true; };
+  if (HOST) $('#again').onclick = () => { SFX.click(); hostLobby(); };
+}
+
+/* ---------- 처음 화면, 규칙 ---------- */
+function home() {
+  const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+  sc.innerHTML = `<div class="panel"><button class="ib x" id="hHome"><img src="${IMG('house')}" alt=""></button>
+    <h1><img src="${IMG('glowing_star')}" alt=""> 다섯 줄 잇기</h1>
+    <p class="sub">그림 카드를 내고 칩을 놓아요. 내 칩 다섯 개를 한 줄로 먼저 이으면 이겨요!</p>
+    <div class="row"><button class="btn big go" id="mk"><img src="${IMG('house')}" alt="">판 만들기<small>이 기기에 판을 띄워요 (태블릿)</small></button>
+      <button class="btn big" id="jn"><img src="${IMG('mobile_phone')}" alt="">방 들어가기<small>방 숫자를 넣어요 (폰)</small></button></div>
+    <div class="row"><button class="btn no" id="rl">규칙 보기</button></div></div>`;
+  $('#mk').onclick = () => { ac(); SFX.click(); hostLobby(); };
+  $('#jn').onclick = () => { ac(); SFX.click(); joinScreen(); };
+  $('#rl').onclick = () => showRules(home);
+  $('#hHome').onclick = () => { location.href = '../'; };
+}
+function showRules(back) {
+  const sc = $('#screen'), prev = sc.hidden ? null : sc.innerHTML;
+  sc.className = 'dim'; sc.hidden = false;
+  sc.innerHTML = `<div class="panel"><h2>이렇게 놀아요</h2><ol class="rules">
+    <li>차례가 되면 내 카드 한 장을 내고, 판에서 <b>같은 그림</b> 칸에 내 칩을 놓아요. 같은 그림은 판에 <b>두 군데</b> 있어요.</li>
+    <li>카드를 누르면 놓을 수 있는 칸이 반짝여요. 같은 그림 칸을 바로 눌러도 돼요.</li>
+    <li><img src="${IMG('rainbow')}" alt=""> <b>무지개 카드</b>: 빈칸 아무 데나 놓아요.</li>
+    <li><img src="${IMG('magic_wand')}" alt=""> <b>요술봉 카드</b>: 친구 칩 하나를 뿅 없애요.</li>
+    <li><img src="${IMG('glowing_star')}" alt=""> 네 귀퉁이 <b>별 칸</b>은 모두의 칩이에요. 칩을 놓지 않아도 내 줄에 넣어 세요.</li>
+    <li>같은 색 칩 <b>다섯 개</b>(쉬움은 네 개)를 가로, 세로, 대각선 한 줄로 먼저 이으면 이겨요!</li>
+    <li>4명이면 2대2 팀이에요. 같은 팀은 칩 색이 같아요.</li>
+    <li>두 칸이 다 차서 놓을 곳이 없는 카드는 차례가 올 때 새 카드로 바꿔 줘요.</li>
+    <li>여러 기기로 하기: 태블릿에서 <b>판 만들기</b>, 폰에서 <b>방 들어가기</b>로 방 숫자를 넣어요. 폰에는 내 카드만 보여요.</li>
+  </ol><div class="row"><button class="btn go" id="ok">알겠어요!</button></div></div>`;
+  $('#ok').onclick = () => { SFX.click(); if (back) back(); else if (prev) sc.innerHTML = prev, sc.className = ''; else sc.hidden = true; };
+}
+function goFull() {
+  if (AUTO || document.fullscreenElement || !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
+  try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+}
+
+/* ---------- 시험용 자동 진행: ?auto&games=N (&easy) ---------- */
+function autoNext() {
+  const want = +(Q.get('games') || 1);
+  if (STATS.length >= want) { window.__fv.done = true; return; }
+  const n = 2 + (STATS.length % 3);
+  HOST = HOST || { conns: new Map(), seats: [], need: 5 };
+  HOST.need = Q.has('easy') ? 4 : 5;
+  HOST.seats = ANIMALS.slice(0, n).map(a => ({ kind: 'ai', name: a[1], animal: a[0] }));
+  hostStart();
+}
+window.__fv = { get G() { return G; }, STATS, LAYOUT, play, viewFor, afterChange, get HOST() { return HOST; } };
+
+buildBoard();
+layout();
+if (AUTO) autoNext();
+else if (Q.get('room')) joinScreen(Q.get('room').replace(/\D/g, '').slice(0, 4));
+else home();

@@ -18,7 +18,8 @@ const ro = n => (n % 10 === 0 || n % 10 === 3 || n % 10 === 6 ? '으로' : '로'
 /* ---------- 사다리(올라가요)와 미끄럼틀(내려가요) ----------
    자동 대전으로 맞춤: 넘쳐도 도착이면 2명 기준 중앙 약 18바퀴, 사다리·미끄럼틀 8개씩 */
 const LADDERS = { 3: 19, 7: 35, 15: 37, 22: 58, 41: 63, 50: 69, 66: 87, 72: 93 };
-const SLIDES = { 26: 5, 39: 18, 54: 32, 62: 43, 85: 66, 91: 72, 96: 77, 98: 83 };
+const SLIDES = { 26: 5, 39: 18, 54: 32, 62: 43, 85: 64, 91: 72, 96: 77, 98: 83 };
+const TREASURE = [12, 47, 78]; // 보물 상자 칸
 const ROWCOL = ['#ffb3c1', '#ffd1a6', '#fff1a1', '#c9f2a8', '#a8e6f0', '#b8c8ff', '#d8b8ff', '#ffc2e2', '#ffd1a6', '#fff1a1'];
 const SLCOL = ['#ff6b9a', '#9b6bff', '#ff9f43', '#39b6ff', '#2fc56a'];
 
@@ -48,6 +49,7 @@ const SFX = {
   down: () => { tone(1100, 1.0, 'sine', 0.12, 0, 220); tone(1650, 1.0, 'sine', 0.03, 0, 330); },
   six: () => [659, 880].forEach((f, k) => tone(f, 0.14, 'square', 0.06, k * 0.1)),
   bounce: () => tone(300, 0.25, 'square', 0.06, 0, 160),
+  card: () => tone(400, 0.35, 'sine', 0.1, 0, 1200),
   win: () => [523, 659, 784, 659, 784, 1047].forEach((f, k) => tone(f, 0.18, 'triangle', 0.1, k * 0.11)),
 };
 let voiceKo = null;
@@ -64,7 +66,7 @@ const PEL = [];
 const STATS = [];
 const animalName = a => ANIMALS.find(x => x[0] === a)[1];
 const newGame = (picks, names = {}, exact = false) => ({
-  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], pos: 1, rank: 0, up: 0, down: 0 })),
+  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], pos: 1, rank: 0, up: 0, down: 0, stars: 0, two: false, level: LEVELS[a] || 'add' })),
   cur: 0, done: [], exact, turns: 0, over: false, firstAt: 0,
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
@@ -113,13 +115,14 @@ function buildBoard() {
     d.style.setProperty('--bg', ROWCOL[rb]);
     if ((r + c) % 2) d.classList.add('alt');
     if (n === 1) { d.classList.add('start'); d.innerHTML = `<img class="deco" src="${IMG('house')}" alt="">`; }
+    if (TREASURE.includes(n)) { d.classList.add('gift'); d.innerHTML = `<img class="deco" src="${IMG('wrapped_gift')}" alt="">`; }
     if (n === GOAL) { d.classList.add('goal'); d.innerHTML = `<img class="deco" src="${IMG('trophy')}" alt="">`; }
     const t = el('div', 'nc' + (n % 10 ? '' : ' ten') + (n === 1 || n === GOAL ? ' end' : ''), `<span class="n">${n}</span>${n === 1 ? '<span class="lab">출발</span>' : n === GOAL ? '<span class="lab">도착</span>' : ''}`);
     cells.append(d); $('#nums').append(t); CELL[n] = d;
   }
   let k = 0;
   $('#art').innerHTML = Object.entries(SLIDES).map(([a, b]) => slideSVG(+a, b, SLCOL[k++ % SLCOL.length])).join('') + Object.entries(LADDERS).map(([a, b]) => ladderSVG(+a, b)).join('');
-  $('#d1').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
+  $('#d1').innerHTML = $('#d2').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
   $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
   $('#bHome').onclick = () => { save(); location.href = '../'; };
   $('#bRules').onclick = () => showRules();
@@ -135,7 +138,7 @@ function buildPlayers() {
   for (const p of G.players) {
     const c = el('div', 'pl');
     c.style.setProperty('--pc', p.color);
-    c.innerHTML = `<img src="${IMG(p.animal)}" alt=""><span class="nm">${p.name}</span><b class="pos"></b>`;
+    c.innerHTML = `<img src="${IMG(p.animal)}" alt=""><span class="nm">${p.name}</span><b class="pos"></b><span class="ex"></span>`;
     box.append(c);
     const d = el('div', 'pawn', `<img src="${IMG(p.animal)}" alt="">`);
     d.style.setProperty('--pc', p.color); pw.append(d);
@@ -148,6 +151,7 @@ function renderPlayers() {
     c.classList.toggle('cur', p.idx === G.cur && !G.over && !p.rank);
     c.classList.toggle('fin', !!p.rank);
     c.querySelector('.pos').innerHTML = p.rank ? `${p.rank}등` : p.pos;
+    c.querySelector('.ex').innerHTML = (p.stars ? `<span class="st"><img src="${IMG('star')}" alt="">${p.stars}</span>` : '') + (p.two ? `<img class="dd" src="${IMG('game_die')}" alt=""><img class="dd" src="${IMG('game_die')}" alt="">` : '');
   }
 }
 
@@ -207,24 +211,32 @@ function setTurn(p) {
 /* ---------- 주사위 (하나) ---------- */
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const FACE = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 2: [90, 0] };
-const ROT = [0, 0];
+const ROT = [[0, 0], [0, 0]];
 let rollResolve = null;
 function rollDice() {
+  const p = G.players[G.cur];
+  $('#d2').parentNode.hidden = !p.two;
   return new Promise(res => { rollResolve = res; $('#roll').disabled = false; if (AUTO) setTimeout(doRoll, 1); });
 }
+// 주사위 하나, 보물 상자에서 '주사위 2개'를 받았으면 두 개
 async function doRoll() {
   if (!rollResolve) return;
   const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac();
-  const v = (window.__ld.force && window.__ld.force.shift()) || 1 + rnd(6);
+  const p = G.players[G.cur], two = !!p.two; p.two = false; $('#d2').parentNode.hidden = !two;
+  const f = window.__ld.force && window.__ld.force.shift();
+  const vs = [].concat(f || []).slice(0, two ? 2 : 1);
+  while (vs.length < (two ? 2 : 1)) vs.push(1 + rnd(6));
   SFX.roll();
-  const d = $('#d1'), [fx, fy] = FACE[v];
-  const nx = Math.ceil(ROT[0] / 360) * 360 + 720 + 360 * rnd(2) + fx, ny = Math.ceil(ROT[1] / 360) * 360 + 360 + 360 * rnd(2) + fy;
-  ROT[0] = nx; ROT[1] = ny;
-  d.style.transition = AUTO ? 'none' : '';
-  d.style.transform = `rotateX(-20deg) rotateY(28deg) rotateX(${nx}deg) rotateY(${ny}deg)`;
-  if (!AUTO) d.parentNode.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-40%) rotate(-12deg)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-10%)' }, { transform: 'translateY(0)' }], { duration: 950, easing: 'ease-out' });
+  vs.forEach((v, k) => {
+    const d = $('#d' + (k + 1)), [fx, fy] = FACE[v], R = ROT[k];
+    const nx = Math.ceil(R[0] / 360) * 360 + 720 + 360 * rnd(2) + fx, ny = Math.ceil(R[1] / 360) * 360 + 360 + 360 * rnd(2) + fy;
+    ROT[k] = [nx, ny];
+    d.style.transition = AUTO ? 'none' : '';
+    d.style.transform = `rotateX(-20deg) rotateY(28deg) rotateX(${nx}deg) rotateY(${ny}deg)`;
+    if (!AUTO) d.parentNode.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-40%) rotate(${k ? 12 : -12}deg)` }, { transform: 'translateY(0)' }, { transform: 'translateY(-10%)' }, { transform: 'translateY(0)' }], { duration: 950, easing: 'ease-out' });
+  });
   await wait(1100);
-  res(v);
+  res({ vs, n: vs.reduce((t, v) => t + v, 0), six: vs.includes(6) });
 }
 
 /* ---------- 움직이기 ---------- */
@@ -236,30 +248,105 @@ async function walk(p, n) {
     await hop(p, from, p.pos, k++);
   }
 }
-async function move(p, n) {
-  setMsg(`<b>${n}</b>! ${n}칸 가요`, false); say(String(n));
+/* 사다리 퀴즈: 5살은 개수 세기, 7살은 더하기 */
+const FRUITS = ['red_apple', 'strawberry', 'banana', 'cherries', 'tangerine', 'grapes', 'lollipop', 'candy'];
+async function quiz(p) {
+  let ans, html;
+  if (p.level === 'count') {
+    ans = 2 + rnd(7); const f = FRUITS[rnd(FRUITS.length)];
+    html = `<div class="fruits">${Array.from({ length: ans }, () => `<img src="${IMG(f)}" alt="">`).join('')}</div><h2>몇 개일까요?</h2>`;
+    say('몇 개일까요?');
+  } else {
+    const x = 1 + rnd(8), y = 1 + rnd(9 - x); ans = x + y;
+    html = `<h2 class="eq">${x} + ${y} = <span>?</span></h2>`;
+    say(`${x} 더하기 ${y}는?`);
+  }
+  const opts = [ans];
+  while (opts.length < 3) { const w = ans + [-2, -1, 1, 2][rnd(4)]; if (w >= 1 && !opts.includes(w)) opts.push(w); }
+  opts.sort(() => Math.random() - 0.5);
+  const pick = await ask(`<div class="qhead"><img src="${IMG(p.animal)}" alt=""><span>${p.name}의 사다리 문제!</span></div>${html}`,
+    opts.map(v => ({ label: String(v), value: v, cls: 'qa' })), Math.random() < 0.8 ? ans : opts.find(v => v !== ans));
+  if (pick === ans) { SFX.six(); setMsg(`<span class="up">딩동댕! <b>${ans}</b> 맞았어요!</span>`, true); await wait(900); return true; }
+  SFX.bounce(); setMsg(`아쉬워요, 답은 <b>${ans}</b>! 다음에 또 도전해요`, true); await wait(1500); return false;
+}
+
+/* 보물 상자: 한 번 더 / 2칸 앞으로 / 다음 차례 주사위 2개 */
+async function treasure(p, depth) {
+  SFX.card();
+  await ask(`<div class="head"><img src="${IMG('wrapped_gift')}" alt=""></div><h2>보물 상자!</h2><p>무엇이 들어 있을까요?</p>`, [{ label: '열어 보기!', value: 1, cls: 'go' }]);
+  const k = depth ? ['again', 'two'][rnd(2)] : ['again', 'fwd2', 'two'][rnd(3)];
+  if (k === 'again') { SFX.six(); setMsg('보물: <b>한 번 더</b> 굴려요!', true); await wait(1000); return true; }
+  if (k === 'two') { p.two = true; renderPlayers(); SFX.six(); setMsg('보물: 다음 차례엔 <b>주사위 2개</b>!', true); await wait(1300); return false; }
+  SFX.up(); setMsg('보물: <b>2칸 앞으로</b> 가요!', true); await wait(900);
+  await walk(p, G.exact ? 2 : Math.min(2, GOAL - p.pos));
+  popNum(p.pos); await wait(600);
+  return land(p, depth + 1);
+}
+
+// 선 칸의 사다리·미끄럼틀·보물 처리. 한 번 더 굴리면 true
+async function land(p, depth = 0) {
+  const at = p.pos, up = LADDERS[at], down = SLIDES[at];
+  if (up) {
+    lit(at, true); SFX.card();
+    setMsg(`<span class="up">사다리다! 문제를 맞히면 <b>${up}</b>${ro(up)} 올라가요</span>`, true);
+    await wait(1200);
+    if (await quiz(p)) {
+      p.up++; setMsg(`<span class="up">${at}에서 <b>${up}</b>${ro(up)} 올라가요!</span>`); SFX.up();
+      p.pos = up; await glide(p, [ctr(at), ctr(up)], 1100); popNum(up, 'up');
+      await wait(700);
+    }
+    lit(at, false);
+  } else if (down) {
+    lit(at, true);
+    let block = 0;
+    if (p.stars >= 3) block = await ask(`<div class="head"><img src="${IMG('star')}" alt=""><img src="${IMG('star')}" alt=""><img src="${IMG('star')}" alt=""></div><h2>미끄럼틀이다!</h2><p>별 3개를 쓰면 안 미끄러져요. 쓸까요?</p>`,
+      [{ label: '별 쓰고 막기!', value: 1, cls: 'go' }, { label: '그냥 탈래요', value: 0, cls: 'no' }], 1);
+    if (block) {
+      p.stars -= 3; renderPlayers(); SFX.up(); setMsg(`<span class="up">별 3개로 미끄럼틀을 막았어요!</span>`, true); await wait(1300);
+    } else {
+      const P = slidePts(at, down); p.down++;
+      setMsg(`<span class="down">앗, 미끄럼틀! ${at}에서 <b>${down}</b>${ro(down)} 내려가요</span>`, true); SFX.down();
+      await wait(500);
+      p.pos = down; await glide(p, Array.from({ length: 21 }, (_, i) => bez(P, i / 20)), 1300); popNum(down, 'down');
+      p.stars = Math.min(3, p.stars + 1); renderPlayers();
+      await wait(500);
+      setMsg(`괜찮아요! 별을 1개 받았어요 (${p.stars}/3)${p.stars === 3 ? '<br>다음 미끄럼틀은 막을 수 있어요' : ''}`, true);
+      await wait(1300);
+    }
+    lit(at, false);
+  } else if (TREASURE.includes(at)) return treasure(p, depth);
+  return false;
+}
+
+// 친구가 있는 칸에 딱 서면 그 친구는 한 칸 뒤로 (출발·도착 칸은 빼고)
+async function bump(p) {
+  if (p.pos <= 1 || p.pos >= GOAL) return;
+  const hit = G.players.filter(q => q !== p && !q.rank && q.pos === p.pos);
+  for (const q of hit) {
+    setMsg(`${q.name} 칸에 왔어요! ${jo(q.name, '아', '야')}, 미안해~ <b>한 칸 뒤로</b>`, true);
+    await wait(900);
+    const f = q.pos; PEL[q.idx].still = false; q.pos--;
+    await hop(q, f, q.pos, 0);
+    PEL[q.idx].still = true; PEL[q.idx].pawn.classList.remove('me');
+  }
+  if (hit.length) { placeAll(); renderPlayers(); await wait(800); }
+}
+
+async function move(p, r) {
+  const n = r.n;
+  setMsg(r.vs.length > 1 ? `${r.vs[0]} + ${r.vs[1]} = <b>${n}</b>! ${n}칸 가요` : `<b>${n}</b>! ${n}칸 가요`, false); say(String(n));
   await wait(350);
   const start = p.pos;
   if (G.exact || start + n <= GOAL) await walk(p, n);
   else await walk(p, GOAL - start); // 넘쳐도 도착
   popNum(p.pos); say(`${p.pos}`);
   await wait(650);
-  const up = LADDERS[p.pos], down = SLIDES[p.pos];
-  if (up) {
-    const from = p.pos; p.up++;
-    setMsg(`<span class="up">사다리다! ${from}에서 <b>${up}</b>${ro(up)} 올라가요</span>`, true); SFX.up(); lit(from, true);
-    await wait(500);
-    p.pos = up; await glide(p, [ctr(from), ctr(up)], 1100); popNum(up, 'up'); lit(from, false);
-    await wait(700);
-  } else if (down) {
-    const from = p.pos, P = slidePts(from, down); p.down++;
-    setMsg(`<span class="down">앗, 미끄럼틀! ${from}에서 <b>${down}</b>${ro(down)} 내려가요</span>`, true); SFX.down(); lit(from, true);
-    await wait(500);
-    p.pos = down; await glide(p, Array.from({ length: 21 }, (_, i) => bez(P, i / 20)), 1300); popNum(down, 'down'); lit(from, false);
-    await wait(700);
-  }
+  const again = await land(p);
   PEL[p.idx].still = true; PEL[p.idx].pawn.classList.remove('me');
-  placeAll(); renderPlayers(); save();
+  placeAll(); renderPlayers();
+  await bump(p);
+  save();
+  return again;
 }
 
 async function turn(p) {
@@ -267,11 +354,12 @@ async function turn(p) {
   setMsg(`${p.name} 차례! 주사위를 굴려요`);
   if (!AUTO) say(`${p.name} 차례`);
   for (;;) {
-    const n = await rollDice();
-    await move(p, n);
+    const r = await rollDice();
+    const again = await move(p, r);
     if (p.pos === GOAL) { await finish(p); return; }
-    if (n !== 6) return;
-    SFX.six(); setMsg(`<b>6</b>이 나왔어요! <b>한 번 더</b> 굴려요`, true);
+    if (r.six) { SFX.six(); setMsg(`<b>6</b>이 나왔어요! <b>한 번 더</b> 굴려요`, true); }
+    else if (again) setMsg(`${p.name}, <b>한 번 더</b> 굴려요!`);
+    else return;
   }
 }
 async function finish(p) {
@@ -299,6 +387,7 @@ async function loop() {
   }
 }
 function startGame(g) {
+  for (const p of g.players) { p.stars = p.stars || 0; p.two = !!p.two; p.level = p.level || 'add'; }
   G = g; $('#screen').hidden = true;
   buildPlayers(); layout(); renderPlayers();
   loop();
@@ -330,16 +419,23 @@ function gameOver() {
 // 이름은 '지구 한 바퀴'와 같이 써요 (한 번 쓰면 두 게임 모두 기억)
 const NAMES = (() => { try { return JSON.parse(localStorage.getItem('wt-names') || '{}'); } catch (e) { return {}; } })();
 const saveNames = () => { try { localStorage.setItem('wt-names', JSON.stringify(NAMES)); } catch (e) {} };
+const LEVELS = (() => { try { return JSON.parse(localStorage.getItem('ld-level') || '{}'); } catch (e) { return {}; } })();
 const cleanName = t => t.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6);
 function nameBox(k, onDone) {
   const sc = $('#screen'), box = el('div', 'namebox');
   box.innerHTML = `<div class="nb"><img src="${IMG(k)}" alt=""><h2>이름을 써요</h2>
     <input id="nmIn" maxlength="6" autocomplete="off" placeholder="${animalName(k)}" value="${NAMES[k] || ''}">
     <div class="hint">비워 두면 '${animalName(k)}'(으)로 해요 · 6글자까지</div>
+    <div class="lvq">사다리 문제는?</div>
+    <div class="lv"><button data-l="count"><img src="${IMG('red_apple')}" alt="">개수 세기<small>5살</small></button><button data-l="add"><b>1+2</b>더하기<small>7살</small></button></div>
     <div class="row"><button class="btn go" id="nmOk">좋아요</button><button class="btn no" id="nmOut">빼기</button></div></div>`;
   sc.append(box);
   const inp = box.querySelector('#nmIn');
-  const close = keep => { NAMES[k] = cleanName(inp.value); saveNames(); box.remove(); SFX.click(); onDone(keep); };
+  let lv = LEVELS[k] || 'add';
+  const lvShow = () => box.querySelectorAll('.lv button').forEach(b => b.classList.toggle('on', b.dataset.l === lv));
+  box.querySelectorAll('.lv button').forEach(b => b.onclick = () => { lv = b.dataset.l; SFX.click(); lvShow(); });
+  lvShow();
+  const close = keep => { NAMES[k] = cleanName(inp.value); saveNames(); LEVELS[k] = lv; try { localStorage.setItem('ld-level', JSON.stringify(LEVELS)); } catch (e) {} box.remove(); SFX.click(); onDone(keep); };
   box.querySelector('#nmOk').onclick = () => close(true);
   box.querySelector('#nmOut').onclick = () => close(false);
   inp.onkeydown = e => { if (e.key === 'Enter') close(true); };
@@ -385,8 +481,10 @@ function showRules(fromSetup) {
   sc.innerHTML = `<div class="panel"><h2>이렇게 놀아요</h2><ol class="rules">
     <li>모두 <b>1번 칸</b>에서 출발해요. <b>굴리기</b>를 누르면 주사위가 굴러요.</li>
     <li>나온 숫자만큼 한 칸씩 가요. 숫자가 점점 커지는 쪽으로 가요.</li>
-    <li><b>사다리</b> 아래에 서면 사다리를 타고 위로 <b>쑥</b> 올라가요!</li>
-    <li><b>미끄럼틀</b> 꼭대기(동그라미)에 서면 아래로 <b>쭉</b> 미끄러져요.</li>
+    <li><b>사다리</b> 아래에 서면 문제가 나와요. 맞히면 위로 <b>쑥</b> 올라가요! (5살은 개수 세기, 7살은 더하기 · 이름 쓰는 창에서 골라요)</li>
+    <li><b>미끄럼틀</b> 꼭대기(동그라미)에 서면 아래로 <b>쭉</b> 미끄러져요. 대신 <b>별</b>을 1개 받아요. 별 3개를 모으면 미끄럼틀 한 번을 막을 수 있어요.</li>
+    <li>친구가 있는 칸에 딱 서면, 친구는 "미안해~" <b>한 칸 뒤로</b> 가요.</li>
+    <li><b>보물 상자</b> 칸(12, 47, 78)에 서면 한 번 더, 2칸 앞으로, 다음 차례 주사위 2개 중 하나가 나와요.</li>
     <li>주사위가 <b>6</b>이면 한 번 더 굴려요.</li>
     <li><b>100번 칸</b>에 먼저 닿으면 1등! 남은 친구들은 계속해서 다음 등수를 정할 수 있어요.</li>
     <li>'100에 딱 맞춰 들어가기'를 켜면, 100을 넘친 만큼 <b>뒤로</b> 돌아가요.</li>

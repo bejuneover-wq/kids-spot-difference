@@ -92,7 +92,7 @@ function ladderSVG(a, b) {
     const t = (k + 0.5) / n, px = A[0] + (B[0] - A[0]) * t, py = A[1] + (B[1] - A[1]) * t;
     return `<line x1="${(px - nx).toFixed(2)}" y1="${(py - ny).toFixed(2)}" x2="${(px + nx).toFixed(2)}" y2="${(py + ny).toFixed(2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   }).join('');
-  return `<g class="ladder">${rungs(1.5, '#1d1b4b')}${rail(1, 1.7, '#1d1b4b')}${rail(-1, 1.7, '#1d1b4b')}${rungs(0.8, '#ffd27a')}${rail(1, 0.95, '#d98a2b')}${rail(-1, 0.95, '#d98a2b')}</g>`;
+  return `<g class="ladder" data-a="${a}">${rungs(1.5, '#1d1b4b')}${rail(1, 1.7, '#1d1b4b')}${rail(-1, 1.7, '#1d1b4b')}${rungs(0.8, '#ffd27a')}${rail(1, 0.95, '#d98a2b')}${rail(-1, 0.95, '#d98a2b')}</g>`;
 }
 // 미끄럼틀은 S자로 휘어진 길: 위(시작)에서 아래(끝)로
 function slidePts(a, b) {
@@ -102,7 +102,7 @@ function slidePts(a, b) {
 const bez = (P, t) => { const m = 1 - t; return [0, 1].map(j => m * m * m * P[0][j] + 3 * m * m * t * P[1][j] + 3 * m * t * t * P[2][j] + t * t * t * P[3][j]); };
 function slideSVG(a, b, col) {
   const P = slidePts(a, b), d = `M${P[0].join(' ')} C${P[1].join(' ')} ${P[2].join(' ')} ${P[3].join(' ')}`;
-  return `<g class="slide"><path d="${d}" fill="none" stroke="#1d1b4b" stroke-width="5.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+  return `<g class="slide" data-a="${a}"><path d="${d}" fill="none" stroke="#1d1b4b" stroke-width="5.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
     <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2.2"/>
     <circle cx="${P[0][0]}" cy="${P[0][1]}" r="2.9" fill="${col}" stroke="#1d1b4b" stroke-width=".7"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="1.1" fill="#fff"/></g>`;
 }
@@ -135,7 +135,7 @@ function buildPlayers() {
   for (const p of G.players) {
     const c = el('div', 'pl');
     c.style.setProperty('--pc', p.color);
-    c.innerHTML = `<div class="av"><img src="${IMG(p.animal)}" alt=""></div><div class="info"><div class="top"><span class="nm">${p.name}</span><span class="pos"></span></div><div class="bar"><i></i></div></div>`;
+    c.innerHTML = `<img src="${IMG(p.animal)}" alt=""><span class="nm">${p.name}</span><b class="pos"></b>`;
     box.append(c);
     const d = el('div', 'pawn', `<img src="${IMG(p.animal)}" alt="">`);
     d.style.setProperty('--pc', p.color); pw.append(d);
@@ -146,10 +146,8 @@ function renderPlayers() {
   for (const p of G.players) {
     const c = PEL[p.idx].card;
     c.classList.toggle('cur', p.idx === G.cur && !G.over && !p.rank);
-    c.querySelector('.pos').innerHTML = `${p.pos}<small>번 칸</small>`;
-    c.querySelector('.bar i').style.setProperty('--w', p.pos + '%');
-    const m = c.querySelector('.medal'); if (m) m.remove();
-    if (p.rank) c.append(el('div', 'medal', `<img src="${IMG('trophy')}" alt="">${p.rank}등`));
+    c.classList.toggle('fin', !!p.rank);
+    c.querySelector('.pos').innerHTML = p.rank ? `${p.rank}등` : p.pos;
   }
 }
 
@@ -171,6 +169,8 @@ async function hop(p, from, to, k) {
   if (!AUTO) await e.animate([{ transform: T(a) }, { transform: T(mid, c * 0.45, 1.15) }, { transform: T(b) }], { duration: 260, easing: 'ease-in-out' }).finished.catch(() => {});
   e.style.transform = T(b);
 }
+// 사다리·미끄럼틀은 평소엔 흐리게, 타는 동안만 진하게
+const lit = (a, on) => { const g = $(`#art g[data-a="${a}"]`); if (g) g.classList.toggle('on', on); };
 async function glide(p, pts, dur) {
   const e = PEL[p.idx].pawn;
   e.classList.add('me');
@@ -247,15 +247,15 @@ async function move(p, n) {
   const up = LADDERS[p.pos], down = SLIDES[p.pos];
   if (up) {
     const from = p.pos; p.up++;
-    setMsg(`<span class="up">사다리다! ${from}에서 <b>${up}</b>${ro(up)} 올라가요</span>`, true); SFX.up();
+    setMsg(`<span class="up">사다리다! ${from}에서 <b>${up}</b>${ro(up)} 올라가요</span>`, true); SFX.up(); lit(from, true);
     await wait(500);
-    p.pos = up; await glide(p, [ctr(from), ctr(up)], 1100); popNum(up, 'up');
+    p.pos = up; await glide(p, [ctr(from), ctr(up)], 1100); popNum(up, 'up'); lit(from, false);
     await wait(700);
   } else if (down) {
     const from = p.pos, P = slidePts(from, down); p.down++;
-    setMsg(`<span class="down">앗, 미끄럼틀! ${from}에서 <b>${down}</b>${ro(down)} 내려가요</span>`, true); SFX.down();
+    setMsg(`<span class="down">앗, 미끄럼틀! ${from}에서 <b>${down}</b>${ro(down)} 내려가요</span>`, true); SFX.down(); lit(from, true);
     await wait(500);
-    p.pos = down; await glide(p, Array.from({ length: 21 }, (_, i) => bez(P, i / 20)), 1300); popNum(down, 'down');
+    p.pos = down; await glide(p, Array.from({ length: 21 }, (_, i) => bez(P, i / 20)), 1300); popNum(down, 'down'); lit(from, false);
     await wait(700);
   }
   PEL[p.idx].still = true; PEL[p.idx].pawn.classList.remove('me');

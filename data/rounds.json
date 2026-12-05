@@ -1,6 +1,2057 @@
 {
   "packs": [
     {
+      "id": "pack3",
+      "name": "3D 친구들",
+      "rounds": [
+        {
+          "id": "jungle",
+          "name": "정글",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/p3/jungle_bg.svg",
+            "fg": "img/p3/jungle_fg.svg",
+            "a": [
+              {
+                "k": "palm_tree",
+                "x": 120,
+                "y": 330,
+                "s": 330,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "palm_tree",
+                "x": 640,
+                "y": 300,
+                "s": 280,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "palm_tree",
+                "x": 1080,
+                "y": 340,
+                "s": 300,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "monkey",
+                "x": 660,
+                "y": 230,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "sloth",
+                "x": 1040,
+                "y": 250,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "parrot",
+                "x": 170,
+                "y": 230,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lion",
+                "x": 130,
+                "y": 545,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "elephant",
+                "x": 420,
+                "y": 560,
+                "s": 240,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "giraffe",
+                "x": 300,
+                "y": 470,
+                "s": 260,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "zebra",
+                "x": 640,
+                "y": 640,
+                "s": 190,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "tiger",
+                "x": 860,
+                "y": 520,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "flamingo",
+                "x": 1000,
+                "y": 640,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "snake",
+                "x": 540,
+                "y": 800,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "frog",
+                "x": 860,
+                "y": 820,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "hibiscus",
+                "x": 260,
+                "y": 790,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "hibiscus",
+                "x": 380,
+                "y": 840,
+                "s": 76,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "banana",
+                "x": 720,
+                "y": 800,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "butterfly",
+                "x": 820,
+                "y": 180,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "butterfly",
+                "x": 420,
+                "y": 140,
+                "s": 70,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rock",
+                "x": 1120,
+                "y": 820,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ],
+            "b": [
+              {
+                "k": "palm_tree",
+                "x": 120,
+                "y": 330,
+                "s": 330,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "palm_tree",
+                "x": 640,
+                "y": 300,
+                "s": 280,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "palm_tree",
+                "x": 1080,
+                "y": 340,
+                "s": 300,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "monkey",
+                "x": 660,
+                "y": 230,
+                "s": 120,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "sloth",
+                "x": 1040,
+                "y": 250,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "owl",
+                "x": 170,
+                "y": 230,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "elephant",
+                "x": 420,
+                "y": 560,
+                "s": 240,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "giraffe",
+                "x": 300,
+                "y": 470,
+                "s": 260,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "zebra",
+                "x": 640,
+                "y": 640,
+                "s": 190,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "tiger",
+                "x": 860,
+                "y": 520,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "flamingo",
+                "x": 1000,
+                "y": 640,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "tulip",
+                "x": 260,
+                "y": 790,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "hibiscus",
+                "x": 380,
+                "y": 840,
+                "s": 76,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "banana",
+                "x": 720,
+                "y": 800,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "butterfly",
+                "x": 820,
+                "y": 180,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "butterfly",
+                "x": 420,
+                "y": 140,
+                "s": 70,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rock",
+                "x": 1120,
+                "y": 820,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ]
+          },
+          "diffs": [
+            {
+              "x": 130,
+              "y": 545,
+              "r": 88,
+              "label": "사자",
+              "easy": true
+            },
+            {
+              "x": 170,
+              "y": 230,
+              "r": 63,
+              "label": "앵무새",
+              "easy": true
+            },
+            {
+              "x": 260,
+              "y": 790,
+              "r": 53,
+              "label": "빨간 꽃",
+              "easy": true
+            },
+            {
+              "x": 660,
+              "y": 230,
+              "r": 68,
+              "label": "원숭이 방향",
+              "easy": false
+            },
+            {
+              "x": 540,
+              "y": 800,
+              "r": 68,
+              "label": "뱀",
+              "easy": false
+            },
+            {
+              "x": 860,
+              "y": 820,
+              "r": 53,
+              "label": "개구리",
+              "easy": false
+            }
+          ]
+        },
+        {
+          "id": "aquarium",
+          "name": "수족관",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/p3/aquarium_bg.svg",
+            "fg": null,
+            "a": [
+              {
+                "k": "whale",
+                "x": 900,
+                "y": 180,
+                "s": 260,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "dolphin",
+                "x": 340,
+                "y": 200,
+                "s": 180,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "jellyfish",
+                "x": 640,
+                "y": 130,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "jellyfish",
+                "x": 120,
+                "y": 380,
+                "s": 90,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 560,
+                "y": 330,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 220,
+                "y": 560,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 760,
+                "y": 470,
+                "s": 100,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 1080,
+                "y": 420,
+                "s": 100,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 420,
+                "y": 460,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "blowfish",
+                "x": 960,
+                "y": 560,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "octopus",
+                "x": 520,
+                "y": 690,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 240,
+                "y": 790,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "crab",
+                "x": 760,
+                "y": 820,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 1100,
+                "y": 820,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "spiral_shell",
+                "x": 400,
+                "y": 850,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "shrimp",
+                "x": 640,
+                "y": 840,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "coral",
+                "x": 60,
+                "y": 760,
+                "s": 170,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "coral",
+                "x": 1000,
+                "y": 700,
+                "s": 140,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 990,
+                "y": 640,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "squid",
+                "x": 120,
+                "y": 140,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ],
+            "b": [
+              {
+                "k": "whale",
+                "x": 900,
+                "y": 180,
+                "s": 260,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "shark",
+                "x": 340,
+                "y": 200,
+                "s": 180,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "jellyfish",
+                "x": 640,
+                "y": 130,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "jellyfish",
+                "x": 120,
+                "y": 380,
+                "s": 90,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 560,
+                "y": 330,
+                "s": 110,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 220,
+                "y": 560,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tropical_fish",
+                "x": 760,
+                "y": 470,
+                "s": 100,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 1080,
+                "y": 420,
+                "s": 100,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 420,
+                "y": 460,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 960,
+                "y": 560,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "turtle",
+                "x": 240,
+                "y": 790,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "crab",
+                "x": 760,
+                "y": 820,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lobster",
+                "x": 1100,
+                "y": 820,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "shrimp",
+                "x": 640,
+                "y": 840,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "coral",
+                "x": 1000,
+                "y": 700,
+                "s": 140,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 990,
+                "y": 640,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "squid",
+                "x": 120,
+                "y": 140,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ]
+          },
+          "diffs": [
+            {
+              "x": 520,
+              "y": 690,
+              "r": 88,
+              "label": "문어",
+              "easy": true
+            },
+            {
+              "x": 340,
+              "y": 200,
+              "r": 98,
+              "label": "돌고래",
+              "easy": true
+            },
+            {
+              "x": 60,
+              "y": 760,
+              "r": 93,
+              "label": "산호",
+              "easy": true
+            },
+            {
+              "x": 560,
+              "y": 330,
+              "r": 63,
+              "label": "열대어 방향",
+              "easy": false
+            },
+            {
+              "x": 400,
+              "y": 850,
+              "r": 43,
+              "label": "소라 껍데기",
+              "easy": false
+            },
+            {
+              "x": 960,
+              "y": 560,
+              "r": 63,
+              "label": "복어",
+              "easy": false
+            }
+          ]
+        },
+        {
+          "id": "snacks",
+          "name": "간식 파티",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/p3/snacks_bg.svg",
+            "fg": null,
+            "a": [
+              {
+                "k": "balloon",
+                "x": 150,
+                "y": 260,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "balloon",
+                "x": 1060,
+                "y": 230,
+                "s": 160,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 1060,
+                "y": 450,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "birthday_cake",
+                "x": 600,
+                "y": 470,
+                "s": 210,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cupcake",
+                "x": 420,
+                "y": 500,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cupcake",
+                "x": 790,
+                "y": 510,
+                "s": 96,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "doughnut",
+                "x": 300,
+                "y": 600,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cookie",
+                "x": 920,
+                "y": 640,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "pizza",
+                "x": 180,
+                "y": 560,
+                "s": 130,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "hamburger",
+                "x": 470,
+                "y": 640,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "french_fries",
+                "x": 740,
+                "y": 620,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "red_apple",
+                "x": 300,
+                "y": 470,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "grapes",
+                "x": 880,
+                "y": 520,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "watermelon",
+                "x": 1010,
+                "y": 580,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "strawberry",
+                "x": 610,
+                "y": 650,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cherries",
+                "x": 380,
+                "y": 460,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 1090,
+                "y": 660,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 830,
+                "y": 430,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "bubble_tea",
+                "x": 230,
+                "y": 430,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cup_with_straw",
+                "x": 960,
+                "y": 430,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lollipop",
+                "x": 140,
+                "y": 680,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "candy",
+                "x": 1100,
+                "y": 760,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cat",
+                "x": 240,
+                "y": 820,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "dog",
+                "x": 940,
+                "y": 820,
+                "s": 150,
+                "flip": true,
+                "rot": 0,
+                "shadow": true
+              }
+            ],
+            "b": [
+              {
+                "k": "balloon",
+                "x": 150,
+                "y": 260,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 1060,
+                "y": 450,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "birthday_cake",
+                "x": 600,
+                "y": 470,
+                "s": 210,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cupcake",
+                "x": 420,
+                "y": 500,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cupcake",
+                "x": 790,
+                "y": 510,
+                "s": 96,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "doughnut",
+                "x": 300,
+                "y": 600,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cookie",
+                "x": 920,
+                "y": 640,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "pizza",
+                "x": 180,
+                "y": 560,
+                "s": 130,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "hot_dog",
+                "x": 470,
+                "y": 640,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "french_fries",
+                "x": 740,
+                "y": 620,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "green_apple",
+                "x": 300,
+                "y": 470,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "grapes",
+                "x": 880,
+                "y": 520,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "pear",
+                "x": 1010,
+                "y": 580,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lemon",
+                "x": 1090,
+                "y": 660,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "tangerine",
+                "x": 830,
+                "y": 430,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "bubble_tea",
+                "x": 230,
+                "y": 430,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cup_with_straw",
+                "x": 960,
+                "y": 430,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "lollipop",
+                "x": 140,
+                "y": 680,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "candy",
+                "x": 1100,
+                "y": 760,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "cat",
+                "x": 240,
+                "y": 820,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "dog",
+                "x": 940,
+                "y": 820,
+                "s": 150,
+                "flip": true,
+                "rot": 0,
+                "shadow": true
+              }
+            ]
+          },
+          "diffs": [
+            {
+              "x": 470,
+              "y": 640,
+              "r": 68,
+              "label": "햄버거",
+              "easy": true
+            },
+            {
+              "x": 1060,
+              "y": 230,
+              "r": 88,
+              "label": "풍선",
+              "easy": true
+            },
+            {
+              "x": 1010,
+              "y": 580,
+              "r": 68,
+              "label": "수박",
+              "easy": true
+            },
+            {
+              "x": 300,
+              "y": 470,
+              "r": 48,
+              "label": "사과 색깔",
+              "easy": false
+            },
+            {
+              "x": 380,
+              "y": 460,
+              "r": 43,
+              "label": "체리",
+              "easy": false
+            },
+            {
+              "x": 610,
+              "y": 650,
+              "r": 43,
+              "label": "딸기",
+              "easy": false
+            }
+          ]
+        },
+        {
+          "id": "toys",
+          "name": "장난감 방",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/p3/toys_bg.svg",
+            "fg": null,
+            "a": [
+              {
+                "k": "teddy_bear",
+                "x": 150,
+                "y": 90,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "robot",
+                "x": 300,
+                "y": 95,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rocket",
+                "x": 460,
+                "y": 90,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "game_die",
+                "x": 140,
+                "y": 300,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "puzzle_piece",
+                "x": 260,
+                "y": 295,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "yo_yo",
+                "x": 380,
+                "y": 300,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 500,
+                "y": 290,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "kite",
+                "x": 990,
+                "y": 380,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "guitar",
+                "x": 680,
+                "y": 520,
+                "s": 150,
+                "flip": false,
+                "rot": -12,
+                "shadow": false
+              },
+              {
+                "k": "locomotive",
+                "x": 360,
+                "y": 710,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "automobile",
+                "x": 820,
+                "y": 720,
+                "s": 140,
+                "flip": true,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "soccer_ball",
+                "x": 1080,
+                "y": 700,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "basketball",
+                "x": 140,
+                "y": 760,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "roller_skate",
+                "x": 560,
+                "y": 840,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "kick_scooter",
+                "x": 1080,
+                "y": 520,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "crayon",
+                "x": 680,
+                "y": 800,
+                "s": 80,
+                "flip": false,
+                "rot": 30,
+                "shadow": false
+              },
+              {
+                "k": "artist_palette",
+                "x": 940,
+                "y": 840,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "magic_wand",
+                "x": 230,
+                "y": 860,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 940,
+                "y": 560,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "sauropod",
+                "x": 520,
+                "y": 590,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "t_rex",
+                "x": 300,
+                "y": 590,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ],
+            "b": [
+              {
+                "k": "robot",
+                "x": 300,
+                "y": 95,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rocket",
+                "x": 460,
+                "y": 90,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "puzzle_piece",
+                "x": 260,
+                "y": 295,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "yo_yo",
+                "x": 380,
+                "y": 300,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "drum",
+                "x": 500,
+                "y": 290,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "balloon",
+                "x": 990,
+                "y": 380,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "guitar",
+                "x": 680,
+                "y": 520,
+                "s": 150,
+                "flip": false,
+                "rot": -12,
+                "shadow": false
+              },
+              {
+                "k": "locomotive",
+                "x": 360,
+                "y": 710,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "automobile",
+                "x": 820,
+                "y": 720,
+                "s": 140,
+                "flip": true,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "basketball",
+                "x": 1080,
+                "y": 700,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "basketball",
+                "x": 140,
+                "y": 760,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "roller_skate",
+                "x": 560,
+                "y": 840,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "kick_scooter",
+                "x": 1080,
+                "y": 520,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "pencil",
+                "x": 680,
+                "y": 800,
+                "s": 80,
+                "flip": false,
+                "rot": 30,
+                "shadow": false
+              },
+              {
+                "k": "artist_palette",
+                "x": 940,
+                "y": 840,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "magic_wand",
+                "x": 230,
+                "y": 860,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "wrapped_gift",
+                "x": 940,
+                "y": 560,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "sauropod",
+                "x": 520,
+                "y": 590,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "t_rex",
+                "x": 300,
+                "y": 590,
+                "s": 110,
+                "flip": true,
+                "rot": 0,
+                "shadow": false
+              }
+            ]
+          },
+          "diffs": [
+            {
+              "x": 150,
+              "y": 90,
+              "r": 68,
+              "label": "곰 인형",
+              "easy": true
+            },
+            {
+              "x": 1080,
+              "y": 700,
+              "r": 63,
+              "label": "축구공",
+              "easy": true
+            },
+            {
+              "x": 990,
+              "y": 380,
+              "r": 68,
+              "label": "연",
+              "easy": true
+            },
+            {
+              "x": 140,
+              "y": 300,
+              "r": 43,
+              "label": "주사위",
+              "easy": false
+            },
+            {
+              "x": 300,
+              "y": 590,
+              "r": 63,
+              "label": "공룡 방향",
+              "easy": false
+            },
+            {
+              "x": 680,
+              "y": 800,
+              "r": 48,
+              "label": "크레용",
+              "easy": false
+            }
+          ]
+        },
+        {
+          "id": "polar",
+          "name": "북극",
+          "w": 1200,
+          "h": 900,
+          "comp": {
+            "bg": "img/p3/polar_bg.svg",
+            "fg": "img/p3/polar_fg.svg",
+            "a": [
+              {
+                "k": "snow_capped_mountain",
+                "x": 200,
+                "y": 380,
+                "s": 260,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "snow_capped_mountain",
+                "x": 980,
+                "y": 360,
+                "s": 300,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "house",
+                "x": 1000,
+                "y": 540,
+                "s": 170,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "evergreen_tree",
+                "x": 80,
+                "y": 560,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "evergreen_tree",
+                "x": 400,
+                "y": 540,
+                "s": 140,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "evergreen_tree",
+                "x": 1150,
+                "y": 600,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "polar_bear",
+                "x": 260,
+                "y": 640,
+                "s": 130,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "snowman",
+                "x": 560,
+                "y": 640,
+                "s": 180,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "penguin",
+                "x": 760,
+                "y": 690,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "penguin",
+                "x": 860,
+                "y": 720,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "penguin",
+                "x": 700,
+                "y": 470,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 180,
+                "y": 470,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fox",
+                "x": 960,
+                "y": 620,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "owl",
+                "x": 400,
+                "y": 470,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "fish",
+                "x": 700,
+                "y": 520,
+                "s": 70,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "snowflake",
+                "x": 640,
+                "y": 90,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "snowflake",
+                "x": 300,
+                "y": 180,
+                "s": 60,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 1080,
+                "y": 790,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 430,
+                "y": 820,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "crescent_moon",
+                "x": 120,
+                "y": 80,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ],
+            "b": [
+              {
+                "k": "snow_capped_mountain",
+                "x": 200,
+                "y": 380,
+                "s": 260,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "snow_capped_mountain",
+                "x": 980,
+                "y": 360,
+                "s": 300,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "house",
+                "x": 1000,
+                "y": 540,
+                "s": 170,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "evergreen_tree",
+                "x": 80,
+                "y": 560,
+                "s": 160,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "evergreen_tree",
+                "x": 1150,
+                "y": 600,
+                "s": 150,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "polar_bear",
+                "x": 260,
+                "y": 640,
+                "s": 130,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "penguin",
+                "x": 760,
+                "y": 690,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "penguin",
+                "x": 860,
+                "y": 720,
+                "s": 100,
+                "flip": true,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "penguin",
+                "x": 700,
+                "y": 470,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "seal",
+                "x": 180,
+                "y": 470,
+                "s": 120,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 960,
+                "y": 620,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "owl",
+                "x": 400,
+                "y": 470,
+                "s": 80,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "snowflake",
+                "x": 300,
+                "y": 180,
+                "s": 60,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "ice",
+                "x": 1080,
+                "y": 790,
+                "s": 100,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              },
+              {
+                "k": "rabbit",
+                "x": 430,
+                "y": 820,
+                "s": 110,
+                "flip": false,
+                "rot": 0,
+                "shadow": true
+              },
+              {
+                "k": "crescent_moon",
+                "x": 120,
+                "y": 80,
+                "s": 90,
+                "flip": false,
+                "rot": 0,
+                "shadow": false
+              }
+            ]
+          },
+          "diffs": [
+            {
+              "x": 560,
+              "y": 640,
+              "r": 98,
+              "label": "눈사람",
+              "easy": true
+            },
+            {
+              "x": 960,
+              "y": 620,
+              "r": 53,
+              "label": "여우",
+              "easy": true
+            },
+            {
+              "x": 400,
+              "y": 540,
+              "r": 78,
+              "label": "나무",
+              "easy": true
+            },
+            {
+              "x": 860,
+              "y": 720,
+              "r": 58,
+              "label": "펭귄 방향",
+              "easy": false
+            },
+            {
+              "x": 700,
+              "y": 520,
+              "r": 43,
+              "label": "물고기",
+              "easy": false
+            },
+            {
+              "x": 640,
+              "y": 90,
+              "r": 48,
+              "label": "눈송이",
+              "easy": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "pack2",
       "name": "친구들",
       "rounds": [

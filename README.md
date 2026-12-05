@@ -18,3 +18,8 @@
 
 ## 그림을 바꾸려면
 `rounds.json`에서 해당 라운드의 `a`, `b`를 새 PNG/JPG 경로로, `w`, `h`를 그 그림 크기로, `diffs`를 새 정답 위치로 바꾸면 된다.
+
+## 그림 출처
+- `img/fluent/` — Microsoft Fluent Emoji 3D (https://github.com/microsoft/fluentui-emoji), MIT License. 라이선스 전문은 `img/fluent/LICENSE.txt`.
+- `tools/scenes3.mjs` 의 '3D 친구들' 묶음은 배경 SVG 위에 위 그림을 배치하고, 게임 시작 때 두 장으로 합성한다.
+- 그 밖의 그림은 `tools/` 의 코드로 그린 것.

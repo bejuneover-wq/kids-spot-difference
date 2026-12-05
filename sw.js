@@ -1,6 +1,8 @@
-// 오프라인 실행용. 한 번 열면 전부 저장해 두고, 다음에 열 때 새 버전이 있으면 받아 둔다.
-const V = 'sdp-v6';
-const fresh = u => new Request(u, { cache: 'reload' }); // 브라우저 캐시를 건너뛰고 서버에서 새로 받기 // 그림이나 코드를 바꾸면 숫자를 올린다
+// 오프라인 실행용.
+// 인터넷이 되면 항상 서버의 최신 파일을 먼저 쓰고(받는 대로 저장), 안 되거나 느리면 저장해 둔 파일을 쓴다.
+// 그림이나 코드를 바꾸면 V 숫자를 올린다.
+const V = 'sdp-v7';
+const fresh = u => new Request(u, { cache: 'reload' }); // 브라우저 캐시를 건너뛰고 서버에서 새로 받기
 const SHELL = ['./', 'index.html', 'js/game.js', 'data/rounds.json', 'data/hidden.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js'];
 
@@ -27,12 +29,22 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
   e.respondWith((async () => {
     const c = await caches.open(V);
     const hit = await c.match(e.request, { ignoreSearch: true });
-    const same = new URL(e.request.url).origin === location.origin;
-    const net = fetch(same ? fresh(e.request.url) : e.request).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(e.request, res.clone()); return res; }).catch(() => null);
-    if (hit) { e.waitUntil(net); return hit; }
-    return (await net) || new Response('', { status: 504 });
+    // 바깥 라이브러리·글꼴: 저장해 둔 것 먼저 (바뀌지 않음)
+    if (url.origin !== location.origin) {
+      if (hit) return hit;
+      try { const res = await fetch(e.request); if (res && (res.ok || res.type === 'opaque')) c.put(e.request, res.clone()); return res; } catch (err) { return new Response('', { status: 504 }); }
+    }
+    // 게임 파일: 인터넷 먼저 (4초 안에 안 오면 저장본)
+    const net = fetch(fresh(e.request.url)).then(res => { if (res && res.ok) c.put(e.request, res.clone()); return res; });
+    try {
+      return await (hit ? Promise.race([net, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]) : net);
+    } catch (err) {
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return new Response('', { status: 504 });
+    }
   })());
 });

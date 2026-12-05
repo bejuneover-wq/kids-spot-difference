@@ -3,12 +3,12 @@
    화면: boot(그림 불러오기) → title(나이 고르기) → map(그림 고르기) → play
    그림과 정답 위치는 data/rounds.json 에만 있다. AI 그림으로 바꿀 때는 그 파일만 고친다. */
 (() => {
-const C = { bg: 0xffcf3f, bg2: 0xffd95e, ink: 0x1d1b4b, card: 0xfffdf3, teal: 0x0f8f84, red: 0xff4a2a, soft: 0xfff1b8, star: 0xffc400, grey: 0xd8cfae, white: 0xffffff };
+const C = { bg: 0xffcf3f, bg2: 0xffd95e, ink: 0x1d1b4b, card: 0xfffdf3, teal: 0x0f8f84, red: 0xff4a2a, purple: 0x7b3fd1, soft: 0xfff1b8, star: 0xffc400, grey: 0xd8cfae, white: 0xffffff };
 const HEX = n => '#' + n.toString(16).padStart(6, '0');
 const FONT = '"Jua", "Gowun Dodum", sans-serif';
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-let PACKS = [], ROUNDS = [];
+let PACKS = [], ROUNDS = [], PUZZLES = [];
 const setPack = i => { save.pack = Math.max(0, Math.min(PACKS.length - 1, i | 0)); ROUNDS = PACKS[save.pack].rounds; };
 
 /* ---------- 저장 ---------- */
@@ -19,6 +19,7 @@ const save = (() => {
   const base = { mode: 'easy', sound: true, pack: 0, stars: { easy: {}, normal: {} } };
   return Object.assign(base, s || {});
 })();
+save.stars.hidden = save.stars.hidden || {};
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 
 /* ---------- 소리 · 진동 · 목소리 ---------- */
@@ -154,6 +155,14 @@ class Boot extends Phaser.Scene {
     bar(0);
     this.load.on('progress', bar);
     this.load.json('rounds', 'data/rounds.json');
+    this.load.json('hidden', 'data/hidden.json');
+    this.load.once('filecomplete-json-hidden', (k, t, data) => {
+      const icons = new Set();
+      for (const p of data.puzzles) {
+        this.load.svg('h_' + p.id, p.img, { width: p.w, height: p.h });
+        for (const it of p.items) if (!icons.has(it.type)) { icons.add(it.type); this.load.svg('hi_' + it.type, it.icon, { width: 160, height: 160 }); }
+      }
+    });
     this.load.once('filecomplete-json-rounds', (k, t, data) => {
       const all = (data.packs || [{ rounds: data.rounds }]).flatMap(p => p.rounds);
       for (const r of all) for (const side of ['a', 'b']) {
@@ -166,6 +175,7 @@ class Boot extends Phaser.Scene {
     const data = this.cache.json.get('rounds');
     PACKS = data.packs || [{ id: 'pack1', name: '그림', rounds: data.rounds }];
     setPack(save.pack);
+    PUZZLES = (this.cache.json.get('hidden') || {}).puzzles || [];
     makeTextures(this);
     const el = document.getElementById('boot'); if (el) el.remove();
     this.scene.start('title');
@@ -203,13 +213,15 @@ class Title extends Base {
     const tx = land ? W * 0.74 : W / 2;
     const ts = Math.min(land ? W * 0.075 : W * 0.12, 92 * u);
     const ty = land ? H * 0.2 : Math.max(H * 0.1, gap + 76 * u + ts * 0.6); // 세로 화면: 오른쪽 위 버튼과 겹치지 않게
-    txt(this, tx, ty, '틀린 그림 찾기', ts);
-    txt(this, tx, ty + ts * 0.85, '두 그림에서 다른 곳을 콕!', ts * 0.36);
-    const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(118 * u, H * 0.14);
-    const by = land ? H * 0.53 : H * 0.7;
+    const hid = PUZZLES.length > 0;
+    txt(this, tx, ty, hid ? '그림 찾기 놀이' : '틀린 그림 찾기', ts);
+    txt(this, tx, ty + ts * 0.85, hid ? '틀린 그림 · 숨은 그림' : '두 그림에서 다른 곳을 콕!', ts * 0.36);
+    const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(hid ? 104 * u : 118 * u, H * (hid ? 0.12 : 0.14)), g2 = gap * (hid ? 0.7 : 1);
+    const by = land ? H * (hid ? 0.46 : 0.53) : H * (hid ? 0.64 : 0.7);
     const go = mode => { save.mode = mode; persist(); this.goFull(); say(mode === 'easy' ? '다섯 살 모드! 어디로 가 볼까?' : '일곱 살 모드! 어디로 가 볼까?'); this.scene.start('map'); };
-    button(this, tx, by, bw, bh, '5살 · 쉬워요', { fill: C.teal, sub: '잘 보이는 다른 곳 3개', onClick: () => go('easy') });
-    button(this, tx, by + bh + gap, bw, bh, '7살 · 도전!', { fill: C.red, sub: '작은 것까지 모두 찾기', onClick: () => go('normal') });
+    button(this, tx, by, bw, bh, hid ? '틀린 그림 · 5살' : '5살 · 쉬워요', { fill: C.teal, sub: '잘 보이는 다른 곳 3개', onClick: () => go('easy') });
+    button(this, tx, by + bh + g2, bw, bh, hid ? '틀린 그림 · 7살' : '7살 · 도전!', { fill: C.red, sub: '작은 것까지 모두 찾기', onClick: () => go('normal') });
+    if (hid) button(this, tx, by + (bh + g2) * 2, bw, bh, '숨은 그림 · 7살', { fill: C.purple, sub: `그림 ${PUZZLES.length}장, 숨은 물건 찾기`, onClick: () => { this.goFull(); say('숨은 그림 찾기! 어디로 가 볼까?'); this.scene.start('map', { hidden: true }); } });
     const sb = 76 * u;
     this.soundBtn(W - gap - sb / 2, gap + sb / 2, sb);
     if (this.scale.fullscreen.available) button(this, W - gap * 2 - sb * 1.5, gap + sb / 2, sb, sb, '', { fill: C.card, icon: ICON.full(C.ink), onClick: () => this.scale.toggleFullscreen() });
@@ -225,15 +237,17 @@ class Title extends Base {
 /* ---------- map ---------- */
 class MapS extends Base {
   constructor() { super('map'); }
+  init(d) { this.hidden = !!(d && d.hidden); }
   build() {
     const { width: W, height: H } = this.scale, u = U(this), gap = 22 * u, land = W > H * 1.15;
     this.sunburst(0.6);
-    const multi = PACKS.length > 1, top = (multi ? 172 : 104) * u;
+    const list = this.hidden ? PUZZLES : ROUNDS, key = this.hidden ? 'hidden' : save.mode;
+    const multi = !this.hidden && PACKS.length > 1, top = (multi ? 172 : 104) * u;
     button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); this.scene.start('title'); } });
-    const total = ROUNDS.reduce((t, r) => t + (save.stars[save.mode][r.id] || 0), 0);
-    txt(this, W / 2, gap + 38 * u, '어디로 가 볼까?', Math.min(48 * u, W * 0.07));
+    const total = list.reduce((t, r) => t + (save.stars[key][r.id] || 0), 0);
+    txt(this, W / 2, gap + 38 * u, this.hidden ? '숨은 그림 찾기' : '어디로 가 볼까?', Math.min(48 * u, W * 0.07));
     this.soundBtn(W - gap - 38 * u, gap + 38 * u, 76 * u);
-    const tag = (save.mode === 'easy' ? '5살 모드' : '7살 모드') + `  ·  별 ${total} / ${ROUNDS.length * 3}`;
+    const tag = (this.hidden ? '그림마다 물건 6개' : save.mode === 'easy' ? '5살 모드' : '7살 모드') + `  ·  별 ${total} / ${list.length * 3}`;
     txt(this, W / 2, gap + 86 * u, tag, 22 * u);
     // 그림 묶음 고르기
     if (multi) {
@@ -244,7 +258,7 @@ class MapS extends Base {
       });
     }
     // 카드 격자
-    const n = ROUNDS.length;
+    const n = list.length;
     let best = null;
     for (let cols = 1; cols <= n; cols++) {
       const rows = Math.ceil(n / cols), aw = W - gap * 2, ah = H - top - gap * 2;
@@ -253,7 +267,7 @@ class MapS extends Base {
     }
     const { cols, rows, cw } = best, ch = cw * 0.75 + 74 * u;
     const gx = (W - (cols * cw + (cols - 1) * gap)) / 2, gy = top + gap + (H - top - gap * 2 - (rows * ch + (rows - 1) * gap)) / 2;
-    ROUNDS.forEach((r, i) => {
+    list.forEach((r, i) => {
       const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
       const rx = (W - (inRow * cw + (inRow - 1) * gap)) / 2;
       const x = rx + (i % cols) * (cw + gap), y = gy + row * (ch + gap);
@@ -262,33 +276,37 @@ class MapS extends Base {
       g.fillStyle(C.card, 1).fillRoundedRect(x, y, cw, ch, 22 * u);
       g.lineStyle(5 * u, C.ink, 1).strokeRoundedRect(x, y, cw, ch, 22 * u);
       const pad = 10 * u, iw = cw - pad * 2, ih = iw * 0.75;
-      const img = this.add.image(x + pad, y + pad, r.id + '_a').setOrigin(0); img.setScale(iw / img.width, ih / img.height);
+      const img = this.add.image(x + pad, y + pad, this.hidden ? 'h_' + r.id : r.id + '_a').setOrigin(0); img.setScale(iw / img.width, ih / img.height);
       const mg = this.make.graphics({ add: false }); mg.fillStyle(0xffffff).fillRoundedRect(x + pad, y + pad, iw, ih, 14 * u); img.setMask(mg.createGeometryMask()); this.masks.push(mg);
-      const got = save.stars[save.mode][r.id] || 0;
+      const got = save.stars[key][r.id] || 0;
       const ny = y + pad + ih + 34 * u;
       txt(this, x + pad + 6 * u, ny, `${i + 1}. ${r.name}`, Math.min(30 * u, cw * 0.095), C.ink, 0);
       const sg = this.add.graphics(), sr = Math.min(15 * u, cw * 0.05);
       for (let k = 0; k < 3; k++) drawStar(sg, x + cw - pad - sr - k * sr * 2.3, ny, sr, k < got ? C.star : C.grey, 2.5 * u);
       const z = this.add.zone(x, y, cw, ch).setOrigin(0).setInteractive({ useHandCursor: true });
       z.on('pointerdown', () => sfx.tap());
-      z.on('pointerup', () => this.scene.start('play', { i }));
+      z.on('pointerup', () => this.scene.start(this.hidden ? 'hplay' : 'play', { i }));
     });
   }
 }
 
 /* ---------- play ---------- */
 class Play extends Base {
-  constructor() { super('play'); }
+  constructor(k = 'play') { super(k); }
   init(d) {
     this.ri = d.i; this.round = ROUNDS[d.i];
     const easy = save.mode === 'easy';
     this.easy = easy;
     this.diffs = this.round.diffs.filter(x => !easy || x.easy);
+    this.list = ROUNDS; this.key = save.mode; this.mapData = {}; this.next = 'play'; this.pad = easy ? 70 : 40;
     this.found = []; this.hints = 0; this.misses = []; this.cleared = false; this.lastFind = Date.now();
   }
+  intro() { return `${this.round.name} 그림이에요. 다른 곳 ${this.diffs.length}개를 찾아 보자!`; }
+  foundMsg(d, left) { return left ? `찾았다! ${josa(d.label, '이', '가')} 달라요.` : '다 찾았다!'; }
+  goMap() { hush(); this.scene.start('map', this.mapData); }
   create() {
     super.create();
-    say(`${this.round.name} 그림이에요. 다른 곳 ${this.diffs.length}개를 찾아 보자!`);
+    say(this.intro());
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.checkIdle() });
   }
   build() {
@@ -297,10 +315,7 @@ class Play extends Base {
     this.add.rectangle(0, 0, W, H, C.bg).setOrigin(0);
     // 윗줄
     const bar = 84 * u, by = gap + bar / 2 - 6 * u;
-    button(this, gap + 38 * u, by, 76 * u, 68 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); this.scene.start('map'); } });
-    txt(this, gap + 92 * u, by, r.name, Math.min(36 * u, W * 0.05), C.ink, 0);
-    const hw = 170 * u;
-    this.hintBtn = button(this, W - gap - hw / 2, by, hw, 68 * u, '힌트', { fill: C.teal, icon: ICON.bulb(C.white), size: 30 * u, onClick: () => this.hint() });
+    const hw = this.topBar(W, gap, by, u);
     const n = this.diffs.length, dr = 15 * u, ds = 40 * u;
     this.dotX = W - gap - hw - 28 * u - (n - 1) * ds - dr; this.dotY = by; this.dotR = dr; this.dotS = ds;
     this.dots = this.add.graphics(); this.drawDots();
@@ -320,6 +335,13 @@ class Play extends Base {
     this.markLayer = this.add.graphics();
     this.drawMarks();
     if (this.cleared) this.showClear(true);
+  }
+  topBar(W, gap, by, u) {
+    button(this, gap + 38 * u, by, 76 * u, 68 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => this.goMap() });
+    txt(this, gap + 92 * u, by, this.round.name, Math.min(36 * u, W * 0.05), C.ink, 0);
+    const hw = 170 * u;
+    this.hintBtn = button(this, W - gap - hw / 2, by, hw, 68 * u, '힌트', { fill: C.teal, icon: ICON.bulb(C.white), size: 30 * u, onClick: () => this.hint() });
+    return hw;
   }
   ring(g, cx, cy, rad, t = 1) {
     const u = this.u, a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * t;
@@ -342,7 +364,7 @@ class Play extends Base {
   }
   tap(ix, iy, p) {
     if (this.cleared) return;
-    const pad = this.easy ? 70 : 40;
+    const pad = this.pad;
     let best = -1, bd = 1e9;
     this.diffs.forEach((d, k) => { const dist = Math.hypot(ix - d.x, iy - d.y); if (dist <= d.r + pad && dist < bd) { bd = dist; best = k; } });
     if (best >= 0 && this.found.includes(best)) { tone(700, 0.08, 0, 'sine', 0.1); return; }
@@ -359,7 +381,7 @@ class Play extends Base {
     this.found.push(k); this.lastFind = Date.now();
     const d = this.diffs[k], left = this.diffs.length - this.found.length;
     sfx.found(); buzz(45);
-    say(left ? `찾았다! ${josa(d.label, '이', '가')} 달라요.` : '다 찾았다!');
+    say(this.foundMsg(d, left));
     this.drawDots(this.found.length - 1);
     for (const v of this.views) {
       const [cx, cy, rad] = this.at(v, d), g = this.add.graphics(), o = { t: 0 };
@@ -406,7 +428,7 @@ class Play extends Base {
     c.add([g, t]); this.tweens.add({ targets: c, alpha: { from: 1, to: 0 }, delay: 1600, duration: 500, onComplete: () => c.destroy() });
   }
   showClear(quiet) {
-    const { width: W, height: H } = this.scale, u = this.u, mode = save.mode, id = this.round.id;
+    const { width: W, height: H } = this.scale, u = this.u, mode = this.key, id = this.round.id, LIST = this.list;
     const stars = this.hints === 0 ? 3 : this.hints === 1 ? 2 : 1;
     if (!quiet) { save.stars[mode][id] = Math.max(save.stars[mode][id] || 0, stars); persist(); sfx.win(); buzz([60, 50, 140]); }
     const dim = this.add.rectangle(0, 0, W, H, C.ink, 0.5).setOrigin(0).setInteractive();
@@ -423,13 +445,13 @@ class Play extends Base {
       drawStar(sg, 0, 0, sr, k < stars ? C.star : C.grey, 4 * u);
       if (!quiet && !REDUCED) { sg.setScale(0); this.tweens.add({ targets: sg, scale: 1, delay: 300 + k * 280, duration: 420, ease: 'Back.easeOut', onStart: () => k < stars && tone(880 + k * 220, 0.18) }); }
     }
-    const last = this.ri === ROUNDS.length - 1;
-    const allDone = ROUNDS.every(rr => save.stars[mode][rr.id]);
+    const last = this.ri === LIST.length - 1;
+    const allDone = LIST.every(rr => save.stars[mode][rr.id]);
     txt(this, W / 2, y + ch * 0.6, allDone && last ? '모든 그림을 다 찾았어요!' : stars === 3 ? '힌트 없이 찾았어요!' : '잘했어요!', Math.min(28 * u, cw * 0.055));
     if (!quiet) say(allDone && last ? '우와! 모든 그림을 다 찾았어요!' : '우와! 다 찾았어요!');
     const bw = Math.min(cw * 0.42, 240 * u), bh = Math.min(88 * u, ch * 0.2), byy = y + ch * 0.82;
-    button(this, W / 2 - bw / 2 - 10 * u, byy, bw, bh, '그림 고르기', { fill: C.soft, color: C.ink, size: Math.min(28 * u, bw * 0.13), onClick: () => this.scene.start('map') });
-    button(this, W / 2 + bw / 2 + 10 * u, byy, bw, bh, last ? '처음 그림' : '다음 그림', { fill: C.teal, size: Math.min(30 * u, bw * 0.14), onClick: () => this.scene.start('play', { i: (this.ri + 1) % ROUNDS.length }) });
+    button(this, W / 2 - bw / 2 - 10 * u, byy, bw, bh, '그림 고르기', { fill: C.soft, color: C.ink, size: Math.min(28 * u, bw * 0.13), onClick: () => this.goMap() });
+    button(this, W / 2 + bw / 2 + 10 * u, byy, bw, bh, last ? '처음 그림' : '다음 그림', { fill: C.teal, size: Math.min(30 * u, bw * 0.14), onClick: () => this.scene.start(this.next, { i: (this.ri + 1) % LIST.length }) });
   }
   confetti() {
     const { width: W, height: H } = this.scale, cols = [C.red, C.teal, C.star, 0x4cc9f0, 0x9b5de5, 0xff8fb3];
@@ -440,13 +462,94 @@ class Play extends Base {
   }
 }
 
+/* ---------- 숨은 그림 찾기 ---------- */
+class HPlay extends Play {
+  constructor() { super('hplay'); }
+  init(d) {
+    this.ri = d.i; this.round = PUZZLES[d.i]; this.list = PUZZLES;
+    this.diffs = this.round.items; this.easy = false; this.key = 'hidden'; this.mapData = { hidden: true }; this.next = 'hplay'; this.pad = 28;
+    this.found = []; this.hints = 0; this.misses = []; this.cleared = false; this.lastFind = Date.now();
+  }
+  intro() { return `${this.round.name}! 숨어 있는 물건 ${this.diffs.length}개를 찾아 보자!`; }
+  foundMsg(d, left) { return left ? `찾았다! ${d.label}!` : '다 찾았다!'; }
+  build() {
+    const { width: W, height: H } = this.scale, u = U(this), gap = Math.round(18 * u), r = this.round;
+    this.u = u;
+    this.add.rectangle(0, 0, W, H, C.bg).setOrigin(0);
+    const bar = 84 * u, by = gap + bar / 2 - 6 * u;
+    this.topBar(W, gap, by, u);
+    this.count = txt(this, W - gap - 170 * u - 24 * u, by, '', 30 * u, C.ink, 1);
+    // 그림 + 찾을 물건 목록 (가로: 오른쪽, 세로: 아래)
+    const top = gap + bar + gap * 0.4, aw = W - gap * 2, ah = H - top - gap - 8 * u, n = this.diffs.length;
+    const land = W > H * 1.1;
+    let s, ix, iy, panel;
+    if (land) {
+      const pw = Math.min(W * 0.22, 300 * u);
+      s = Math.min((aw - pw - gap) / r.w, ah / r.h);
+      ix = gap + (aw - pw - gap - r.w * s) / 2; iy = top + (ah - r.h * s) / 2;
+      panel = { x: W - gap - pw, y: iy, w: pw, h: r.h * s, cols: 2 };
+    } else {
+      const ph = Math.min(ah * 0.3, 260 * u);
+      s = Math.min(aw / r.w, (ah - ph - gap) / r.h);
+      ix = (W - r.w * s) / 2; iy = top;
+      panel = { x: gap, y: iy + r.h * s + gap, w: aw, h: Math.min(ph, H - (iy + r.h * s + gap) - gap), cols: 3 };
+    }
+    const dw = r.w * s, dh = r.h * s;
+    this.views = [{ x: ix, y: iy, s }];
+    const img = framed(this, 'h_' + r.id, ix, iy, dw, dh, u, this.masks);
+    img.setInteractive();
+    img.on('pointerdown', (p, lx, ly) => this.tap(lx * r.w / img.width, ly * r.h / img.height, p));
+    // 목록 칸
+    const rows = Math.ceil(n / panel.cols), tg = 10 * u, tw = (panel.w - tg * (panel.cols - 1)) / panel.cols, th = (panel.h - tg * (rows - 1)) / rows;
+    this.tiles = this.diffs.map((d, k) => {
+      const x = panel.x + (k % panel.cols) * (tw + tg), y = panel.y + Math.floor(k / panel.cols) * (th + tg);
+      const g = this.add.graphics();
+      g.fillStyle(C.ink, 1).fillRoundedRect(x + 5 * u, y + 5 * u, tw, th, 16 * u);
+      g.fillStyle(C.card, 1).fillRoundedRect(x, y, tw, th, 16 * u);
+      g.lineStyle(4 * u, C.ink, 1).strokeRoundedRect(x, y, tw, th, 16 * u);
+      const isz = Math.min(tw * 0.62, th * 0.62), ic = this.add.image(x + tw / 2, y + th * 0.42, 'hi_' + d.type).setDisplaySize(isz, isz);
+      const lb = txt(this, x + tw / 2, y + th * 0.86, d.label, Math.min(22 * u, tw * 0.15, th * 0.15));
+      return { x, y, w: tw, h: th, ic, lb };
+    });
+    this.tileLayer = this.add.graphics();
+    this.markLayer = this.add.graphics();
+    this.drawDots();
+    this.drawMarks();
+    if (this.cleared) this.showClear(true);
+  }
+  drawDots(pop = -1) {
+    const g = this.tileLayer, u = this.u; g.clear();
+    this.count.setText(`${this.found.length} / ${this.diffs.length}`);
+    for (const k of this.found) {
+      const t = this.tiles[k]; t.ic.setAlpha(0.3); t.lb.setAlpha(0.4);
+      const cx = t.x + t.w * 0.5, cy = t.y + t.h * 0.42, q = Math.min(t.w, t.h) * 0.22;
+      g.lineStyle(12 * u, C.white, 1); g.beginPath(); g.moveTo(cx - q, cy); g.lineTo(cx - q * 0.2, cy + q * 0.8); g.lineTo(cx + q * 1.1, cy - q * 0.8); g.strokePath();
+      g.lineStyle(7 * u, C.teal, 1); g.beginPath(); g.moveTo(cx - q, cy); g.lineTo(cx - q * 0.2, cy + q * 0.8); g.lineTo(cx + q * 1.1, cy - q * 0.8); g.strokePath();
+    }
+    if (pop >= 0 && !REDUCED) { const t = this.tiles[this.found[pop]]; this.burst(t.x + t.w / 2, t.y + t.h * 0.42, Math.min(t.w, t.h) * 0.3); }
+  }
+  hint() {
+    if (this.cleared) return;
+    const left = this.diffs.map((_, i) => i).filter(i => !this.found.includes(i)); if (!left.length) return;
+    const k = left[Math.floor(Math.random() * left.length)], d = this.diffs[k], v = this.views[0], u = this.u;
+    this.hints++; sfx.hint(); say(`${d.label}${josa(d.label, '은', '는').slice(-1)} 반짝이는 동그라미 안에 있어!`);
+    // 정확한 자리 대신 넓은 범위를 알려 준다
+    const rad = d.r * v.s * 3.2, ox = (Math.random() - 0.5) * rad * 0.8, oy = (Math.random() - 0.5) * rad * 0.8;
+    const g = this.add.graphics({ x: v.x + d.x * v.s + ox, y: v.y + d.y * v.s + oy });
+    g.lineStyle(9 * u, C.white, 1).strokeCircle(0, 0, rad); g.lineStyle(5 * u, C.star, 1).strokeCircle(0, 0, rad);
+    this.tweens.add({ targets: g, alpha: { from: 0, to: 1 }, duration: 450, yoyo: true, repeat: 2, onComplete: () => g.destroy() });
+    const t = this.tiles[k];
+    if (!REDUCED) this.tweens.add({ targets: t.ic, angle: { from: -12, to: 12 }, duration: 120, yoyo: true, repeat: 5, onComplete: () => t.ic.setAngle(0) });
+  }
+}
+
 /* ---------- 시작 ---------- */
 function start() {
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', backgroundColor: HEX(C.bg),
     scale: { mode: Phaser.Scale.NONE, width: Math.round(innerWidth * DPR), height: Math.round(innerHeight * DPR), zoom: 1 / DPR },
     input: { activePointers: 3 },
-    scene: [Boot, Title, MapS, Play],
+    scene: [Boot, Title, MapS, Play, HPlay],
   });
   let t = 0;
   const fit = () => { const w = Math.round(innerWidth * DPR), h = Math.round(innerHeight * DPR); if (w !== game.scale.width || h !== game.scale.height) game.scale.resize(w, h); };

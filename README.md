@@ -12,7 +12,8 @@
 - `data/rounds.json` 라운드별 그림 경로와 정답 위치(x, y, r — 그림 픽셀 기준), `easy: true`가 5살 모드 정답
 - `img/` 그림 (원본 `_a`, 바뀐 그림 `_b`)
 - `tools/scenes.mjs`(처음 그림), `tools/scenes2.mjs`(친구들) 그림 코드, `tools/lib.mjs` 공통 도우미·아이 캐릭터 → `node tools/build.mjs` 로 그림과 rounds.json 생성
-- `tools/preview.html` 정답 동그라미를 겹쳐 보는 확인 페이지
+- `tools/hidden.mjs` 숨은 그림 10장·숨길 물건 16종 → `data/hidden.json`, `img/hidden/`
+- `tools/preview.html`, `tools/hidden-preview.html?show` 정답 위치를 겹쳐 보는 확인 페이지
 - `sw.js` 오프라인 저장. 그림이나 코드를 바꾸면 맨 위 `V` 버전 숫자를 올릴 것
 
 ## 그림을 바꾸려면

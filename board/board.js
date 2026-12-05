@@ -17,9 +17,13 @@ const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >=
 const coin = (h = '') => `<img src="${IMG('coin')}" alt="" ${h}>`;
 
 /* ---------- 규칙 숫자 ---------- */
-const START_MONEY = +(Q.get('start') || 50), SALARY = 10, DONATE = 5, SAVE = 'wt-save-v1';
-const TOLLK = (Q.get('tk') || '0.6,2.5,5.5,9').split(',').map(Number); // 통행료 = 나라 값 × (땅, 집1, 집2, 집3)
+const START_MONEY = +(Q.get('start') || 50), SALARY = 10, DONATE = 5, SAVE = 'wt-save-v2';
+const TOLLK = (Q.get('tk') || '0.6,2.5,5.5,9,14').split(',').map(Number); // 통행료 = 나라 값 × (땅, 집1, 집2, 집3, 랜드마크)
 const BUILD = (Q.get('bc') || '3,4,5,6').split(',').map(Number);      // 집 1채 값 (판의 네 줄)
+const LMK = +(Q.get('lm') || 2);    // 랜드마크 값 = 집 값 × LMK
+const SETX = +(Q.get('sx') || 2);   // 대륙을 다 모으면 통행료 × SETX
+const FESTX = 2;                    // 축제 나라 통행료 × 2
+const ISL = 7, FUND = 14, PLANE = 21, NSQ = 28; // 8×8 판 테두리 28칸
 
 /* ---------- 국기 (30×20) ---------- */
 const star = (cx, cy, r, rot, fill) => { let d = ''; for (let k = 0; k < 10; k++) { const a = (rot - 90 + k * 36) * Math.PI / 180, rr = k % 2 ? r * 0.4 : r; d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="${fill}"/>`; };
@@ -48,27 +52,48 @@ const FLAGS = {
   kr: '<rect width="30" height="20" fill="#fff"/><g transform="rotate(33.7 15 10)"><circle cx="15" cy="10" r="5" fill="#0047a0"/><path d="M10 10A5 5 0 0 1 20 10A2.5 2.5 0 0 1 15 10A2.5 2.5 0 0 0 10 10Z" fill="#cd2e3a"/></g>' +
     [[6.6, 4.6, 33.7], [23.4, 15.4, 33.7], [23.4, 4.6, -33.7], [6.6, 15.4, -33.7]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})">${[-1.5, 0, 1.5].map(dy => `<rect x="-2.2" y="${dy - 0.5}" width="4.4" height="1" fill="#000"/>`).join('')}</g>`).join(''),
 };
+{
+  const jack = `<svg width="15" height="10" viewBox="0 0 30 20" preserveAspectRatio="none">${FLAGS.gb}</svg>`;
+  FLAGS.jp = '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>';
+  FLAGS.au = `<rect width="30" height="20" fill="#012169"/>${jack}${star(7.5, 15, 2.6, 0, '#fff')}` +
+    [[22.5, 16.8, 1.4], [18.6, 8.8, 1.4], [22.5, 3.6, 1.4], [26.4, 7.6, 1.4], [24.2, 11, 0.8]].map(([x, y, r]) => star(x, y, r, 0, '#fff')).join('');
+  FLAGS.nz = `<rect width="30" height="20" fill="#012169"/>${jack}` +
+    [[22.5, 16.4, 1.8], [19, 9, 1.6], [22.5, 4, 1.6], [26, 8.2, 1.4]].map(([x, y, r]) => star(x, y, r, 0, '#fff') + star(x, y, r * 0.68, 0, '#c8102e')).join('');
+  FLAGS.mx = vt('#006847', '#fff', '#ce1126') + '<circle cx="15" cy="9.6" r="2.4" fill="#8c5a2b"/><path d="M12.4 11.2Q15 13.8 17.6 11.2" stroke="#006847" stroke-width=".7" fill="none"/>';
+  FLAGS.ke = '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6" fill="#000"/><rect y="7" width="30" height="6" fill="#bb0000"/><rect y="14" width="30" height="6" fill="#006600"/>' +
+    '<path d="M11 3.5L19 16.5M19 3.5L11 16.5" stroke="#fff" stroke-width=".7"/><ellipse cx="15" cy="10" rx="3.2" ry="6.8" fill="#000"/><path d="M15 3.6Q17.6 10 15 16.4Q12.4 10 15 3.6Z" fill="#bb0000"/><ellipse cx="15" cy="10" rx=".7" ry="1.6" fill="#fff"/>';
+}
 const flag = k => `<svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="none">${FLAGS[k]}</svg>`;
 
-/* ---------- 판 24칸: 출발에서 왼쪽으로, 시계 방향 ---------- */
-const SIDE_COL = ['#ff8fab', '#5ec8f2', '#7bd389', '#b48cf2'];
-const C = (name, cap, price, fl, sym) => ({ type: 'city', name, cap, price, flag: fl, sym });
+/* ---------- 판 28칸 (8×8): 출발에서 왼쪽으로, 시계 방향 ---------- */
+// 대륙 묶음: 같은 색 나라를 모두 가지면 통행료 2배
+const SETS = {
+  a1: { name: '아시아 ①', col: '#ff8fab' }, af: { name: '아프리카', col: '#ffb347' }, e1: { name: '유럽 ①', col: '#5ec8f2' },
+  am: { name: '아메리카', col: '#7bd389' }, oc: { name: '오세아니아', col: '#c39bff' }, e2: { name: '유럽 ②', col: '#5b7cff' }, a2: { name: '아시아 ②', col: '#ff5d5d' },
+};
+const C = (name, cap, price, fl, sym, set, lm) => ({ type: 'city', name, cap, price, flag: fl, sym, set, lm });
+const CARD = () => ({ type: 'card', name: '깜짝 카드', img: 'wrapped_gift' });
 const SQ = [
   { type: 'start', name: '출발', img: 'world_map', sub: `월급 +${SALARY}` },
-  C('태국', '방콕', 4, 'th', 'elephant'), C('베트남', '하노이', 4, 'vn', 'bowl_with_spoon'), { type: 'card', name: '깜짝 카드', img: 'wrapped_gift' }, C('인도', '뉴델리', 5, 'in', 'tiger'), C('중국', '베이징', 6, 'cn', 'chopsticks'),
+  C('태국', '방콕', 4, 'th', 'elephant', 'a1', '방콕 왕궁'), C('베트남', '하노이', 4, 'vn', 'bowl_with_spoon', 'a1', '하롱베이 배'), CARD(),
+  C('인도', '뉴델리', 5, 'in', 'tiger', 'a1', '타지마할'), C('튀르키예', '앙카라', 5, 'tr', 'teacup_without_handle', 'a1', '아야 소피아'), C('이집트', '카이로', 6, 'eg', 'sun', 'af', '피라미드'),
   { type: 'island', name: '무인도', img: 'palm_tree', sub: '쉬어 가요' },
-  C('이집트', '카이로', 6, 'eg', 'sun'), C('튀르키예', '앙카라', 7, 'tr', 'teacup_without_handle'), { type: 'card', name: '깜짝 카드', img: 'wrapped_gift' }, C('그리스', '아테네', 7, 'gr', 'dove'), C('브라질', '브라질리아', 8, 'br', 'parrot'),
+  C('케냐', '나이로비', 6, 'ke', 'giraffe', 'af', '사파리 공원'), C('그리스', '아테네', 7, 'gr', 'dove', 'e1', '파르테논 신전'), C('스페인', '마드리드', 7, 'es', 'guitar', 'e1', '가우디 성당'),
+  C('이탈리아', '로마', 8, 'it', 'pizza', 'e1', '콜로세움'), C('브라질', '브라질리아', 8, 'br', 'parrot', 'am', '예수상'), C('멕시코', '멕시코시티', 9, 'mx', 'cactus', 'am', '마야 피라미드'),
   { type: 'fund', name: '기부함', img: 'money_bag', sub: '' },
-  C('캐나다', '오타와', 8, 'ca', 'maple_leaf'), C('스페인', '마드리드', 9, 'es', 'guitar'), { type: 'card', name: '깜짝 카드', img: 'wrapped_gift' }, C('이탈리아', '로마', 9, 'it', 'pizza'), C('독일', '베를린', 10, 'de', 'pretzel'),
+  C('캐나다', '오타와', 9, 'ca', 'maple_leaf', 'am', 'CN 타워'), C('미국', '워싱턴 D.C.', 10, 'us', 'hamburger', 'am', '자유의 여신상'), CARD(),
+  C('호주', '캔버라', 10, 'au', 'tropical_fish', 'oc', '오페라 하우스'), C('뉴질랜드', '웰링턴', 10, 'nz', 'kiwi_fruit', 'oc', '스카이 타워'), C('독일', '베를린', 11, 'de', 'pretzel', 'e2', '브란덴부르크 문'),
   { type: 'plane', name: '풍선 여행', img: 'balloon', sub: '가고 싶은 곳으로' },
-  C('영국', '런던', 11, 'gb', 'teapot'), C('프랑스', '파리', 11, 'fr', 'croissant'), { type: 'donate', name: '기부하기', img: 'red_heart', sub: `${DONATE}코인 넣기` }, C('미국', '워싱턴 D.C.', 12, 'us', 'hamburger'), C('대한민국', '서울', 14, 'kr', 'kite'),
+  C('영국', '런던', 11, 'gb', 'teapot', 'e2', '빅벤'), C('프랑스', '파리', 12, 'fr', 'croissant', 'e2', '에펠탑'), { type: 'donate', name: '기부하기', img: 'red_heart', sub: `${DONATE}코인 넣기` },
+  C('중국', '베이징', 12, 'cn', 'chopsticks', 'a2', '만리장성'), C('일본', '도쿄', 13, 'jp', 'cherry_blossom', 'a2', '후지산'), C('대한민국', '서울', 14, 'kr', 'kite', 'a2', '경복궁'),
 ];
 SQ.forEach((s, i) => {
-  s.i = i; s.side = Math.floor(i / 6);
-  if (s.type === 'city') { s.build = BUILD[s.side]; s.tolls = TOLLK.map(k => Math.max(1, Math.round(s.price * k))); }
+  s.i = i; s.side = Math.floor(i / 7);
+  if (s.type === 'city') { s.build = BUILD[s.side]; s.lmCost = s.build * LMK; s.tolls = TOLLK.map(k => Math.max(1, Math.round(s.price * k))); }
 });
 const CITIES = SQ.filter(s => s.type === 'city');
-const cellRC = i => i <= 6 ? [6, 6 - i] : i <= 12 ? [12 - i, 0] : i <= 18 ? [0, i - 12] : [i - 18, 6];
+CITIES.forEach(s => { s.mates = CITIES.filter(t => t.set === s.set); });
+const cellRC = i => i <= 7 ? [7, 7 - i] : i <= 14 ? [14 - i, 0] : i <= 21 ? [0, i - 14] : [i - 21, 7];
 
 const ANIMALS = [['rabbit', '토끼'], ['dog', '강아지'], ['cat', '고양이'], ['fox', '여우'], ['tiger', '호랑이'], ['penguin', '펭귄'], ['pig', '돼지'], ['lion', '사자']];
 const PCOL = ['#ff4f6d', '#2f86f6', '#1fb36b', '#ff9a1a'];
@@ -109,14 +134,20 @@ function say(t) {
 let G = null;          // 저장되는 게임 상태
 const PEL = [];        // 말 요소
 const STATS = [];      // 시험용 기록
-const newGame = picks => ({
-  players: picks.map((a, k) => ({ idx: k, animal: a, name: ANIMALS.find(x => x[0] === a)[1], color: PCOL[k], money: START_MONEY, pos: 0, island: 0, pass: false, bankrupt: false })),
-  own: SQ.map(() => null), lvl: SQ.map(() => 0), fund: 0, deck: [], cur: 0, dbl: 0, turns: 0, over: false, bankIn: 0, bankOut: 0,
+const animalName = a => ANIMALS.find(x => x[0] === a)[1];
+const newGame = (picks, names = {}) => ({
+  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], money: START_MONEY, pos: 0, island: 0, pass: 0, bankrupt: false })),
+  own: SQ.map(() => null), lvl: SQ.map(() => 0), fund: 0, deck: [], cur: 0, dbl: 0, turns: 0, over: false, bankIn: 0, bankOut: 0, fest: null,
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const loadSaved = () => { if (NOSAVE) return null; try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); return g && !g.over && g.players ? g : null; } catch (e) { return null; } };
 const owned = p => CITIES.filter(s => G.own[s.i] === p.idx);
-const invested = s => s.price + s.build * G.lvl[s.i];
+const invested = s => s.price + s.build * Math.min(G.lvl[s.i], 3) + (G.lvl[s.i] >= 4 ? s.lmCost : 0);
+const setDone = s => G.own[s.i] != null && s.mates.every(t => G.own[t.i] === G.own[s.i]);
+// 대륙 완성과 축제는 겹치지 않는다 (둘 다여도 2배): 아이가 계산하기 쉽게, 숫자가 터무니없이 커지지 않게
+const tollOf = s => s.tolls[G.lvl[s.i]] * (setDone(s) || G.fest === s.i ? Math.max(setDone(s) ? SETX : 1, G.fest === s.i ? FESTX : 1) : 1);
+const lvlTxt = L => (L >= 4 ? '랜드마크' : L ? `집 ${L}채` : '땅만');
+const unown = i => { G.own[i] = null; G.lvl[i] = 0; if (G.fest === i) G.fest = null; };
 const sellVal = s => Math.max(1, Math.floor(invested(s) / 2));
 const assets = p => p.money + owned(p).reduce((t, s) => t + invested(s), 0);
 
@@ -138,10 +169,10 @@ function buildBoard() {
     const [r, c] = cellRC(s.i), d = el('div', 'sq');
     d.style.gridRow = r + 1; d.style.gridColumn = c + 1;
     if (s.type === 'city') {
-      d.style.setProperty('--band', SIDE_COL[s.side]);
+      d.style.setProperty('--band', SETS[s.set].col);
       d.innerHTML = `<div class="band"></div>${flag(s.flag)}<div class="nm">${s.name}</div><div class="pr">${coin()}${s.price}</div>`;
     } else {
-      d.classList.add('sp'); if (s.i % 6 === 0) d.classList.add('corner');
+      d.classList.add('sp'); if (s.i % 7 === 0) d.classList.add('corner');
       d.innerHTML = `<img src="${IMG(s.img)}" alt=""><div class="nm">${s.name}</div>${s.sub != null ? `<div class="sub">${s.sub}</div>` : ''}`;
     }
     d.addEventListener('click', () => onSquare(s.i));
@@ -163,15 +194,16 @@ function renderSquares() {
   for (const s of CITIES) {
     const o = G.own[s.i], d = s.el, band = d.querySelector('.band');
     d.classList.toggle('owned', o != null);
-    let ow = d.querySelector('.ow');
-    if (o == null) { if (ow) ow.remove(); band.innerHTML = ''; continue; }
-    const p = G.players[o];
+    d.querySelectorAll('.ow,.x2,.fest').forEach(e => e.remove());
+    if (o == null) { band.innerHTML = ''; continue; }
+    const p = G.players[o], L = G.lvl[s.i];
     d.style.setProperty('--oc', p.color);
-    if (!ow) { ow = el('div', 'ow'); d.append(ow); }
-    ow.innerHTML = `<img src="${IMG(p.animal)}" alt="">`;
-    band.innerHTML = Array.from({ length: G.lvl[s.i] }, () => `<img src="${IMG('house')}" alt="">`).join('');
+    d.append(el('div', 'ow', `<img src="${IMG(p.animal)}" alt="">`));
+    if (setDone(s)) d.append(el('div', 'x2', `×${SETX}`));
+    if (G.fest === s.i) d.append(el('div', 'fest', `<img src="${IMG('confetti_ball')}" alt="">`));
+    band.innerHTML = L >= 4 ? `<img class="lm" src="${IMG('crown')}" alt="">` : Array.from({ length: L }, () => `<img src="${IMG('house')}" alt="">`).join('');
   }
-  SQ[12].el.querySelector('.sub').innerHTML = G.fund ? `${G.fund}코인 모였어요` : '비어 있어요';
+  SQ[FUND].el.querySelector('.sub').innerHTML = G.fund ? `${G.fund}코인 모였어요` : '비어 있어요';
 }
 
 /* 돈을 10짜리 지폐와 1짜리 동전으로 */
@@ -207,7 +239,7 @@ function renderPlayers() {
     countTo(c.querySelector('.money b'), +c.dataset.v, p.money); c.dataset.v = p.money;
     c.querySelector('.cashrow').innerHTML = cashHTML(p.money, 4);
     c.querySelector('.lands').innerHTML = owned(p).map(s => flag(s.flag)).join('');
-    c.querySelector('.tags').innerHTML = (p.island ? `<span class="tag"><img src="${IMG('palm_tree')}" alt="">무인도</span>` : '') + (p.pass ? `<span class="tag"><img src="${IMG('sparkles')}" alt="">통행료 면제권</span>` : '');
+    c.querySelector('.tags').innerHTML = (p.island ? `<span class="tag"><img src="${IMG('palm_tree')}" alt="">무인도</span>` : '') + (p.pass ? `<span class="tag"><img src="${IMG('sparkles')}" alt="">면제권${p.pass > 1 ? ' ×' + p.pass : ''}</span>` : '');
   }
 }
 function countTo(e, from, to) {
@@ -221,20 +253,20 @@ const render = () => { renderSquares(); renderPlayers(); };
 /* ---------- 말 위치 ---------- */
 const OFF = [[-0.21, -0.02], [0.21, -0.02], [-0.21, 0.27], [0.21, 0.27]];
 function posXY(i, slot) {
-  const S = $('#board').clientWidth, c = S / 7, [r, col] = cellRC(i), ps = c * 0.44;
+  const S = $('#board').clientWidth, c = S / 8, [r, col] = cellRC(i), ps = c * 0.44;
   return [(col + 0.5 + OFF[slot][0]) * c - ps / 2, (r + 0.5 + OFF[slot][1]) * c - ps / 2];
 }
 const T = ([x, y], lift = 0, sc = 1) => `translate(${x}px, ${y - lift}px) scale(${sc})`;
 function placeAll() { if (!G) return; for (const p of G.players) if (PEL[p.idx] && PEL[p.idx].pawn) PEL[p.idx].pawn.style.transform = T(posXY(p.pos, p.idx)); }
 async function hop(p, from, to) {
-  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 7;
+  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 8;
   e.classList.add('me');
   const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   if (!AUTO) await e.animate([{ transform: T(a) }, { transform: T(mid, c * 0.38, 1.12) }, { transform: T(b) }], { duration: 230, easing: 'ease-in-out' }).finished.catch(() => {});
   e.style.transform = T(b); e.classList.remove('me');
 }
 async function flyAnim(p, from, to) {
-  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 7;
+  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 8;
   e.classList.add('me'); SFX.whoosh();
   const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   if (!AUTO) await e.animate([{ transform: T(a) }, { transform: T(mid, c * 1.4, 1.7) }, { transform: T(b) }], { duration: 1100, easing: 'ease-in-out' }).finished.catch(() => {});
@@ -245,7 +277,7 @@ const flash = s => { s.el.classList.remove('hit'); void s.el.offsetWidth; s.el.c
 /* ---------- 동전 날리기 ---------- */
 function anchor(who) {
   let r;
-  if (who === 'fund') r = SQ[12].el.getBoundingClientRect();
+  if (who === 'fund') r = SQ[FUND].el.getBoundingClientRect();
   else if (who) r = PEL[who.idx].card.querySelector('.money').getBoundingClientRect();
   else r = $('#dice').getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -283,7 +315,7 @@ async function transfer(from, to, amt) {
 async function pay(p, to, amt) {
   if (p.money < amt && !(await raise(p, amt))) {
     if (p.money > 0) await transfer(p, to, p.money);
-    p.bankrupt = true; owned(p).forEach(c => { G.own[c.i] = null; G.lvl[c.i] = 0; }); render(); // 파산하면 나라는 은행으로
+    p.bankrupt = true; owned(p).forEach(c => unown(c.i)); render(); // 파산하면 나라는 은행으로
     return gameOver(p);
   }
   await transfer(p, to, amt);
@@ -303,7 +335,7 @@ async function raise(p, amt) {
       list.map(s => ({ label: `${flag(s.flag)}<span>${s.name}</span><b>+${sellVal(s)}</b>`, value: s.i, cls: 'sell' })),
       bs => bs.reduce((a, b) => (sellVal(SQ[a.value]) <= sellVal(SQ[b.value]) ? a : b)).value);
     const s = SQ[v], val = sellVal(s);
-    G.own[v] = null; G.lvl[v] = 0;
+    unown(v);
     setMsg(`${jo(s.name, '을', '를')} 은행에 팔고 ${val}코인을 받았어요`);
     await transfer(null, p, val);
   }
@@ -370,12 +402,12 @@ async function doRoll() {
 
 /* ---------- 칸 고르기 (풍선 여행) ---------- */
 let pickResolve = null;
-function pickSquare(ok) {
+function pickSquare(ok, autoPref) {
   return new Promise(res => {
-    const list = SQ.filter(s => ok(s.i));
+    const list = SQ.filter(s => ok(s.i)), pref = autoPref ? list.filter(s => autoPref(s.i)) : [];
     list.forEach(s => s.el.classList.add('pick'));
     pickResolve = i => { if (!ok(i)) return; list.forEach(s => s.el.classList.remove('pick')); pickResolve = null; SFX.click(); res(i); };
-    if (AUTO) setTimeout(() => pickResolve(list[rnd(list.length)].i), 1);
+    if (AUTO) { const l = pref.length ? pref : list; setTimeout(() => pickResolve(l[rnd(l.length)].i), 1); }
   });
 }
 const onSquare = i => { if (pickResolve) pickResolve(i); else if (G && SQ[i].type === 'city') peek(SQ[i]); };
@@ -384,14 +416,14 @@ function peek(s) {
   if (!rollResolve || !$('#modal').hidden) return;
   const o = G.own[s.i];
   say(`${s.name}의 수도는 ${s.cap}`);
-  ask(cityCard(s) + `<p>${o == null ? '아직 주인이 없어요' : `${G.players[o].name}의 나라예요 (집 ${G.lvl[s.i]}채)`}</p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
+  ask(cityCard(s, o == null ? -1 : G.lvl[s.i]) + `<p>${o == null ? '아직 주인이 없어요' : `${G.players[o].name}의 나라예요 (${lvlTxt(G.lvl[s.i])}) · 지금 통행료 <b>${tollOf(s)}</b>코인`}</p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
 }
 
 /* ---------- 이동 ---------- */
 async function move(p, n) {
   const dir = n > 0 ? 1 : -1;
   for (let k = 0; k < Math.abs(n); k++) {
-    const from = p.pos; p.pos = (p.pos + dir + 24) % 24;
+    const from = p.pos; p.pos = (p.pos + dir + NSQ) % NSQ;
     await hop(p, from, p.pos); SFX.step();
     if (dir > 0 && p.pos === 0) await salary(p);
   }
@@ -418,11 +450,21 @@ async function land(p) {
   setMsg('출발 칸이에요!'); return wait(600);
 }
 
+const lvIcon = k => (k >= 4 ? `<img src="${IMG('crown')}" alt="">` : k ? Array.from({ length: k }, () => `<img src="${IMG('house')}" alt="">`).join('') : '땅');
+const tollRow = (s, hi) => `<div class="tolls">${s.tolls.map((t, k) => `<div class="${k === hi ? 'now' : ''}">${lvIcon(k)} ${t}</div>`).join('')}</div>`;
+const flagW = (s, w = 11) => flag(s.flag).replace('class="flag"', `class="flag" style="width:calc(var(--u)*${w})"`);
+// 대륙 묶음 표시: 같은 색 나라들과 누가 가졌는지
+function setRow(s) {
+  const st = SETS[s.set];
+  return `<div class="setrow" style="--sc:${st.col}"><span class="sn">${st.name}</span>${s.mates.map(t => {
+    const o = G.own[t.i];
+    return `<span class="sm ${t === s ? 'me' : ''}">${flag(t.flag)}${o != null ? `<img src="${IMG(G.players[o].animal)}" alt="">` : ''}</span>`;
+  }).join('')}<small>다 모으면 통행료 ${SETX}배</small></div>`;
+}
 function cityCard(s, lvl = -1) {
-  const tl = s.tolls.map((t, k) => `<div class="${k === lvl ? 'now' : ''}">${k ? Array.from({ length: k }, () => `<img src="${IMG('house')}" alt="">`).join('') : '땅'} ${t}</div>`).join('');
   return `<div class="big">${flag(s.flag)}<img class="sym" src="${IMG(s.sym)}" alt=""></div>
     <h2>${s.name}</h2><div class="cap">수도는 <b>${s.cap}</b></div>
-    <div class="tolls">${tl}</div><div style="font-size:.8em;color:#6b6690">친구가 오면 받는 통행료 (집이 많을수록 커져요)</div>`;
+    ${tollRow(s, lvl)}<div style="font-size:.8em;color:#6b6690">친구가 오면 받는 통행료 (집이 많을수록 커져요, <img src="${IMG('crown')}" alt="" style="height:1em;vertical-align:-.15em"> 랜드마크 ${s.lm})</div>${setRow(s)}`;
 }
 
 async function cityFlow(p, s) {
@@ -436,32 +478,50 @@ async function cityFlow(p, s) {
     if (!v) return;
     await transfer(p, null, s.price);
     G.own[s.i] = p.idx; G.lvl[s.i] = 0; render(); SFX.buy();
+    if (setDone(s)) {
+      SFX.win(); setMsg(`${SETS[s.set].name}을 다 모았어요!<br>이제 ${SETS[s.set].name} 나라들 통행료가 ${SETX}배!`, true);
+      await ask(`<div class="head">${s.mates.map(t => flagW(t, 9)).join('')}</div><h2>${SETS[s.set].name} 완성!</h2>
+        <p>${s.mates.map(t => t.name).join(', ')}을(를) 모두 모았어요.<br>친구가 오면 통행료를 <b>${SETX}배</b>로 받아요!</p>`, [{ label: '야호!', value: 1, cls: 'go' }]);
+      return;
+    }
     setMsg(`${jo(s.name, '을', '를')} 샀어요! ${s.name}의 수도는 ${s.cap}!`, true);
     return wait(1800);
   }
   if (o === p.idx) {
     const L = G.lvl[s.i];
-    if (L >= 3) { setMsg(`${s.name}에는 집이 가득해요!`, true); return wait(1300); }
-    const can = p.money >= s.build;
-    say(`내 나라 ${s.name}! 집을 지을까요? ${s.build}코인이에요`);
-    const v = await ask(`<div class="head">${flag(s.flag).replace('class="flag"', 'class="flag" style="width:calc(var(--u)*11)"')}<h2>내 나라 ${s.name}!</h2></div>
-      <p>집을 지으면 통행료가 <b>${s.tolls[L]}</b> → <b style="color:#e8336d">${s.tolls[L + 1]}</b>코인이 돼요</p>
-      <div class="tolls">${s.tolls.map((t, k) => `<div class="${k === L + 1 ? 'now' : ''}">${k ? Array.from({ length: k }, () => `<img src="${IMG('house')}" alt="">`).join('') : '땅'} ${t}</div>`).join('')}</div>
-      ${can ? mathHTML(p.money, s.build, '집 값') : `<p class="warn">돈이 모자라서 집을 못 지어요</p>`}`,
-      can ? [{ label: `집 짓기 ${coin()}${s.build}`, value: 1, cls: 'go' }, { label: '다음에', value: 0, cls: 'no' }] : [{ label: '알겠어요', value: 0, cls: 'no' }],
+    if (L >= 4) { setMsg(`${s.name}에는 ${jo(s.lm, '이', '가')} 우뚝 서 있어요!`, true); return wait(1300); }
+    const lmk = L === 3, cost = lmk ? s.lmCost : s.build, can = p.money >= cost;
+    say(lmk ? `내 나라 ${s.name}! 랜드마크 ${jo(s.lm, '을', '를')} 세울까요? ${cost}코인이에요` : `내 나라 ${s.name}! 집을 지을까요? ${cost}코인이에요`);
+    const v = await ask(`<div class="head">${flagW(s)}${lmk ? `<img src="${IMG('crown')}" alt="">` : ''}<h2>내 나라 ${s.name}!</h2></div>
+      <p>${lmk ? `집이 3채 다 있어요! 랜드마크 <b style="color:#e8336d">${s.lm}</b>을(를) 세우면` : '집을 지으면'} 통행료가 <b>${s.tolls[L]}</b> → <b style="color:#e8336d">${s.tolls[L + 1]}</b>코인이 돼요</p>
+      ${tollRow(s, L + 1)}
+      ${can ? mathHTML(p.money, cost, lmk ? '랜드마크 값' : '집 값') : `<p class="warn">돈이 모자라서 ${lmk ? '랜드마크를 못 세워요' : '집을 못 지어요'}</p>`}`,
+      can ? [{ label: `${lmk ? '랜드마크 세우기' : '집 짓기'} ${coin()}${cost}`, value: 1, cls: 'go' }, { label: '다음에', value: 0, cls: 'no' }] : [{ label: '알겠어요', value: 0, cls: 'no' }],
       bs => (bs.length > 1 && Math.random() < 0.85 ? 1 : 0));
     if (!v) return;
-    await transfer(p, null, s.build);
+    await transfer(p, null, cost);
     G.lvl[s.i]++; render(); SFX.build();
+    if (lmk) { SFX.win(); setMsg(`${s.name}에 ${jo(s.lm, '이', '가')} 생겼어요! 이제 통행료는 ${s.tolls[4]}코인`, true); return wait(1900); }
     setMsg(`${s.name}에 집을 지었어요! 이제 통행료는 ${s.tolls[G.lvl[s.i]]}코인`, true);
     return wait(1500);
   }
-  const owner = G.players[o], toll = s.tolls[G.lvl[s.i]];
-  if (p.pass) { p.pass = false; render(); SFX.win(); setMsg(`통행료 면제권을 썼어요! ${s.name} 무사 통과~`, true); return wait(1800); }
+  const owner = G.players[o], L = G.lvl[s.i], base = s.tolls[L], toll = tollOf(s), sd = setDone(s), fe = G.fest === s.i;
+  const why = [L ? lvlTxt(L) : '', sd ? `${SETS[s.set].name} 완성` : '', fe ? '축제' : ''].filter(Boolean).join(', ');
+  const boost = sd || fe ? `<p class="boost">${base} × ${toll / base} = <b>${toll}</b> <small>(${sd && fe ? '대륙 완성 + 축제라도 2배까지' : sd ? '대륙 완성 2배' : '축제 2배'})</small></p>` : '';
+  const head = `<div class="head"><img src="${IMG(owner.animal)}" alt="">${flagW(s)}${fe ? `<img src="${IMG('confetti_ball')}" alt="">` : ''}</div>
+    <h2>${owner.name}의 ${jo(s.name, '이에요', '예요')}</h2><p>통행료 <b>${toll}</b>코인을 ${owner.name}에게 내요 ${why ? `<small>(${why})</small>` : ''}</p>${boost}`;
+  if (p.pass > 0) {
+    const short = p.money < toll;
+    say(`${owner.name}의 ${s.name}! 통행료는 ${toll}코인이에요. 면제권을 쓸까요?`);
+    const use = await ask(head + `<div class="passq"><img src="${IMG('sparkles')}" alt=""> 통행료 면제권이 <b>${p.pass}</b>장 있어요. 쓸까요?</div>
+      ${short ? `<p class="warn">돈이 모자라요! (${p.money}코인 있어요) 면제권을 쓰면 안 내도 돼요</p>` : mathHTML(p.money, toll, '통행료')}`,
+      [{ label: `<img src="${IMG('sparkles')}" alt=""> 면제권 쓰기`, value: 1, cls: 'go' }, { label: `그냥 내기 ${coin()}${toll}`, value: 0, cls: 'pay' }],
+      () => (toll >= 8 || p.money < toll + 5 ? 1 : 0));
+    if (use) { p.pass--; render(); SFX.win(); setMsg(`통행료 면제권을 썼어요! ${s.name} 무사 통과~`, true); return wait(1800); }
+    return pay(p, owner, toll);
+  }
   say(`${owner.name}의 ${s.name}! 통행료 ${toll}코인을 내요`);
-  await ask(`<div class="head"><img src="${IMG(owner.animal)}" alt="">${flag(s.flag).replace('class="flag"', 'class="flag" style="width:calc(var(--u)*11)"')}</div>
-    <h2>${owner.name}의 ${jo(s.name, '이에요', '예요')}</h2><p>통행료 <b>${toll}</b>코인을 ${owner.name}에게 내요 ${G.lvl[s.i] ? `(집 ${G.lvl[s.i]}채)` : ''}</p>
-    ${p.money >= toll ? mathHTML(p.money, toll, '통행료') : `<p class="warn">돈이 모자라요! (${p.money}코인 있어요)</p>`}`,
+  await ask(head + (p.money >= toll ? mathHTML(p.money, toll, '통행료') : `<p class="warn">돈이 모자라요! (${p.money}코인 있어요)</p>`),
     [{ label: `통행료 내기 ${coin()}${toll}`, value: 1, cls: 'pay' }]);
   await pay(p, owner, toll);
 }
@@ -474,14 +534,15 @@ const CARDS = [
   { t: '맛있는 거 한턱!', d: '친구들에게 1코인씩 줘요', img: 'pizza', f: async p => { for (const q of others(p)) await pay(p, q, 1); } },
   { t: '감기에 걸렸어요', d: '약값 3코인을 은행에 내요', img: 'scarf', f: p => pay(p, null, 3) },
   { t: '출발 칸으로!', d: '출발 칸으로 날아가서 월급을 받아요', img: 'world_map', f: async p => { await flyTo(p, 0); } },
-  { t: '풍선 타러 가요!', d: '풍선 여행 칸으로 날아가요', img: 'balloon', f: async p => { await flyTo(p, 18); await land(p); } },
-  { t: '배가 떠내려가요', d: '무인도로 가요 (월급은 없어요)', img: 'sailboat', f: async p => { await flyTo(p, 6, false); p.island = 3; render(); await wait(800); } },
+  { t: '풍선 타러 가요!', d: '풍선 여행 칸으로 날아가요', img: 'balloon', f: async p => { await flyTo(p, PLANE); await land(p); } },
+  { t: '배가 떠내려가요', d: '무인도로 가요 (월급은 없어요)', img: 'sailboat', f: async p => { await flyTo(p, ISL, false); p.island = 3; render(); await wait(800); } },
   { t: '뒤로 세 칸!', d: '뒤로 3칸 가요', img: 'snail', f: async p => { await move(p, -3); await land(p); } },
-  { t: '통행료 면제권', d: '다음에 친구 나라에 서면 통행료를 안 내요', img: 'sparkles', f: async p => { p.pass = true; render(); } },
+  { t: '통행료 면제권', d: '면제권 1장을 받아요. 친구 나라에서 통행료를 낼 때 쓸지 골라요', img: 'sparkles', f: async p => { p.pass = (+p.pass || 0) + 1; render(); } },
+  { t: '축제를 열어요!', d: '내 나라 하나를 골라요. 그 나라 통행료가 2배가 돼요', img: 'confetti_ball', f: p => festival(p) },
   { t: '수도 퀴즈!', d: '맞히면 5코인을 받아요', img: 'light_bulb', f: p => quiz(p) },
   { t: '수도 퀴즈!', d: '맞히면 5코인을 받아요', img: 'light_bulb', f: p => quiz(p) },
   { t: '착한 기부', d: '기부함에 3코인을 넣어요', img: 'red_heart', f: p => pay(p, 'fund', 3) },
-  { t: '집 고치는 날', d: '내 집 1채마다 1코인을 내요', img: 'hammer', f: p => { const n = owned(p).reduce((t, s) => t + G.lvl[s.i], 0); return n ? pay(p, null, n) : (setMsg('고칠 집이 없어요! 휴~', true), wait(1200)); } },
+  { t: '집 고치는 날', d: '내 집 1채마다 1코인 (랜드마크는 2코인)', img: 'hammer', f: p => { const n = owned(p).reduce((t, s) => t + Math.min(G.lvl[s.i], 3) + (G.lvl[s.i] >= 4 ? 2 : 0), 0); return n ? pay(p, null, n) : (setMsg('고칠 집이 없어요! 휴~', true), wait(1200)); } },
   { t: '복권 당첨!', d: '은행에서 8코인을 받아요', img: 'party_popper', f: p => transfer(null, p, 8) },
 ];
 async function cardFlow(p) {
@@ -490,6 +551,15 @@ async function cardFlow(p) {
   SFX.card(); say(`${c.t} ${c.d}`);
   await ask(`<div class="head"><img src="${IMG('wrapped_gift')}" alt=""><img src="${IMG(c.img)}" alt=""></div><h2>${c.t}</h2><p>${c.d}</p>`, [{ label: '좋아요!', value: 1, cls: 'go' }]);
   await c.f(p);
+}
+async function festival(p) {
+  const mine = owned(p);
+  if (!mine.length) { setMsg('아직 내 나라가 없어서 축제를 못 열어요', true); return wait(1500); }
+  setMsg('축제를 열 내 나라를 눌러요!<br><small>대륙을 다 모은 나라는 이미 2배라서, 다른 나라가 좋아요</small>', true);
+  const i = await pickSquare(k => G.own[k] === p.idx, AUTO ? k => !setDone(SQ[k]) : null);
+  G.fest = i; render(); SFX.win();
+  setMsg(`${SQ[i].name}에서 축제가 열려요! 통행료 ${FESTX}배!<br><small>다른 친구가 축제를 열면 옮겨 가요</small>`, true);
+  return wait(1800);
 }
 async function quiz(p) {
   const q = CITIES[rnd(CITIES.length)];
@@ -502,7 +572,7 @@ async function quiz(p) {
 
 async function planeFlow(p) {
   setMsg('풍선 여행! 가고 싶은 칸을 눌러요', true);
-  const t = await pickSquare(i => i !== 18);
+  const t = await pickSquare(i => i !== PLANE);
   await flyTo(p, t);
   await land(p);
 }
@@ -522,7 +592,7 @@ async function turn(p) {
       if (p.island > 0) { SFX.bad(); setMsg(p.island === 1 ? '아직 못 나가요. 다음 차례엔 꼭 나가요!' : '아직 못 나가요…', true); render(); await wait(1500); return; }
       setMsg('이제 무인도를 떠나요!', true); render(); await wait(900); await move(p, n); await land(p); return;
     }
-    if (dbl && ++G.dbl >= 3) { SFX.bad(); setMsg('더블 세 번! 무인도로 가요', true); await wait(900); await flyTo(p, 6, false); p.island = 3; render(); await wait(1000); return; }
+    if (dbl && ++G.dbl >= 3) { SFX.bad(); setMsg('더블 세 번! 무인도로 가요', true); await wait(900); await flyTo(p, ISL, false); p.island = 3; render(); await wait(1000); return; }
     await move(p, n);
     await land(p);
     if (!dbl || p.island > 0) return;
@@ -583,14 +653,32 @@ function gameOver(loser) {
 const checkMoney = () => G.players.reduce((t, q) => t + q.money, 0) + G.fund - START_MONEY * G.players.length === G.bankOut - G.bankIn;
 
 /* ---------- 시작 화면, 규칙 ---------- */
+const NAMES = (() => { try { return JSON.parse(localStorage.getItem('wt-names') || '{}'); } catch (e) { return {}; } })();
+const saveNames = () => { try { localStorage.setItem('wt-names', JSON.stringify(NAMES)); } catch (e) {} };
+const cleanName = t => t.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6);
+// 이름 쓰는 창: 고른 동물을 누르면 열린다. 그림은 동물 그대로, 이름만 바뀐다
+function nameBox(k, onDone) {
+  const sc = $('#screen'), box = el('div', 'namebox');
+  box.innerHTML = `<div class="nb"><img src="${IMG(k)}" alt=""><h2>이름을 써요</h2>
+    <input id="nmIn" maxlength="6" autocomplete="off" placeholder="${animalName(k)}" value="${NAMES[k] || ''}">
+    <div class="hint">비워 두면 '${animalName(k)}'(으)로 해요 · 6글자까지</div>
+    <div class="row"><button class="btn go" id="nmOk">좋아요</button><button class="btn no" id="nmOut">빼기</button></div></div>`;
+  sc.append(box);
+  const inp = box.querySelector('#nmIn');
+  const close = keep => { NAMES[k] = cleanName(inp.value); saveNames(); box.remove(); SFX.click(); onDone(keep); };
+  box.querySelector('#nmOk').onclick = () => close(true);
+  box.querySelector('#nmOut').onclick = () => close(false);
+  inp.onkeydown = e => { if (e.key === 'Enter') close(true); };
+  setTimeout(() => inp.focus(), 50);
+}
 function showSetup() {
   const saved = loadSaved(), picks = [];
   const sc = $('#screen'); sc.className = ''; sc.hidden = false;
   sc.innerHTML = `<div class="panel"><button class="ib x" id="sHome"><img src="${IMG('house')}" alt=""></button>
     <h1><img src="${IMG('world_map')}" alt=""> 지구 한 바퀴</h1>
     <p class="sub">나라를 사고 통행료를 받는 세계 수도 여행</p>
-    <div>함께 할 친구를 골라요 <small>(2~4명, 누른 순서대로 해요)</small></div>
-    <div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt="">${n}</button>`).join('')}</div>
+    <div>함께 할 친구를 골라요 <small>(2~4명, 누른 순서대로 해요 · 고른 친구를 누르면 이름을 써요)</small></div>
+    <div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt=""><span class="lab">${n}</span></button>`).join('')}</div>
     <div class="row">${saved ? `<button class="btn" id="cont">이어 하기</button>` : ''}<button class="btn go" id="go" disabled>시작!</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
   const refresh = () => {
     sc.querySelectorAll('.an').forEach(b => {
@@ -598,15 +686,17 @@ function showSetup() {
       b.style.setProperty('--pc', k >= 0 ? PCOL[k] : '#fff');
       const no = b.querySelector('.no'); if (no) no.remove();
       if (k >= 0) b.append(el('span', 'no', String(k + 1)));
+      b.querySelector('.lab').textContent = (k >= 0 && NAMES[b.dataset.k]) || animalName(b.dataset.k);
     });
     $('#go').disabled = picks.length < 2;
   };
   sc.querySelectorAll('.an').forEach(b => b.onclick = () => {
-    ac(); const k = picks.indexOf(b.dataset.k);
-    if (k >= 0) picks.splice(k, 1); else if (picks.length < 4) { picks.push(b.dataset.k); say(ANIMALS.find(a => a[0] === b.dataset.k)[1]); }
+    ac(); const a = b.dataset.k;
+    if (picks.indexOf(a) < 0) { if (picks.length >= 4) return; picks.push(a); say(NAMES[a] || animalName(a)); }
     SFX.click(); refresh();
+    nameBox(a, keep => { if (!keep) picks.splice(picks.indexOf(a), 1); else if (NAMES[a]) say(NAMES[a]); refresh(); });
   });
-  $('#go').onclick = () => { goFull(); SFX.buy(); startGame(newGame(picks)); };
+  $('#go').onclick = () => { goFull(); SFX.buy(); startGame(newGame(picks, NAMES)); };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
   $('#sHome').onclick = () => { location.href = '../'; };
@@ -618,12 +708,13 @@ function showRules(fromSetup) {
     <li>가운데 <b>굴리기</b>를 누르면 주사위 두 개가 굴러요. 나온 숫자만큼 가요.</li>
     <li>두 주사위가 같으면 <b>더블</b>! 한 번 더 굴려요. 세 번 연속 더블이면 무인도로 가요.</li>
     <li>주인 없는 나라에 서면 그 나라를 <b>살 수 있어요</b>. 나라마다 수도를 배워요.</li>
-    <li>내 나라에 다시 오면 <b>집</b>을 지어요(3채까지). 집이 많을수록 통행료가 커져요.</li>
-    <li>친구 나라에 서면 친구에게 <b>통행료</b>를 내요.</li>
+    <li>내 나라에 다시 오면 <b>집</b>을 지어요(3채까지). 집이 3채면 <b>랜드마크</b>(에펠탑, 경복궁…)를 세워요. 통행료가 아주 커져요.</li>
+    <li>같은 색 나라는 한 <b>대륙</b>이에요. 한 대륙을 다 모으면 그 나라들 통행료가 <b>${SETX}배</b>!</li>
+    <li>친구 나라에 서면 친구에게 <b>통행료</b>를 내요. <b>면제권</b>이 있으면 쓸지 말지 골라요.</li>
     <li>출발 칸을 지나가면 <b>월급 ${SALARY}코인</b>을 받아요. 처음엔 모두 ${START_MONEY}코인으로 시작해요.</li>
     <li>무인도: 더블이 나오면 바로 나가고, 아니면 세 번째 차례에 나가요.</li>
     <li>기부하기 칸에서 넣은 돈은 <b>기부함</b> 칸에 서는 사람이 모두 가져가요.</li>
-    <li>풍선 여행: 가고 싶은 칸을 눌러 날아가요. 깜짝 카드: 좋은 일도, 아쉬운 일도 생겨요.</li>
+    <li>풍선 여행: 가고 싶은 칸을 눌러 날아가요. 깜짝 카드: 좋은 일도, 아쉬운 일도 생겨요. <b>축제</b> 카드를 뽑으면 내 나라 하나의 통행료가 2배!</li>
     <li>돈이 모자라면 나라를 은행에 <b>반값</b>에 팔아요. 다 팔아도 모자라면 <b>파산</b>! 게임이 끝나고, 나머지 친구들은 돈과 나라를 더해 순위를 정해요.</li>
     <li>돈 그림: <span class="cash" style="font-size:1.1em"><span class="note h">100</span></span> 은 100코인, <span class="cash" style="font-size:1.1em"><span class="note">10</span></span> 은 10코인, ${coin('style="height:1.1em;vertical-align:-.2em"')} 은 1코인이에요.</li>
   </ol><div class="row"><button class="btn go" id="ok">알겠어요!</button></div></div>`;

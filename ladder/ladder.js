@@ -66,7 +66,7 @@ const PEL = [];
 const STATS = [];
 const animalName = a => ANIMALS.find(x => x[0] === a)[1];
 const newGame = (picks, names = {}, exact = false) => ({
-  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], pos: 1, rank: 0, up: 0, down: 0, stars: 0, two: false, level: LEVELS[a] || 'add' })),
+  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], pos: 1, rank: 0, up: 0, down: 0, stars: 0, level: LEVELS[a] || 'add' })),
   cur: 0, done: [], exact, turns: 0, over: false, firstAt: 0,
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
@@ -151,7 +151,7 @@ function renderPlayers() {
     c.classList.toggle('cur', p.idx === G.cur && !G.over && !p.rank);
     c.classList.toggle('fin', !!p.rank);
     c.querySelector('.pos').innerHTML = p.rank ? `${p.rank}등` : p.pos;
-    c.querySelector('.ex').innerHTML = (p.stars ? `<span class="st"><img src="${IMG('star')}" alt="">${p.stars}</span>` : '') + (p.two ? `<img class="dd" src="${IMG('game_die')}" alt=""><img class="dd" src="${IMG('game_die')}" alt="">` : '');
+    c.querySelector('.ex').innerHTML = (p.stars ? `<span class="st"><img src="${IMG('star')}" alt="">${p.stars}</span>` : '');
   }
 }
 
@@ -215,17 +215,15 @@ const ROT = [[0, 0], [0, 0]];
 let rollResolve = null;
 function rollDice() {
   const p = G.players[G.cur];
-  $('#d2').parentNode.hidden = !p.two;
   return new Promise(res => { rollResolve = res; $('#roll').disabled = false; if (AUTO) setTimeout(doRoll, 1); });
 }
-// 주사위 하나, 보물 상자에서 '주사위 2개'를 받았으면 두 개
+// 주사위 두 개, 같은 숫자(더블)면 한 번 더
 async function doRoll() {
   if (!rollResolve) return;
   const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac();
-  const p = G.players[G.cur], two = !!p.two; p.two = false; $('#d2').parentNode.hidden = !two;
   const f = window.__ld.force && window.__ld.force.shift();
-  const vs = [].concat(f || []).slice(0, two ? 2 : 1);
-  while (vs.length < (two ? 2 : 1)) vs.push(1 + rnd(6));
+  const vs = [].concat(f || []).slice(0, 2);
+  while (vs.length < 2) vs.push(1 + rnd(6));
   SFX.roll();
   vs.forEach((v, k) => {
     const d = $('#d' + (k + 1)), [fx, fy] = FACE[v], R = ROT[k];
@@ -236,7 +234,7 @@ async function doRoll() {
     if (!AUTO) d.parentNode.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-40%) rotate(${k ? 12 : -12}deg)` }, { transform: 'translateY(0)' }, { transform: 'translateY(-10%)' }, { transform: 'translateY(0)' }], { duration: 950, easing: 'ease-out' });
   });
   await wait(1100);
-  res({ vs, n: vs.reduce((t, v) => t + v, 0), six: vs.includes(6) });
+  res({ vs, n: vs.reduce((t, v) => t + v, 0), dbl: vs[0] === vs[1] });
 }
 
 /* ---------- 움직이기 ---------- */
@@ -270,13 +268,13 @@ async function quiz(p) {
   SFX.bounce(); setMsg(`아쉬워요, 답은 <b>${ans}</b>! 다음에 또 도전해요`, true); await wait(1500); return false;
 }
 
-/* 보물 상자: 한 번 더 / 2칸 앞으로 / 다음 차례 주사위 2개 */
+/* 보물 상자: 한 번 더 / 2칸 앞으로 / 별 1개 */
 async function treasure(p, depth) {
   SFX.card();
   await ask(`<div class="head"><img src="${IMG('wrapped_gift')}" alt=""></div><h2>보물 상자!</h2><p>무엇이 들어 있을까요?</p>`, [{ label: '열어 보기!', value: 1, cls: 'go' }]);
-  const k = depth ? ['again', 'two'][rnd(2)] : ['again', 'fwd2', 'two'][rnd(3)];
+  const k = depth ? ['again', 'star'][rnd(2)] : ['again', 'fwd2', 'star'][rnd(3)];
   if (k === 'again') { SFX.six(); setMsg('보물: <b>한 번 더</b> 굴려요!', true); await wait(1000); return true; }
-  if (k === 'two') { p.two = true; renderPlayers(); SFX.six(); setMsg('보물: 다음 차례엔 <b>주사위 2개</b>!', true); await wait(1300); return false; }
+  if (k === 'star') { p.stars = Math.min(3, p.stars + 1); renderPlayers(); SFX.six(); setMsg(`보물: <b>별 1개</b>를 받았어요! (${p.stars}/3)`, true); await wait(1300); return false; }
   SFX.up(); setMsg('보물: <b>2칸 앞으로</b> 가요!', true); await wait(900);
   await walk(p, G.exact ? 2 : Math.min(2, GOAL - p.pos));
   popNum(p.pos); await wait(600);
@@ -357,7 +355,7 @@ async function turn(p) {
     const r = await rollDice();
     const again = await move(p, r);
     if (p.pos === GOAL) { await finish(p); return; }
-    if (r.six) { SFX.six(); setMsg(`<b>6</b>이 나왔어요! <b>한 번 더</b> 굴려요`, true); }
+    if (r.dbl) { SFX.six(); setMsg(`<b>더블!</b> 같은 숫자가 나왔어요. <b>한 번 더</b> 굴려요`, true); }
     else if (again) setMsg(`${p.name}, <b>한 번 더</b> 굴려요!`);
     else return;
   }
@@ -387,7 +385,7 @@ async function loop() {
   }
 }
 function startGame(g) {
-  for (const p of g.players) { p.stars = p.stars || 0; p.two = !!p.two; p.level = p.level || 'add'; }
+  for (const p of g.players) { p.stars = p.stars || 0; p.level = p.level || 'add'; }
   G = g; $('#screen').hidden = true;
   buildPlayers(); layout(); renderPlayers();
   loop();
@@ -480,12 +478,12 @@ function showRules(fromSetup) {
   sc.className = 'dim'; sc.hidden = false;
   sc.innerHTML = `<div class="panel"><h2>이렇게 놀아요</h2><ol class="rules">
     <li>모두 <b>1번 칸</b>에서 출발해요. <b>굴리기</b>를 누르면 주사위가 굴러요.</li>
-    <li>나온 숫자만큼 한 칸씩 가요. 숫자가 점점 커지는 쪽으로 가요.</li>
+    <li>한 칸씩 가요. 숫자가 점점 커지는 쪽으로 가요.</li>
     <li><b>사다리</b> 아래에 서면 문제가 나와요. 맞히면 위로 <b>쑥</b> 올라가요! (5살은 개수 세기, 7살은 더하기 · 이름 쓰는 창에서 골라요)</li>
     <li><b>미끄럼틀</b> 꼭대기(동그라미)에 서면 아래로 <b>쭉</b> 미끄러져요. 대신 <b>별</b>을 1개 받아요. 별 3개를 모으면 미끄럼틀 한 번을 막을 수 있어요.</li>
     <li>친구가 있는 칸에 딱 서면, 친구는 "미안해~" <b>한 칸 뒤로</b> 가요.</li>
-    <li><b>보물 상자</b> 칸(12, 47, 78)에 서면 한 번 더, 2칸 앞으로, 다음 차례 주사위 2개 중 하나가 나와요.</li>
-    <li>주사위가 <b>6</b>이면 한 번 더 굴려요.</li>
+    <li><b>보물 상자</b> 칸(12, 47, 78)에 서면 한 번 더, 2칸 앞으로, 별 1개 중 하나가 나와요.</li>
+    <li>주사위는 <b>2개</b>! 두 숫자를 더한 만큼 가요. 두 주사위가 같은 숫자(<b>더블</b>)면 한 번 더 굴려요.</li>
     <li><b>100번 칸</b>에 먼저 닿으면 1등! 남은 친구들은 계속해서 다음 등수를 정할 수 있어요.</li>
     <li>'100에 딱 맞춰 들어가기'를 켜면, 100을 넘친 만큼 <b>뒤로</b> 돌아가요.</li>
   </ol><div class="row"><button class="btn go" id="ok">알겠어요!</button></div></div>`;

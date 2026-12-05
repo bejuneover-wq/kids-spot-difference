@@ -62,7 +62,7 @@ img { -webkit-user-drag: none; pointer-events: none; }
   border-radius: 999px; background: var(--pc, #fff); color: #fff; text-shadow: 0 2px 0 #0004; border: calc(var(--u) * .4) solid var(--ink); }
 #turn img { width: calc(var(--u) * 6); height: calc(var(--u) * 6); background: #fff; border-radius: 50%; padding: calc(var(--u) * .5); border: calc(var(--u) * .3) solid var(--ink); }
 #turn.none { visibility: hidden; }
-#dice { --dz: calc(var(--u) * 13); cursor: pointer; padding: calc(var(--u) * 1) 0; display: flex; gap: calc(var(--u) * 3); }
+#dice { --dz: calc(var(--u) * 11.5); cursor: pointer; padding: calc(var(--u) * 1) 0; display: flex; gap: calc(var(--u) * 3); }
 .dwrap[hidden] { display: none; }
 .dwrap { width: var(--dz); height: var(--dz); perspective: calc(var(--dz) * 6); }
 .die { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(28deg);

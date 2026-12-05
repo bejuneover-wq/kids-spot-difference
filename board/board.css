@@ -142,6 +142,9 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .ib { height: calc(var(--u) * 6.4); min-width: calc(var(--u) * 6.4); border-radius: calc(var(--u) * 1.6); background: #fff; border: calc(var(--u) * .4) solid var(--ink);
   box-shadow: 0 calc(var(--u) * .5) 0 var(--ink); font-size: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 1.2); display: inline-flex; align-items: center; justify-content: center; }
 .ib img { height: 70%; }
+.ib[hidden] { display: none; }
+#bLast { margin-right: auto; background: #ffe08a; }
+#bLast:disabled { background: #ffb3c4; opacity: .9; }
 #players { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); min-height: 0; }
 #app.port #players { display: grid; grid-template-columns: 1fr 1fr; }
 .pl { position: relative; display: flex; gap: calc(var(--u) * 1.4); align-items: center; background: #fff; border: calc(var(--u) * .4) solid var(--ink);

@@ -153,6 +153,7 @@ function buildBoard() {
   $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
   $('#bHome').onclick = () => { save(); location.href = '../'; };
   $('#bRules').onclick = () => showRules();
+  $('#bLast').onclick = lastRound;
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); if (!SET.sound) try { speechSynthesis.cancel(); } catch (e) {} soundIcon(); };
   soundIcon();
 }
@@ -512,6 +513,8 @@ async function turn(p) {
     render(); setTurn(p); save();
     if (p.island > 0) setMsg(`${jo(p.name, '은', '는')} 무인도에 있어요.<br>더블이 나오면 나갈 수 있어요!`, true);
     else setMsg(`${p.name} 차례! 주사위를 굴려요`, true);
+    if (G.finalLeft != null) $('#msg').innerHTML += `<br><b style="color:#e8336d">마지막 바퀴! ${G.finalLeft === 1 ? '이번이 마지막 차례예요' : `${G.finalLeft}번 남았어요`}</b>`;
+    lastBtn();
     const [a, b] = await rollDice(), dbl = a === b, n = a + b;
     if (p.island > 0) {
       if (dbl) { p.island = 0; SFX.win(); setMsg('더블! 무인도 탈출!', true); await wait(1000); await move(p, n); await land(p); return; }
@@ -531,6 +534,8 @@ async function loop() {
   while (!g.over && G === g) {
     await turn(G.players[G.cur]);
     G.dbl = 0; G.cur = (G.cur + 1) % G.players.length; G.turns++;
+    if (AUTO && Q.get('last') && G.turns === +Q.get('last') && G.finalLeft == null) G.finalLeft = G.players.length + 1;
+    if (G.finalLeft != null && !g.over && --G.finalLeft <= 0) { await gameOver(null); return; }
   }
 }
 function startGame(g) {
@@ -540,20 +545,34 @@ function startGame(g) {
   loop();
 }
 
+/* ---------- 마지막 바퀴: 지금 차례부터 모두 한 번씩 더 하고 끝 ---------- */
+function lastBtn() { const b = $('#bLast'); b.hidden = !G || G.over; b.disabled = !!(G && G.finalLeft != null); b.textContent = G && G.finalLeft != null ? '마지막 바퀴 중' : '마지막 바퀴'; }
+async function lastRound() {
+  if (!G || G.over || G.finalLeft != null || !$('#modal').hidden || !rollResolve) return; // 주사위 기다릴 때만
+  const v = await ask(`<div class="head"><img src="${IMG('hourglass_done')}" alt=""><h2>마지막 바퀴로 할까요?</h2></div>
+    <p>지금 차례부터 <b>모두 한 번씩만</b> 더 하고 끝나요.<br>끝나면 돈과 나라를 더해서 1등을 정해요.</p>`,
+    [{ label: '네, 마지막 바퀴!', value: 1, cls: 'go' }, { label: '계속할래요', value: 0, cls: 'no' }]);
+  if (!v || G.finalLeft != null) return;
+  G.finalLeft = G.players.length; save(); SFX.card(); say('마지막 바퀴! 모두 한 번씩만 더 해요');
+  setMsg(`${G.players[G.cur].name} 차례! 주사위를 굴려요<br><b style="color:#e8336d">마지막 바퀴! ${G.finalLeft}번 남았어요</b>`);
+  lastBtn();
+}
+
 /* ---------- 끝 ---------- */
 function gameOver(loser) {
   G.over = true; if (!NOSAVE) localStorage.removeItem(SAVE); render();
   const rank = G.players.filter(q => !q.bankrupt).sort((a, b) => assets(b) - assets(a)).concat(G.players.filter(q => q.bankrupt));
   if (AUTO) {
-    STATS.push({ turns: G.turns, n: G.players.length, loser: loser.name, winner: rank[0].name, check: checkMoney(), neg: G.players.some(q => q.money < 0) || G.fund < 0 });
+    STATS.push({ turns: G.turns, n: G.players.length, loser: loser ? loser.name : '(마지막 바퀴)', winner: rank[0].name, check: checkMoney(), neg: G.players.some(q => q.money < 0) || G.fund < 0 });
     setTimeout(autoNext, 0);
     return new Promise(() => {});
   }
-  SFX.win(); say(`${jo(loser.name, '이', '가')} 파산했어요. ${rank[0].name} 1등!`);
+  const why = loser ? `${jo(loser.name, '이', '가')} 파산해서 게임이 끝났어요.` : '마지막 바퀴가 끝났어요!';
+  SFX.win(); say(`${why} ${rank[0].name} 1등!`); lastBtn();
   const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
-  sc.innerHTML = `<div class="panel"><h1><img src="${IMG('trophy')}" alt=""> ${rank[0].name} 1등!</h1>
-    <p class="sub">${jo(loser.name, '이', '가')} 파산해서 게임이 끝났어요. 돈과 나라를 모두 더해 순위를 정해요.</p>
-    <div class="rank">${rank.map((q, k) => `<div class="r ${k === 0 ? 'first' : ''} ${q.bankrupt ? 'lose' : ''}"><span class="pos">${q.bankrupt ? '파산' : k + 1 + '등'}</span><img class="a" src="${IMG(q.animal)}" alt="">
+  sc.innerHTML = `<div class="panel"><h1><img src="${IMG('trophy')}" alt=""> ${rank.filter(q => !q.bankrupt && assets(q) === assets(rank[0])).map(q => q.name).join(', ')} 1등!</h1>
+    <p class="sub">${why} 돈과 나라를 모두 더해 순위를 정해요.</p>
+    <div class="rank">${rank.map((q, k) => `<div class="r ${!q.bankrupt && assets(q) === assets(rank[0]) ? 'first' : ''} ${q.bankrupt ? 'lose' : ''}"><span class="pos">${q.bankrupt ? '파산' : rank.findIndex(x => !x.bankrupt && assets(x) === assets(q)) + 1 + '등'}</span><img class="a" src="${IMG(q.animal)}" alt="">
       <span class="who">${q.name}<small>돈 ${q.money} + 나라 ${owned(q).length}개 ${owned(q).reduce((t, s) => t + invested(s), 0)}</small></span><span class="tot">${coin()} ${assets(q)}</span></div>`).join('')}</div>
     <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn no" id="home">처음 화면</button></div></div>`;
   $('#again').onclick = () => { SFX.click(); showSetup(); };

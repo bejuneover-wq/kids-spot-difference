@@ -1,0 +1,16 @@
+{
+  "name": "무지개 사다리",
+  "short_name": "무지개 사다리",
+  "description": "1부터 100까지, 사다리 타고 미끄럼틀 타는 주사위 놀이",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#8fd36b",
+  "theme_color": "#8fd36b",
+  "lang": "ko",
+  "icons": [
+    { "src": "../img/fluent/rainbow.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

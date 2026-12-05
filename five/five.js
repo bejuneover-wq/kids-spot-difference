@@ -115,7 +115,7 @@ function newGame(seats, need) {
   const hs = n === 2 ? 6 : 5;
   G = {
     chip: Array(100).fill(null), need, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
-    seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, team: n === 4 ? k % 2 : k, hand: [] })),
+    seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, secret: s.secret || null, team: n === 4 ? k % 2 : k, hand: [] })),
   };
   for (let k = 0; k < hs; k++) for (const s of G.seats) s.hand.push(G.deck.pop());
   startTurn();
@@ -216,6 +216,10 @@ function viewFor(me) {
    화면 (방장, 참가자 모두 같은 그리기)
    ========================================================= */
 let V = null, SEL = -1, lastSeq = -1;
+let OPEN = -1, PEEK = false; // 태블릿에서 열어 둔 카드 주인, 꾹 누르는 중
+addEventListener('pointerup', () => { if (PEEK) { PEEK = false; render(V); } });
+addEventListener('pointercancel', () => { if (PEEK) { PEEK = false; render(V); } });
+const lockable = v => !!(HOST && !AUTO && v && v.me >= 0 && G && G.seats[v.me] && G.seats[v.me].kind === 'local' && G.seats[v.me].secret);
 function layout() {
   const vw = innerWidth, vh = innerHeight, land = vw >= vh * 1.05;
   const S = Math.floor(land ? Math.min(vh - 24, vw * 0.6) : Math.min(vw - 16, vh * 0.58));
@@ -271,14 +275,28 @@ function render(v) {
   // 메시지
   let m = '';
   if (v.last) { const b = v.seats[v.last.by]; m = v.last.kind === 'rm' ? `${b.name}: <b>요술봉</b>으로 칩을 없앴어요` : `${b.name}: <b>${cardName(v.last.card)}</b> 카드`; }
-  if (myTurn()) m = SEL >= 0 ? (v.hand[SEL] === R ? '없앨 <b>친구 칩</b>을 눌러요' : '반짝이는 칸을 눌러 칩을 놓아요') : (v.note ? v.note + '<br>' : '') + '카드를 고르거나, 같은 그림 칸을 바로 눌러요';
+  if (myTurn() && lockable(v) && OPEN !== v.me) m = (v.note ? v.note + '<br>' : '') + '<b>내 카드 보기</b>를 누르고 비밀 그림을 맞혀요';
+  else if (myTurn()) m = SEL >= 0 ? (v.hand[SEL] === R ? '없앨 <b>친구 칩</b>을 눌러요' : '반짝이는 칸을 눌러 칩을 놓아요') : (v.note ? v.note + '<br>' : '') + '카드를 고르거나, 같은 그림 칸을 바로 눌러요';
   $('#msg').innerHTML = m;
   // 내 카드
   const hw = $('#handwrap'); hw.hidden = !v.hand;
   if (v.hand) {
-    $('#handlab').textContent = v.me >= 0 ? `${v.seats[v.me].name}의 카드` : '';
-    const h = $('#hand'); h.innerHTML = '';
-    v.hand.forEach((c, k) => {
+    const lab = $('#handlab'), h = $('#hand'), lk = lockable(v), open = !lk || (OPEN === v.me && (myTurn() || PEEK));
+    lab.innerHTML = `${v.seats[v.me].name}의 카드`; h.innerHTML = '';
+    if (lk) {
+      // 태블릿을 같이 볼 때: 카드는 늘 뒤집혀 있고, 비밀 그림을 맞혀야 열려요
+      const tools = el('div', 'lock');
+      if (OPEN !== v.me) tools.innerHTML = `<button class="btn go" id="unlock"><img src="${IMG('locked')}" alt="">내 카드 보기</button>`;
+      else if (!myTurn()) tools.innerHTML = `<button class="btn" id="peek">꾹 누르면 보여요</button><button class="btn no" id="shut">덮기</button>`;
+      else tools.innerHTML = `<button class="btn no" id="shut">덮기</button>`;
+      lab.append(tools);
+      const u = tools.querySelector('#unlock'), pk = tools.querySelector('#peek'), sh = tools.querySelector('#shut');
+      if (u) u.onclick = () => { ac(); SFX.click(); secretCheck(v.me, () => { OPEN = v.me; render(V); }); };
+      if (pk) pk.onpointerdown = e => { e.preventDefault(); PEEK = true; render(V); };
+      if (sh) sh.onclick = () => { SFX.click(); OPEN = -1; PEEK = false; SEL = -1; render(V); };
+    }
+    if (!open) { v.hand.forEach(() => h.append(el('div', 'cd back', `<img src="${IMG('glowing_star')}" alt="">`))); }
+    else v.hand.forEach((c, k) => {
       const dead = !legalCells(v.chip, myTeam(), c).length;
       const b = el('button', 'cd' + (c === W ? ' wild' : c === R ? ' rm' : '') + (k === SEL ? ' sel' : '') + (dead ? ' dead' : ''), `<img src="${IMG(cardImg(c))}" alt="">${cardName(c)}`);
       b.onclick = () => { if (!myTurn() || dead) return; ac(); SFX.click(); SEL = SEL === k ? -1 : k; if (SEL >= 0) say(cardName(c)); render(V); };
@@ -287,6 +305,7 @@ function render(v) {
   }
   if (fresh) {
     lastSeq = v.seq;
+    if (v.last && v.last.by === OPEN) { OPEN = -1; PEEK = false; } // 내가 두고 나면 다시 덮어요
     if (v.last) { if (v.last.kind === 'rm') SFX.rm(); else { SFX.put(); if (!v.over) say(cardName(v.last.card)); } }
     if (v.over) setTimeout(() => showOver(v), AUTO ? 0 : 1400);
     else if (myTurn() && v.last) setTimeout(SFX.turn, 350);
@@ -294,6 +313,7 @@ function render(v) {
 }
 function onCell(i) {
   if (!myTurn()) return;
+  if (lockable(V) && OPEN !== V.me) return; // 덮여 있으면 판을 눌러도 안 돼요
   let hi = SEL;
   if (hi < 0) hi = V.hand.findIndex(c => typeof c === 'number' && c === LAYOUT[i]); // 같은 그림 칸을 바로 눌러도 돼요
   if (hi < 0 || !legalCells(V.chip, myTeam(), V.hand[hi]).includes(i)) return;
@@ -314,7 +334,6 @@ function afterChange() {
   // 원격 친구들에게 각자 화면 보내기
   for (const [cid, conn] of HOST.conns) { const k = G.seats.findIndex(s => s.cid === cid); try { conn.send({ t: 'view', v: viewFor(k) }); } catch (e) {} }
   const loc = localSeats(), cur = G.cur;
-  if (!G.over && G.seats[cur].kind === 'local' && loc.length >= 2 && SHOWN !== cur) { SHOWN = -1; render(viewFor(-1)); return cover(cur); }
   if (G.seats[cur].kind === 'local') SHOWN = cur; else if (loc.length === 1) SHOWN = loc[0]; else SHOWN = -1;
   render(viewFor(SHOWN));
   if (!G.over && G.seats[cur].kind === 'ai') setTimeout(aiTurn, AUTO ? 0 : 1100);
@@ -325,14 +344,6 @@ function aiTurn() {
   const m = aiMove(G.cur);
   if (m) play(G.cur, m.hi, m.i); else nextTurn();
   afterChange();
-}
-// 한 기기에서 여럿이 하면: 차례마다 "다른 친구는 눈 감기"
-function cover(k) {
-  const s = G.seats[k], sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
-  sc.innerHTML = `<div class="panel cover"><img src="${IMG(s.animal)}" alt=""><h2>${s.name} 차례!</h2><p class="sub">다른 친구는 <b>눈 감기</b>! ${s.name}만 카드를 봐요</p>
-    <div class="row"><button class="btn go" id="see">내 카드 보기</button></div></div>`;
-  say(`${s.name} 차례! 다른 친구는 눈 감아요`);
-  $('#see').onclick = () => { SFX.click(); sc.hidden = true; SHOWN = k; afterChange(); };
 }
 function hostStart() {
   newGame(HOST.seats, HOST.need); SHOWN = -2; lastSeq = -1;
@@ -408,13 +419,14 @@ function hostLobby() {
 }
 function renderLobby() {
   if (G && !G.over) return;
+  if (HOST.picking) { $('#room').innerHTML = HOST.code ? `방 <b>${HOST.code}</b>` : ''; return; } // 동물·비밀 그림 고르는 중엔 화면을 바꾸지 않아요
   const sc = $('#screen'); sc.className = ''; sc.hidden = false;
   const url = HOST.code ? `${location.origin}${location.pathname}?room=${HOST.code}` : '';
   const free = ANIMALS.filter(a => !HOST.seats.some(s => s.animal === a[0]));
   sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
     <h2>함께 할 친구 모으기</h2>
     ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url}</div>` : `<div class="sub">${HOST.status || ''}</div>`}
-    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? k % 2 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? '이 기기' : '폰으로 접속'}</div></div>`).join('')}
+    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? k % 2 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? '이 기기 · 비밀 그림' : '폰으로 접속'}</div></div>`).join('')}
       ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
     ${HOST.seats.length === 3 && HOST.need === 5 ? `<div class="sub">3명은 서로 막느라 판이 꽉 차기 쉬워요. <b>쉬움(네 개)</b>을 켜면 더 재밌어요</div>` : ''}
     ${HOST.seats.length === 4 ? `<div class="sub">4명이면 <b style="color:${TCOL[0]}">빨강 팀</b>(1·3번)과 <b style="color:${TCOL[1]}">파랑 팀</b>(2·4번)으로 나눠요</div>` : ''}
@@ -426,7 +438,12 @@ function renderLobby() {
     if (s.kind === 'remote') { const c = HOST.conns.get(s.cid); if (c) try { c.send(lobbyMsg(s.cid)); } catch (e) {} }
     SFX.click(); sendLobby(); renderLobby();
   });
-  $('#addLocal').onclick = () => pickAnimal(HOST.seats.map(s => s.animal), (a, name) => { HOST.seats.push({ kind: 'local', name, animal: a }); sendLobby(); renderLobby(); }, renderLobby);
+  const back = () => { HOST.picking = false; renderLobby(); };
+  $('#addLocal').onclick = () => { HOST.picking = true; pickAnimal(HOST.seats.map(s => s.animal), (a, name) => secretPick(name, a, secret => {
+    HOST.picking = false;
+    if (HOST.seats.length < 4 && !HOST.seats.some(s => s.animal === a)) HOST.seats.push({ kind: 'local', name, animal: a, secret });
+    sendLobby(); renderLobby();
+  }, back), back); };
   $('#addAI').onclick = () => { if (!free.length) return; const a = free[rnd(free.length)][0]; HOST.seats.push({ kind: 'ai', name: animalName(a), animal: a }); SFX.join(); sendLobby(); renderLobby(); };
   $('#easy').onclick = () => { HOST.need = HOST.need === 4 ? 5 : 4; localStorage.setItem('five-easy', HOST.need === 4 ? '1' : '0'); SFX.click(); sendLobby(); renderLobby(); };
   $('#start').onclick = () => { ac(); SFX.join(); goFull(); hostStart(); };
@@ -455,6 +472,33 @@ function pickAnimal(taken, onDone, onBack) {
     box.querySelector('#nmOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
     box.querySelector('#nmNo').onclick = () => box.remove();
     setTimeout(() => inp.focus(), 50);
+  });
+}
+
+/* ---------- 비밀 그림: 이 기기 친구마다 하나씩, 나만 알아요 ---------- */
+const SECRETS = ['soft_ice_cream', 'lollipop', 'cupcake', 't_rex', 'robot', 'alien', 'flamingo', 'sloth'];
+function secretPick(name, animal, onDone, onBack) {
+  const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  sc.innerHTML = `<div class="panel"><h2>${name}의 <b style="color:#e8336d;font-weight:normal">비밀 그림</b>을 골라요</h2>
+    <p class="sub">다른 친구는 고개 돌리기! 카드를 볼 때 이 그림을 눌러야 열려요. 꼭 기억해요</p>
+    <div class="animals">${SECRETS.map(k => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt=""></button>`).join('')}</div>
+    <div class="row"><button class="btn no" id="back">돌아가기</button></div></div>`;
+  say(`${name}, 비밀 그림을 골라요. 다른 친구는 고개 돌려요`);
+  $('#back').onclick = () => { SFX.click(); onBack(); };
+  sc.querySelectorAll('.an').forEach(b => b.onclick = () => { SFX.join(); onDone(b.dataset.k); });
+}
+function secretCheck(k, onOk) {
+  const s = G.seats[k], sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  const opts = shuffle([s.secret, ...shuffle(SECRETS.filter(x => x !== s.secret)).slice(0, 3)]);
+  sc.innerHTML = `<div class="panel"><img src="${IMG(s.animal)}" alt="" style="width:14vmin"><h2>${s.name}의 비밀 그림은?</h2>
+    <p class="sub">다른 친구는 고개 돌리기!</p>
+    <div class="animals">${opts.map(o => `<button class="an" data-k="${o}"><img src="${IMG(o)}" alt=""></button>`).join('')}</div>
+    <div class="sub" id="sm"></div><div class="row"><button class="btn no" id="back">취소</button></div></div>`;
+  say(`${s.name}의 비밀 그림을 눌러요`);
+  $('#back').onclick = () => { SFX.click(); sc.hidden = true; };
+  sc.querySelectorAll('.an').forEach(b => b.onclick = () => {
+    if (b.dataset.k === s.secret) { SFX.join(); sc.hidden = true; onOk(); }
+    else { SFX.rm(); b.disabled = true; $('#sm').textContent = '아니에요! 다시 골라 봐요'; }
   });
 }
 
@@ -565,6 +609,7 @@ function showRules(back) {
     <li>같은 색 칩 <b>다섯 개</b>(쉬움은 네 개)를 가로, 세로, 대각선 한 줄로 먼저 이으면 이겨요!</li>
     <li>4명이면 2대2 팀이에요. 같은 팀은 칩 색이 같아요.</li>
     <li>두 칸이 다 차서 놓을 곳이 없는 카드는 차례가 올 때 새 카드로 바꿔 줘요.</li>
+    <li>태블릿에서 하는 친구의 카드는 <b>뒤집혀</b> 있어요. 내 <b>비밀 그림</b>을 눌러야 열리고, 내가 두면 다시 덮여요. 내 차례가 아닐 땐 <b>꾹 누르는 동안만</b> 보여요.</li>
     <li>여러 기기로 하기: 태블릿에서 <b>판 만들기</b>, 폰에서 <b>방 들어가기</b>로 방 숫자를 넣어요. 폰에는 내 카드만 보여요.</li>
   </ol><div class="row"><button class="btn go" id="ok">알겠어요!</button></div></div>`;
   $('#ok').onclick = () => { SFX.click(); if (back) back(); else if (prev) sc.innerHTML = prev, sc.className = ''; else sc.hidden = true; };

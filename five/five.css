@@ -136,3 +136,8 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .rules img { height: 1.3em; vertical-align: -.3em; }
 .cover img { width: 24vmin; }
 .wait img { width: 18vmin; }
+
+.lock { display: flex; gap: calc(var(--u) * 1); justify-content: center; margin-top: calc(var(--u) * .8); }
+.lock .btn { font-size: calc(var(--u) * 2.8); padding: calc(var(--u) * .8) calc(var(--u) * 2); border-radius: calc(var(--u) * 1.6); border-width: calc(var(--u) * .4); box-shadow: 0 calc(var(--u) * .5) 0 var(--ink); }
+#peek { touch-action: none; }
+.cd.back img { width: 50%; opacity: .9; }

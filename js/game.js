@@ -8,14 +8,15 @@ const HEX = n => '#' + n.toString(16).padStart(6, '0');
 const FONT = '"Jua", "Gowun Dodum", sans-serif';
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ROUNDS = [];
+let PACKS = [], ROUNDS = [];
+const setPack = i => { save.pack = Math.max(0, Math.min(PACKS.length - 1, i | 0)); ROUNDS = PACKS[save.pack].rounds; };
 
 /* ---------- 저장 ---------- */
 const SAVE_KEY = 'sdp-save-v1';
 const save = (() => {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
-  const base = { mode: 'easy', sound: true, stars: { easy: {}, normal: {} } };
+  const base = { mode: 'easy', sound: true, pack: 0, stars: { easy: {}, normal: {} } };
   return Object.assign(base, s || {});
 })();
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
@@ -154,14 +155,17 @@ class Boot extends Phaser.Scene {
     this.load.on('progress', bar);
     this.load.json('rounds', 'data/rounds.json');
     this.load.once('filecomplete-json-rounds', (k, t, data) => {
-      for (const r of data.rounds) for (const side of ['a', 'b']) {
+      const all = (data.packs || [{ rounds: data.rounds }]).flatMap(p => p.rounds);
+      for (const r of all) for (const side of ['a', 'b']) {
         const key = r.id + '_' + side, url = r[side];
         if (/\.svg$/i.test(url)) this.load.svg(key, url, { width: r.w, height: r.h }); else this.load.image(key, url);
       }
     });
   }
   create() {
-    ROUNDS = this.cache.json.get('rounds').rounds;
+    const data = this.cache.json.get('rounds');
+    PACKS = data.packs || [{ id: 'pack1', name: '그림', rounds: data.rounds }];
+    setPack(save.pack);
     makeTextures(this);
     const el = document.getElementById('boot'); if (el) el.remove();
     this.scene.start('title');
@@ -204,8 +208,8 @@ class Title extends Base {
     const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(118 * u, H * 0.14);
     const by = land ? H * 0.53 : H * 0.7;
     const go = mode => { save.mode = mode; persist(); this.goFull(); say(mode === 'easy' ? '다섯 살 모드! 어디로 가 볼까?' : '일곱 살 모드! 어디로 가 볼까?'); this.scene.start('map'); };
-    button(this, tx, by, bw, bh, '5살 · 쉬워요', { fill: C.teal, sub: '다른 곳 3개, 크게 달라요', onClick: () => go('easy') });
-    button(this, tx, by + bh + gap, bw, bh, '7살 · 도전!', { fill: C.red, sub: '다른 곳 5개, 꼼꼼히 봐요', onClick: () => go('normal') });
+    button(this, tx, by, bw, bh, '5살 · 쉬워요', { fill: C.teal, sub: '잘 보이는 다른 곳 3개', onClick: () => go('easy') });
+    button(this, tx, by + bh + gap, bw, bh, '7살 · 도전!', { fill: C.red, sub: '작은 것까지 모두 찾기', onClick: () => go('normal') });
     const sb = 76 * u;
     this.soundBtn(W - gap - sb / 2, gap + sb / 2, sb);
     if (this.scale.fullscreen.available) button(this, W - gap * 2 - sb * 1.5, gap + sb / 2, sb, sb, '', { fill: C.card, icon: ICON.full(C.ink), onClick: () => this.scale.toggleFullscreen() });
@@ -224,13 +228,21 @@ class MapS extends Base {
   build() {
     const { width: W, height: H } = this.scale, u = U(this), gap = 22 * u, land = W > H * 1.15;
     this.sunburst(0.6);
-    const top = 104 * u;
+    const multi = PACKS.length > 1, top = (multi ? 172 : 104) * u;
     button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); this.scene.start('title'); } });
     const total = ROUNDS.reduce((t, r) => t + (save.stars[save.mode][r.id] || 0), 0);
     txt(this, W / 2, gap + 38 * u, '어디로 가 볼까?', Math.min(48 * u, W * 0.07));
     this.soundBtn(W - gap - 38 * u, gap + 38 * u, 76 * u);
     const tag = (save.mode === 'easy' ? '5살 모드' : '7살 모드') + `  ·  별 ${total} / ${ROUNDS.length * 3}`;
     txt(this, W / 2, gap + 86 * u, tag, 22 * u);
+    // 그림 묶음 고르기
+    if (multi) {
+      const tw = Math.min(230 * u, (W - gap * 2) / PACKS.length - 14 * u), th = 56 * u;
+      PACKS.forEach((p, i) => {
+        const x = W / 2 + (i - (PACKS.length - 1) / 2) * (tw + 14 * u), on = i === save.pack;
+        button(this, x, gap + 136 * u, tw, th, p.name, { fill: on ? C.ink : C.card, color: on ? C.bg : C.ink, size: Math.min(26 * u, tw * 0.12), onClick: () => { if (!on) { setPack(i); persist(); say(p.name + ' 그림이에요!'); this.rebuild(); } } });
+      });
+    }
     // 카드 격자
     const n = ROUNDS.length;
     let best = null;
@@ -254,7 +266,7 @@ class MapS extends Base {
       const mg = this.make.graphics({ add: false }); mg.fillStyle(0xffffff).fillRoundedRect(x + pad, y + pad, iw, ih, 14 * u); img.setMask(mg.createGeometryMask()); this.masks.push(mg);
       const got = save.stars[save.mode][r.id] || 0;
       const ny = y + pad + ih + 34 * u;
-      txt(this, x + pad + 6 * u, ny, `${i + 1}. ${r.name}`, Math.min(30 * u, cw * 0.12), C.ink, 0);
+      txt(this, x + pad + 6 * u, ny, `${i + 1}. ${r.name}`, Math.min(30 * u, cw * 0.095), C.ink, 0);
       const sg = this.add.graphics(), sr = Math.min(15 * u, cw * 0.05);
       for (let k = 0; k < 3; k++) drawStar(sg, x + cw - pad - sr - k * sr * 2.3, ny, sr, k < got ? C.star : C.grey, 2.5 * u);
       const z = this.add.zone(x, y, cw, ch).setOrigin(0).setInteractive({ useHandCursor: true });

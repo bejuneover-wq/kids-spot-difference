@@ -3,7 +3,7 @@
 <style>body{margin:0;padding:16px;background:#222;color:#fff;font:15px sans-serif}h2{margin:18px 0 8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{position:relative}.box img{width:100%;display:block}.box svg{position:absolute;inset:0;width:100%;height:100%}label{display:block;margin-bottom:8px}</style></head>
 <body><label><input type="checkbox" id="show" checked> 정답 동그라미 보기</label><div id="out"></div>
 <script>
-(async()=>{const {rounds}=await (await fetch('../data/rounds.json?'+Date.now())).json();
+(async()=>{const data=await (await fetch('../data/rounds.json?'+Date.now())).json();const want=new URLSearchParams(location.search).get('pack');const rounds=(data.packs||[{rounds:data.rounds}]).filter(p=>!want||p.id===want).flatMap(p=>p.rounds);
 const ov=r=>`<svg viewBox="0 0 ${r.w} ${r.h}">${r.diffs.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="${d.easy?'#ff2d2d':'#00e0ff'}" stroke-width="6"/><text x="${d.x}" y="${d.y-d.r-8}" fill="#fff" font-size="30" text-anchor="middle" stroke="#000" stroke-width="5" paint-order="stroke">${d.label}</text>`).join('')}</svg>`;
 document.getElementById('out').innerHTML=rounds.map(r=>`<h2>${r.name}</h2><div class="row"><div class="box"><img src="../${r.a}?${Date.now()}">${ov(r)}</div><div class="box"><img src="../${r.b}?${Date.now()}">${ov(r)}</div></div>`).join('');
 document.getElementById('show').onchange=e=>document.querySelectorAll('.box svg').forEach(s=>s.style.display=e.target.checked?'':'none');})();

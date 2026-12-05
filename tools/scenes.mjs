@@ -1,27 +1,8 @@
-// 그림책 스타일 일러스트 5장(원본 a / 바뀐 그림 b)과 data/rounds.json 을 만든다.
+// 묶음 1: 처음 그림 5장 (바닷가·농장·바닷속·우주·생일 파티)
 // 각 그림의 틀린 곳은 draw(b)의 b 값으로만 갈리고, 위치는 diffs 와 같은 상수를 쓴다.
-// 실행: node tools/scenes.mjs
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const W = 1200, H = 900, O = '#2b2340';
-
-/* ---------- 도우미 ---------- */
+import { W, H, O, lin, rad, rng, pts, shade, blob, cloud, fish, gull } from './lib.mjs';
 const A = (f, s = 5) => `fill="${f}"` + (s ? ` stroke="${O}" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"` : '');
-const lin = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const rad = (id, a, b, oa = 1, ob = 0) => `<radialGradient id="${id}"><stop offset="0" stop-color="${a}" stop-opacity="${oa}"/><stop offset="1" stop-color="${b}" stop-opacity="${ob}"/></radialGradient>`;
-const rng = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
-const pts = (cx, cy, R, r, n = 5, rot = -90) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = (rot + 180 * i / n) * Math.PI / 180, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return d + 'Z'; };
-const shade = (x, y, rx, ry, o = 0.16) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1b1030" opacity="${o}"/>`;
-// 여러 원을 하나의 덩어리처럼: 윤곽 먼저, 채움 나중
-const blob = (circles, fill, s = 5) => circles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + s / 2}" fill="${O}"/>`).join('') + circles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r - s / 2}" fill="${fill}"/>`).join('');
-const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="22" rx="92" ry="26" fill="#d9efff"/><circle cx="-40" cy="4" r="38" fill="#fff"/><circle cx="12" cy="-14" r="50" fill="#fff"/><circle cx="58" cy="8" r="32" fill="#fff"/><ellipse cx="0" cy="18" rx="90" ry="22" fill="#fff"/></g>`;
-const grain = `<filter id="gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .2  0 0 0 .09 0"/></filter><rect width="${W}" height="${H}" filter="url(#gr)"/>`;
-const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}${grain}</svg>`;
-const fish = (x, y, s, body, stripe, flip = false) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})"><path d="M-46 0 L-78 -26 L-74 0 L-78 26Z" ${A(body, 5 / s)}/><ellipse rx="52" ry="32" ${A(body, 5 / s)}/><path d="M-6 -31 Q4 0 -6 31 M18 -26 Q26 0 18 26" fill="none" stroke="${stripe}" stroke-width="${9}"/><path d="M-6 -31 Q4 0 -6 31 M18 -26 Q26 0 18 26" fill="none" stroke="${O}" stroke-width="2"/><circle cx="32" cy="-8" r="9" fill="#fff"/><circle cx="34" cy="-8" r="5" fill="${O}"/><path d="M38 12 q6 3 10 -2" fill="none" stroke="${O}" stroke-width="3"/></g>`;
-const gull = (x, y, s = 1) => `<path d="M${x - 34 * s} ${y} q${17 * s} -22 ${34 * s} 0 q${17 * s} -22 ${34 * s} 0" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* (예전 도우미는 lib.mjs 로 옮김) */
 
 /* ---------- 1. 바닷가 ---------- */
 const BEACH = { lh: [1010, 350], sail: [625, 400], ball: [560, 770], gull: [860, 262], shell: [210, 848] };
@@ -272,11 +253,4 @@ const SCENES = [
   { id: 'party', name: '생일 파티', draw: party, diffs: [D(PARTY, 'balloon', 92, '풍선 색깔', true), D(PARTY, 'cat', 110, '고양이', true), D(PARTY, 'ribbon', 100, '리본 색깔', true), D(PARTY, 'candle', 42, '촛불'), D(PARTY, 'clock', 62, '시계 바늘')] },
 ];
 
-fs.mkdirSync(path.join(root, 'img'), { recursive: true });
-for (const f of fs.readdirSync(path.join(root, 'img'))) if (f.endsWith('.svg')) fs.unlinkSync(path.join(root, 'img', f));
-const rounds = SCENES.map(sc => {
-  for (const [bb, tag] of [[false, 'a'], [true, 'b']]) fs.writeFileSync(path.join(root, 'img', `${sc.id}_${tag}.svg`), svg(sc.draw(bb)));
-  return { id: sc.id, name: sc.name, a: `img/${sc.id}_a.svg`, b: `img/${sc.id}_b.svg`, w: W, h: H, diffs: sc.diffs };
-});
-fs.writeFileSync(path.join(root, 'data', 'rounds.json'), JSON.stringify({ rounds }, null, 2));
-console.log('ok', rounds.map(r => `${r.id}(${r.diffs.filter(d => d.easy).length}/${r.diffs.length})`).join(' '));
+export const PACK = { id: 'pack1', name: '처음 그림', scenes: SCENES };

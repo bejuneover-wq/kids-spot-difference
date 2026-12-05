@@ -11,7 +11,7 @@
 - `js/game.js` 게임 본체 (타이틀 → 그림 고르기 → 플레이)
 - `data/rounds.json` 라운드별 그림 경로와 정답 위치(x, y, r — 그림 픽셀 기준), `easy: true`가 5살 모드 정답
 - `img/` 그림 (원본 `_a`, 바뀐 그림 `_b`)
-- `tools/scenes.mjs` 그림과 rounds.json을 만드는 코드 → `node tools/scenes.mjs`
+- `tools/scenes.mjs`(처음 그림), `tools/scenes2.mjs`(친구들) 그림 코드, `tools/lib.mjs` 공통 도우미·아이 캐릭터 → `node tools/build.mjs` 로 그림과 rounds.json 생성
 - `tools/preview.html` 정답 동그라미를 겹쳐 보는 확인 페이지
 - `sw.js` 오프라인 저장. 그림이나 코드를 바꾸면 맨 위 `V` 버전 숫자를 올릴 것
 

@@ -8,7 +8,8 @@ const HEX = n => '#' + n.toString(16).padStart(6, '0');
 const FONT = '"Jua", "Gowun Dodum", sans-serif';
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-let PACKS = [], ROUNDS = [], PUZZLES = [];
+let PACKS = [], ROUNDS = [], HSETS = [], PUZZLES = [];
+const setHset = i => { save.hset = Math.max(0, Math.min(HSETS.length - 1, i | 0)); PUZZLES = HSETS[save.hset] ? HSETS[save.hset].puzzles : []; };
 const setPack = i => { save.pack = Math.max(0, Math.min(PACKS.length - 1, i | 0)); ROUNDS = PACKS[save.pack].rounds; };
 
 /* ---------- 저장 ---------- */
@@ -16,7 +17,7 @@ const SAVE_KEY = 'sdp-save-v1';
 const save = (() => {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
-  const base = { mode: 'easy', sound: true, pack: 0, stars: { easy: {}, normal: {} } };
+  const base = { mode: 'easy', sound: true, pack: 0, hset: 0, stars: { easy: {}, normal: {} } };
   return Object.assign(base, s || {});
 })();
 save.stars.hidden = save.stars.hidden || {};
@@ -158,7 +159,7 @@ class Boot extends Phaser.Scene {
     this.load.json('hidden', 'data/hidden.json');
     this.load.once('filecomplete-json-hidden', (k, t, data) => {
       const icons = new Set();
-      for (const p of data.puzzles) {
+      for (const p of (data.sets || [{ puzzles: data.puzzles }]).flatMap(s => s.puzzles)) {
         this.load.svg('h_' + p.id, p.img, { width: p.w, height: p.h });
         for (const it of p.items) if (!icons.has(it.type)) { icons.add(it.type); this.load.svg('hi_' + it.type, it.icon, { width: 160, height: 160 }); }
       }
@@ -175,7 +176,9 @@ class Boot extends Phaser.Scene {
     const data = this.cache.json.get('rounds');
     PACKS = data.packs || [{ id: 'pack1', name: '그림', rounds: data.rounds }];
     setPack(save.pack);
-    PUZZLES = (this.cache.json.get('hidden') || {}).puzzles || [];
+    const hd = this.cache.json.get('hidden') || {};
+    HSETS = hd.sets || (hd.puzzles ? [{ id: 'h1', name: '숨은 그림', puzzles: hd.puzzles }] : []);
+    setHset(save.hset);
     makeTextures(this);
     const el = document.getElementById('boot'); if (el) el.remove();
     this.scene.start('title');
@@ -213,7 +216,7 @@ class Title extends Base {
     const tx = land ? W * 0.74 : W / 2;
     const ts = Math.min(land ? W * 0.075 : W * 0.12, 92 * u);
     const ty = land ? H * 0.2 : Math.max(H * 0.1, gap + 76 * u + ts * 0.6); // 세로 화면: 오른쪽 위 버튼과 겹치지 않게
-    const hid = PUZZLES.length > 0;
+    const hid = HSETS.length > 0, hcount = HSETS.reduce((t, s) => t + s.puzzles.length, 0);
     txt(this, tx, ty, hid ? '그림 찾기 놀이' : '틀린 그림 찾기', ts);
     txt(this, tx, ty + ts * 0.85, hid ? '틀린 그림 · 숨은 그림' : '두 그림에서 다른 곳을 콕!', ts * 0.36);
     const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(hid ? 104 * u : 118 * u, H * (hid ? 0.12 : 0.14)), g2 = gap * (hid ? 0.7 : 1);
@@ -221,7 +224,7 @@ class Title extends Base {
     const go = mode => { save.mode = mode; persist(); this.goFull(); say(mode === 'easy' ? '다섯 살 모드! 어디로 가 볼까?' : '일곱 살 모드! 어디로 가 볼까?'); this.scene.start('map'); };
     button(this, tx, by, bw, bh, hid ? '틀린 그림 · 5살' : '5살 · 쉬워요', { fill: C.teal, sub: '잘 보이는 다른 곳 3개', onClick: () => go('easy') });
     button(this, tx, by + bh + g2, bw, bh, hid ? '틀린 그림 · 7살' : '7살 · 도전!', { fill: C.red, sub: '작은 것까지 모두 찾기', onClick: () => go('normal') });
-    if (hid) button(this, tx, by + (bh + g2) * 2, bw, bh, '숨은 그림 · 7살', { fill: C.purple, sub: `그림 ${PUZZLES.length}장, 숨은 물건 찾기`, onClick: () => { this.goFull(); say('숨은 그림 찾기! 어디로 가 볼까?'); this.scene.start('map', { hidden: true }); } });
+    if (hid) button(this, tx, by + (bh + g2) * 2, bw, bh, '숨은 그림 · 7살', { fill: C.purple, sub: `그림 ${hcount}장, 숨은 물건 찾기`, onClick: () => { this.goFull(); say('숨은 그림 찾기! 어디로 가 볼까?'); this.scene.start('map', { hidden: true }); } });
     const sb = 76 * u;
     this.soundBtn(W - gap - sb / 2, gap + sb / 2, sb);
     if (this.scale.fullscreen.available) button(this, W - gap * 2 - sb * 1.5, gap + sb / 2, sb, sb, '', { fill: C.card, icon: ICON.full(C.ink), onClick: () => this.scale.toggleFullscreen() });
@@ -242,19 +245,19 @@ class MapS extends Base {
     const { width: W, height: H } = this.scale, u = U(this), gap = 22 * u, land = W > H * 1.15;
     this.sunburst(0.6);
     const list = this.hidden ? PUZZLES : ROUNDS, key = this.hidden ? 'hidden' : save.mode;
-    const multi = !this.hidden && PACKS.length > 1, top = (multi ? 172 : 104) * u;
+    const tabs = this.hidden ? HSETS : PACKS, cur = this.hidden ? save.hset : save.pack, multi = tabs.length > 1, top = (multi ? 172 : 104) * u;
     button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); this.scene.start('title'); } });
     const total = list.reduce((t, r) => t + (save.stars[key][r.id] || 0), 0);
     txt(this, W / 2, gap + 38 * u, this.hidden ? '숨은 그림 찾기' : '어디로 가 볼까?', Math.min(48 * u, W * 0.07));
     this.soundBtn(W - gap - 38 * u, gap + 38 * u, 76 * u);
-    const tag = (this.hidden ? '그림마다 물건 6개' : save.mode === 'easy' ? '5살 모드' : '7살 모드') + `  ·  별 ${total} / ${list.length * 3}`;
+    const tag = (this.hidden ? `그림마다 물건 ${list[0].items.length}개` : save.mode === 'easy' ? '5살 모드' : '7살 모드') + `  ·  별 ${total} / ${list.length * 3}`;
     txt(this, W / 2, gap + 86 * u, tag, 22 * u);
     // 그림 묶음 고르기
     if (multi) {
-      const tw = Math.min(230 * u, (W - gap * 2) / PACKS.length - 14 * u), th = 56 * u;
-      PACKS.forEach((p, i) => {
-        const x = W / 2 + (i - (PACKS.length - 1) / 2) * (tw + 14 * u), on = i === save.pack;
-        button(this, x, gap + 136 * u, tw, th, p.name, { fill: on ? C.ink : C.card, color: on ? C.bg : C.ink, size: Math.min(26 * u, tw * 0.12), onClick: () => { if (!on) { setPack(i); persist(); say(p.name + ' 그림이에요!'); this.rebuild(); } } });
+      const tw = Math.min(this.hidden ? 300 * u : 230 * u, (W - gap * 2) / tabs.length - 14 * u), th = 56 * u;
+      tabs.forEach((p, i) => {
+        const x = W / 2 + (i - (tabs.length - 1) / 2) * (tw + 14 * u), on = i === cur;
+        button(this, x, gap + 136 * u, tw, th, p.name, { fill: on ? C.ink : C.card, color: on ? C.bg : C.ink, size: Math.min(26 * u, tw * 0.1), onClick: () => { if (!on) { if (this.hidden) setHset(i); else setPack(i); persist(); say(p.name + '!'); this.rebuild(); } } });
       });
     }
     // 카드 격자
@@ -467,7 +470,8 @@ class HPlay extends Play {
   constructor() { super('hplay'); }
   init(d) {
     this.ri = d.i; this.round = PUZZLES[d.i]; this.list = PUZZLES;
-    this.diffs = this.round.items; this.easy = false; this.key = 'hidden'; this.mapData = { hidden: true }; this.next = 'hplay'; this.pad = 28;
+    this.diffs = this.round.items; this.easy = false; this.key = 'hidden'; this.mapData = { hidden: true }; this.next = 'hplay';
+    this.hard = !!(HSETS[save.hset] && HSETS[save.hset].hard); this.pad = this.hard ? 20 : 28;
     this.found = []; this.hints = 0; this.misses = []; this.cleared = false; this.lastFind = Date.now();
   }
   intro() { return `${this.round.name}! 숨어 있는 물건 ${this.diffs.length}개를 찾아 보자!`; }
@@ -492,7 +496,7 @@ class HPlay extends Play {
       const ph = Math.min(ah * 0.3, 260 * u);
       s = Math.min(aw / r.w, (ah - ph - gap) / r.h);
       ix = (W - r.w * s) / 2; iy = top;
-      panel = { x: gap, y: iy + r.h * s + gap, w: aw, h: Math.min(ph, H - (iy + r.h * s + gap) - gap), cols: 3 };
+      panel = { x: gap, y: iy + r.h * s + gap, w: aw, h: Math.min(ph, H - (iy + r.h * s + gap) - gap), cols: n > 6 ? 4 : 3 };
     }
     const dw = r.w * s, dh = r.h * s;
     this.views = [{ x: ix, y: iy, s }];
@@ -534,7 +538,7 @@ class HPlay extends Play {
     const k = left[Math.floor(Math.random() * left.length)], d = this.diffs[k], v = this.views[0], u = this.u;
     this.hints++; sfx.hint(); say(`${d.label}${josa(d.label, '은', '는').slice(-1)} 반짝이는 동그라미 안에 있어!`);
     // 정확한 자리 대신 넓은 범위를 알려 준다
-    const rad = d.r * v.s * 3.2, ox = (Math.random() - 0.5) * rad * 0.8, oy = (Math.random() - 0.5) * rad * 0.8;
+    const rad = d.r * v.s * (this.hard ? 3.8 : 3.2), ox = (Math.random() - 0.5) * rad * 0.8, oy = (Math.random() - 0.5) * rad * 0.8;
     const g = this.add.graphics({ x: v.x + d.x * v.s + ox, y: v.y + d.y * v.s + oy });
     g.lineStyle(9 * u, C.white, 1).strokeCircle(0, 0, rad); g.lineStyle(5 * u, C.star, 1).strokeCircle(0, 0, rad);
     this.tweens.add({ targets: g, alpha: { from: 0, to: 1 }, duration: 450, yoyo: true, repeat: 2, onComplete: () => g.destroy() });

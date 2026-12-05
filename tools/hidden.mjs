@@ -10,8 +10,10 @@ export const ITEMS = {
   mitten: { label: '장갑', color: '#e8402a' }, pencil: { label: '연필', color: '#ffcf3f' }, mug: { label: '컵', color: '#9b5de5' },
   icecream: { label: '아이스크림', color: '#ff9cc0' }, bone: { label: '뼈다귀', color: '#fffdf6' }, sock: { label: '양말', color: '#2fbf71' },
   crown: { label: '왕관', color: '#ffc400' },
+  pizza: { label: '피자', color: '#ffcf5a' }, ring: { label: '반지', color: '#ffc400' }, hat: { label: '모자', color: '#5a5f7a' },
+  carrot: { label: '당근', color: '#ff8a3d' }, feather: { label: '깃털', color: '#4cc9f0' }, envelope: { label: '편지 봉투', color: '#fffdf6' },
 };
-function shape(type, f, sw, st = O) {
+export function shape(type, f, sw, st = O, icon = false) {
   const a = `fill="${f}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"`;
   const ln = `fill="none" stroke="${st}" stroke-width="${sw}" stroke-linecap="round"`;
   switch (type) {
@@ -31,12 +33,18 @@ function shape(type, f, sw, st = O) {
     case 'bone': return `<rect x="-30" y="-9" width="60" height="18" ${a}/><circle cx="-34" cy="-11" r="11" ${a}/><circle cx="-34" cy="11" r="11" ${a}/><circle cx="34" cy="-11" r="11" ${a}/><circle cx="34" cy="11" r="11" ${a}/><rect x="-30" y="-8" width="60" height="16" fill="${f}"/>`;
     case 'sock': return `<path d="M-18 -46 H14 V6 Q44 8 44 30 Q44 48 22 48 H-6 Q-18 48 -18 34Z" ${a}/><path d="M-18 -32 H14" ${ln}/>`;
     case 'crown': return `<path d="M-44 26 V-24 L-22 2 L0 -34 L22 2 L44 -24 V26Z" ${a}/><path d="M-44 14 H44" ${ln}/>`;
+    case 'pizza': return `<path d="M-42 -34 L42 -34 L0 46Z" ${a}/><path d="M-46 -38 Q0 -52 46 -38 L42 -28 Q0 -40 -42 -28Z" ${a}/>` + (icon ? `<circle cx="-12" cy="-12" r="7" fill="#e8402a"/><circle cx="12" cy="-6" r="6" fill="#e8402a"/><circle cx="0" cy="16" r="5" fill="#e8402a"/>` : '');
+    case 'ring': return `<path d="M-32 10 a32 32 0 1 0 64 0 a32 32 0 1 0 -64 0Z M-21 10 a21 21 0 1 1 42 0 a21 21 0 1 1 -42 0Z" fill-rule="evenodd" ${a}/><path d="M-13 -24 L0 -42 L13 -24 L0 -14Z" fill="${icon ? '#7fd8ff' : f}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    case 'hat': return `<rect x="-28" y="-40" width="56" height="62" rx="4" ${a}/><path d="M-28 6 H28" stroke="${icon ? '#e8402a' : st}" stroke-width="${icon ? sw * 2.4 : sw}"/><ellipse cx="0" cy="24" rx="48" ry="11" ${a}/>`;
+    case 'carrot': return `<path d="M-4 -30 Q-18 -54 -22 -44 Q-12 -38 -6 -30Z M4 -30 Q18 -54 22 -44 Q12 -38 6 -30Z M0 -30 Q-2 -54 0 -56 Q4 -50 2 -30Z" fill="${icon ? '#2fbf71' : f}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M-14 -30 Q0 -36 14 -30 L2 46 Q0 50 -2 46Z" ${a}/><path d="M-8 -10 h6 M-4 10 h6" ${ln}/>`;
+    case 'feather': return `<path d="M0 -48 Q34 -12 4 44 Q-26 -6 0 -48Z" ${a}/><path d="M3 46 Q4 0 0 -44 M2 -20 L14 -28 M3 -2 L16 -10 M3 16 L14 10 M1 -10 L-12 -18 M2 8 L-12 2" ${ln}/>`;
+    case 'envelope': return `<rect x="-46" y="-30" width="92" height="60" rx="4" ${a}/><path d="M-46 -30 L0 6 L46 -30 M-46 30 L-12 -2 M46 30 L12 -2" ${ln}/>`;
   }
   throw new Error('no shape ' + type);
 }
 // 그림 속에 숨기기: size 는 물건 크기(px), st 는 윤곽선 색(어두운 배경이면 밝게)
 const hide = (it) => `<g transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0}) scale(${(it.size / 100).toFixed(3)})">${shape(it.type, it.fill, (3.2 * 100 / it.size).toFixed(2), it.st || O)}</g>`;
-export const iconSvg = type => `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><g transform="translate(100 100) scale(1.45)">${shape(type, ITEMS[type].color, 5)}</g></svg>`;
+export const iconSvg = type => `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><g transform="translate(100 100) scale(1.45)">${shape(type, ITEMS[type].color, 5, O, true)}</g></svg>`;
 
 /* ---------- 배경 도우미 ---------- */
 const GLOW = rad('glow', '#fff7c9', '#fff7c9', 0.95, 0);

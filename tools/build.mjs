@@ -7,6 +7,7 @@ import { W, H, svg } from './lib.mjs';
 import { PACK as P1 } from './scenes.mjs';
 import { PACK as P2 } from './scenes2.mjs';
 import { PUZZLES, iconSvg } from './hidden.mjs';
+import { PUZZLES2 } from './hidden2.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const img = path.join(root, 'img');
@@ -27,12 +28,17 @@ const hdir = path.join(img, 'hidden');
 fs.mkdirSync(hdir, { recursive: true });
 for (const f of fs.readdirSync(hdir)) fs.unlinkSync(path.join(hdir, f));
 const used = new Set();
-const puzzles = PUZZLES.map(p => {
-  fs.writeFileSync(path.join(hdir, `${p.id}.svg`), svg(p.draw()));
-  p.items.forEach(it => used.add(it.type));
-  return { id: p.id, name: p.name, img: `img/hidden/${p.id}.svg`, w: W, h: H, items: p.items.map(it => ({ ...it, icon: `img/hidden/icon_${it.type}.svg` })) };
-});
+const out = (id, body, items) => {
+  fs.writeFileSync(path.join(hdir, `${id}.svg`), svg(body));
+  items.forEach(it => used.add(it.type));
+  return { img: `img/hidden/${id}.svg`, w: W, h: H, items: items.map(it => ({ ...it, icon: `img/hidden/icon_${it.type}.svg` })) };
+};
+// 앞에 있는 묶음이 먼저 보인다
+const sets = [
+  { id: 'h2', name: '숨은 그림 2 · 어려움', hard: true, puzzles: PUZZLES2.map(p => ({ id: p.id, name: p.name, ...out(p.id, p.body, p.items) })) },
+  { id: 'h1', name: '숨은 그림 1', puzzles: PUZZLES.map(p => ({ id: p.id, name: p.name, ...out(p.id, p.draw(), p.items) })) },
+];
 for (const t of used) fs.writeFileSync(path.join(hdir, `icon_${t}.svg`), iconSvg(t));
-fs.writeFileSync(path.join(root, 'data', 'hidden.json'), JSON.stringify({ puzzles }, null, 2));
-console.log(`숨은 그림: ${puzzles.length}장, 물건 종류 ${used.size}개`);
+fs.writeFileSync(path.join(root, 'data', 'hidden.json'), JSON.stringify({ sets }, null, 2));
+console.log(sets.map(s => `${s.name}: ${s.puzzles.length}장 × ${s.puzzles.map(p => p.items.length).join('/')}`).join('\n') + `\n물건 종류 ${used.size}개`);
 console.log(packs.map(p => `${p.name}: ` + p.rounds.map(r => `${r.id}(${r.diffs.filter(d => d.easy).length}/${r.diffs.length})`).join(' ')).join('\n'));

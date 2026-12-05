@@ -3,7 +3,7 @@
 <style>body{margin:0;padding:12px;background:#222;color:#fff;font:15px sans-serif}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{position:relative}.box img.s{width:100%;display:block}.box svg{position:absolute;inset:0;width:100%;height:100%}.ic{display:flex;gap:6px;margin:4px 0 0}.ic img{width:44px;height:44px;background:#fff;border-radius:8px}h3{margin:6px 0}</style></head>
 <body><label><input type="checkbox" id="show"> 정답 동그라미 보기</label><div class="g" id="out"></div>
 <script>
-(async()=>{const {puzzles}=await (await fetch('../data/hidden.json?'+Date.now())).json();const on=new URLSearchParams(location.search).has('show');document.getElementById('show').checked=on;
+(async()=>{const data=await (await fetch('../data/hidden.json?'+Date.now())).json();const q=new URLSearchParams(location.search),on=q.has('show'),want=q.get('set');const puzzles=(data.sets||[{puzzles:data.puzzles}]).filter(s=>!want||s.id===want).flatMap(s=>s.puzzles);document.getElementById('show').checked=on;
 document.getElementById('out').innerHTML=puzzles.map(p=>`<div><h3>${p.name}</h3><div class="box"><img class="s" src="../${p.img}?${Date.now()}"><svg viewBox="0 0 ${p.w} ${p.h}" style="display:${on?'':'none'}">${p.items.map(it=>`<circle cx="${it.x}" cy="${it.y}" r="${it.r}" fill="none" stroke="#ff2d2d" stroke-width="5"/>`).join('')}</svg></div><div class="ic">${p.items.map(it=>`<img src="../${it.icon}">`).join('')}</div></div>`).join('');
 document.getElementById('show').onchange=e=>document.querySelectorAll('.box svg').forEach(s=>s.style.display=e.target.checked?'':'none');})();
 </script></body></html>

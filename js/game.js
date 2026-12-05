@@ -197,8 +197,8 @@ class Title extends Base {
     }
     // 글자와 버튼
     const tx = land ? W * 0.74 : W / 2;
-    const ty = land ? H * 0.2 : H * 0.1;
     const ts = Math.min(land ? W * 0.075 : W * 0.12, 92 * u);
+    const ty = land ? H * 0.2 : Math.max(H * 0.1, gap + 76 * u + ts * 0.6); // 세로 화면: 오른쪽 위 버튼과 겹치지 않게
     txt(this, tx, ty, '틀린 그림 찾기', ts);
     txt(this, tx, ty + ts * 0.85, '두 그림에서 다른 곳을 콕!', ts * 0.36);
     const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(118 * u, H * 0.14);

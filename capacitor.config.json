@@ -1,0 +1,8 @@
+{
+  "appId": "kr.family.boardgames",
+  "appName": "보드게임 놀이터",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

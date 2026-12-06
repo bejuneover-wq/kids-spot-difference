@@ -1,0 +1,17 @@
+{
+  "name": "family-board-games",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:www": "node tools/build-app.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@fontsource/jua": "^5.0.0",
+    "peerjs": "1.5.4",
+    "phaser": "3.80.1"
+  }
+}

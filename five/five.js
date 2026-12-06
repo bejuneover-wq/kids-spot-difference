@@ -254,16 +254,18 @@ function viewFor(me) {
    화면 (방장, 참가자 모두 같은 그리기)
    ========================================================= */
 let V = null, SEL = -1, lastSeq = -1;
+let WATCH = false; // 구경하기(관전) 화면
 let OPEN = -1, PEEK = false; // 태블릿에서 열어 둔 카드 주인, 꾹 누르는 중
 addEventListener('pointerup', () => { if (PEEK) { PEEK = false; render(V); } });
 addEventListener('pointercancel', () => { if (PEEK) { PEEK = false; render(V); } });
 const lockable = v => !!(HOST && !AUTO && v && v.me >= 0 && G && G.seats[v.me] && G.seats[v.me].kind === 'local' && G.seats[v.me].secret);
 function layout() {
   const vw = innerWidth, vh = innerHeight, land = vw >= vh * 1.05;
-  const S = Math.floor(land ? Math.min(vh - 24, vw * 0.6) : Math.min(vw - 16, vh * 0.54));
+  const wl = WATCH && land; // 관전 + 가로 화면: 판을 가운데, 네 사람을 네 변에
+  const S = Math.floor(wl ? Math.min((vh - 24) / 1.5, (vw - 24) / 1.62) : land ? Math.min(vh - 24, vw * 0.6) : Math.min(vw - 16, vh * 0.54));
   const r = document.documentElement.style;
   r.setProperty('--S', S + 'px'); r.setProperty('--u', (S / 100) + 'px');
-  $('#app').className = land ? 'land' : 'port';
+  $('#app').className = (land ? 'land' : 'port') + (wl ? ' watch' : '');
 }
 addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 120); });
 
@@ -313,7 +315,9 @@ function render(v) {
   if (fresh && v.last && v.last.kind === 'rm') { const d = cells[v.last.cell]; d.classList.remove('gone'); void d.offsetWidth; d.classList.add('gone'); }
   // 나를 중심으로 둘러앉기: 내 다음 차례부터 왼쪽 → 위 → 오른쪽 (나는 아래, 내 카드)
   const order = v.me >= 0 ? v.seats.map((_, k) => (v.me + 1 + k) % v.seats.length).filter(k => k !== v.me) : v.seats.map((_, k) => k);
-  const pos = v.me < 0 ? order.map(() => 'top') : order.length === 1 ? ['top'] : order.length === 2 ? ['left', 'right'] : ['left', 'top', 'right'];
+  const WL = $('#app').classList.contains('watch'), n = order.length;
+  const pos = WL ? (n === 2 ? ['wb', 'wt'] : n === 3 ? ['wb', 'wl', 'wr'] : ['wb', 'wl', 'wt', 'wr'])
+    : v.me < 0 ? order.map(() => 'top') : n === 1 ? ['top'] : n === 2 ? ['left', 'right'] : ['left', 'top', 'right'];
   const box = $('#opps'); box.innerHTML = '';
   order.forEach((k, j) => {
     const s = v.seats[k], fan = Math.min(s.n, 7);
@@ -405,6 +409,7 @@ const localSeats = () => G.seats.map((s, k) => (s.kind === 'local' ? k : -1)).fi
 function afterChange() {
   // 원격 친구들에게 각자 화면 보내기
   for (const [cid, conn] of HOST.conns) { const k = G.seats.findIndex(s => s.cid === cid); try { conn.send({ t: 'view', v: viewFor(k) }); } catch (e) {} }
+  if (HOST.watch && HOST.watch.size) { const wv = viewFor(-1); for (const conn of HOST.watch.values()) try { conn.send({ t: 'view', v: wv }); } catch (e) {} }
   const loc = localSeats(), cur = G.cur;
   if (G.seats[cur].kind === 'local') SHOWN = cur; else if (loc.length === 1) SHOWN = loc[0]; else SHOWN = -1;
   render(viewFor(SHOWN));
@@ -437,7 +442,10 @@ const CID = localStorage.getItem('five-cid') || (() => { const c = Math.random()
 function lobbyMsg(cid) {
   return { t: 'lobby', seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, tm: s.tm || 0 })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
 }
-const sendLobby = () => { for (const [cid, conn] of HOST.conns) try { conn.send(lobbyMsg(cid)); } catch (e) {} };
+const sendLobby = () => {
+  for (const [cid, conn] of HOST.conns) try { conn.send(lobbyMsg(cid)); } catch (e) {}
+  if (HOST.watch) for (const conn of HOST.watch.values()) try { conn.send(Object.assign(lobbyMsg(''), { watch: true })); } catch (e) {}
+};
 function openRoom() {
   HOST.status = '방을 여는 중…'; renderLobby();
   loadPeer().then(() => {
@@ -449,6 +457,7 @@ function openRoom() {
       peer.on('connection', conn => {
         conn.on('data', d => onHostData(conn, d));
         conn.on('close', () => {
+          if (HOST.watch) for (const [cid, c] of HOST.watch) if (c === conn) { HOST.watch.delete(cid); renderLobby(); }
           for (const [cid, c] of HOST.conns) if (c === conn) {
             HOST.conns.delete(cid);
             if (!G || G.over) { HOST.seats = HOST.seats.filter(s => s.cid !== cid); sendLobby(); renderLobby(); }
@@ -462,6 +471,11 @@ function openRoom() {
 }
 function onHostData(conn, d) {
   if (!d || !d.cid) return;
+  if (d.t === 'hi' && d.watch) { // 구경하기: 인원에 안 들어가고, 게임 중에도 들어와요
+    (HOST.watch || (HOST.watch = new Map())).set(d.cid, conn);
+    if (G && !G.over) conn.send({ t: 'view', v: viewFor(-1) }); else conn.send(Object.assign(lobbyMsg(''), { watch: true }));
+    SFX.join(); renderLobby(); return;
+  }
   if (d.t === 'hi') {
     HOST.conns.set(d.cid, conn);
     const k = G && !G.over ? G.seats.findIndex(s => s.cid === d.cid) : -1;
@@ -513,7 +527,8 @@ function renderLobby() {
   const free = ANIMALS.filter(a => !HOST.seats.some(s => s.animal === a[0]));
   sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
     <h2>함께 할 친구 모으기</h2>
-    ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url}</div>` : `<div class="sub">${HOST.status || ''}</div>`}
+    ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url} <span class="wl">TV로 구경: ${url}&amp;watch</span></div>` : `<div class="sub">${HOST.status || ''}</div>`}
+    ${HOST.watch && HOST.watch.size ? `<div class="wcnt">👀 구경 ${HOST.watch.size}대</div>` : ''}
     <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? s.tm || 0 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? (s.secret ? '이 기기 · 비밀 그림' : '이 기기 · 방장') : '폰으로 접속'}</div></div>`).join('')}
       ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
     ${HOST.seats.length >= 2 ? teamBoard(HOST.seats, -1, () => true) : ''}
@@ -600,13 +615,15 @@ function secretCheck(k, onOk) {
    참가자 (폰): 방 코드 → 동물 고르기 → 기다리기 → 내 카드
    ========================================================= */
 let CLIENT = null; // { peer, conn, code, seated }
-function joinScreen(pre = '') {
+function joinScreen(pre = '', watchPre = false) {
   const sc = $('#screen'); sc.className = ''; sc.hidden = false;
   let code = pre;
   sc.innerHTML = `<div class="panel"><button class="ib x" id="jHome"><img src="${IMG('house')}" alt=""></button><h2>방 숫자 4개를 넣어요</h2><div class="codein" id="cin"></div>
     <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '←', 0, '들어가기'].map(k => `<button data-k="${k}" ${k === '들어가기' ? 'style="font-size:4vmin;background:#2fc56a;color:#fff"' : ''}>${k}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="wbtn">👀 구경하기 <small>(TV·남는 기기)</small></button></div>
     <div class="sub" id="jmsg"></div></div>`;
-  const show = () => { $('#cin').textContent = code; };
+  const show = () => { $('#cin').textContent = code; $('#wbtn').disabled = code.length !== 4; };
+  $('#wbtn').onclick = () => { ac(); SFX.click(); if (code.length === 4) connect(code, true); };
   sc.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
     const k = b.dataset.k; ac(); SFX.click();
     if (k === '←') code = code.slice(0, -1); else if (k === '들어가기') { if (code.length === 4) connect(code); } else if (code.length < 4) code += k;
@@ -614,17 +631,18 @@ function joinScreen(pre = '') {
   });
   $('#jHome').onclick = () => { location.href = location.pathname; };
   show();
-  if (pre.length === 4) connect(pre);
+  if (pre.length === 4) connect(pre, watchPre);
 }
-function connect(code) {
+function connect(code, watch = false) {
+  if (watch) { WATCH = true; SET.sound = false; soundIcon(); layout(); } // 관전 기기는 소리를 꺼 두고 시작 (버튼으로 켤 수 있어요)
   $('#jmsg') && ($('#jmsg').textContent = '찾는 중…');
   loadPeer().then(() => {
     if (CLIENT && CLIENT.peer) try { CLIENT.peer.destroy(); } catch (e) {}
     const peer = new window.Peer({ debug: 0 });
-    CLIENT = { peer, conn: null, code };
+    CLIENT = { peer, conn: null, code, watch };
     peer.on('open', () => {
       const conn = peer.connect(PREFIX + code, { reliable: true });
-      conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: CID }); $('#room').innerHTML = `방 <b>${code}</b>`; });
+      conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; });
       conn.on('data', onClientData);
       conn.on('close', lost);
     });
@@ -638,7 +656,7 @@ function lost() {
   if (!CLIENT || CLIENT.lost) return; CLIENT.lost = true; CLIENT.conn = null;
   const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
   sc.innerHTML = `<div class="panel"><h2>연결이 끊겼어요</h2><p class="sub">방장 태블릿이 켜져 있는지 봐 주세요</p><div class="row"><button class="btn go" id="re">다시 연결</button><button class="btn no" id="out">나가기</button></div></div>`;
-  $('#re').onclick = () => { const c = CLIENT.code; CLIENT = null; joinScreen(c); };
+  $('#re').onclick = () => { const c = CLIENT.code, w = CLIENT.watch; CLIENT = null; joinScreen(c, w); };
   $('#out').onclick = () => { location.href = location.pathname; };
 }
 function onClientData(d) {
@@ -647,6 +665,11 @@ function onClientData(d) {
   if (d.t === 'lobby') {
     CLIENT.lost = false; G = null; window.__busy = false;
     const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+    if (CLIENT.watch) {
+      sc.innerHTML = `<div class="panel wait"><img src="${IMG('glowing_star')}" alt=""><h2>👀 구경하는 중이에요</h2><p class="sub">방장이 <b>시작</b>을 누르면 판이 크게 보여요. 누구의 카드도 보이지 않아요</p>
+        ${d.seats.length ? teamBoard(d.seats, -1, () => false) : '<p class="sub">아직 들어온 친구가 없어요</p>'}${howTo(d.need)}</div>`;
+      return;
+    }
     if (d.you < 0) return pickAnimal(d.seats.map(s => s.animal), (a, name) => { CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }); }, () => { location.href = location.pathname; });
     const me = d.seats[d.you];
     sc.innerHTML = `<div class="panel wait"><img src="${IMG(me.animal)}" alt=""><h2>${me.name}, 들어왔어요!</h2><p class="sub">방장이 <b>시작</b>을 누르면 내 카드가 나와요 ${d.need === 4 ? '(쉬움: 네 개 잇기)' : ''}</p>
@@ -742,5 +765,5 @@ window.__fv = { get G() { return G; }, STATS, LAYOUT, play, viewFor, afterChange
 buildBoard();
 layout();
 if (AUTO) autoNext();
-else if (Q.get('room')) joinScreen(Q.get('room').replace(/\D/g, '').slice(0, 4));
+else if (Q.get('room')) joinScreen(Q.get('room').replace(/\D/g, '').slice(0, 4), Q.has('watch'));
 else home();

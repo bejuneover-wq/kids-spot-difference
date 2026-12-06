@@ -217,3 +217,21 @@ img { -webkit-user-drag: none; pointer-events: none; }
 @keyframes mvnow { to { outline-offset: calc(var(--u) * .4); } }
 .mvb { position: absolute; left: -12%; top: -12%; width: 46%; height: 46%; border-radius: 50%; background: #fff; border: calc(var(--u) * .3) solid var(--mc); z-index: 4; display: grid; place-items: center; pointer-events: none; }
 .mvb img { width: 80%; height: 80%; object-fit: contain; }
+
+/* ---------- 구경하기(관전): 가로 화면이면 판을 가운데, 네 사람을 네 변에 ---------- */
+#app.watch { grid-template-columns: auto var(--S) auto; grid-template-rows: auto var(--S) auto; grid-template-areas: "piles wt side" "wl board wr" ". wb ."; align-items: center; justify-items: center; }
+#app.watch #top, #app.watch #opps { display: contents; }
+#app.watch #piles { grid-area: piles; }
+#app.watch #side { grid-area: side; align-self: start; }
+#app.watch #handwrap { display: none; }
+#app.watch .op { flex: none; width: calc(var(--u) * 22); padding-top: calc(var(--u) * 6); }
+#app.watch .op.wb { grid-area: wb; } #app.watch .op.wl { grid-area: wl; } #app.watch .op.wt { grid-area: wt; } #app.watch .op.wr { grid-area: wr; }
+#app.watch .op .fan { left: 50%; margin-left: calc(var(--u) * -6); }
+#app.watch .op > img { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
+#app.watch .op .nm { font-size: calc(var(--u) * 3.4); } #app.watch .op .k { font-size: calc(var(--u) * 2.4); }
+#app.watch #turn { font-size: calc(var(--u) * 3.2); }
+#app.watch #msg { font-size: calc(var(--u) * 2.6); max-width: calc(var(--u) * 26); }
+#app.watch #bar { flex-wrap: wrap; }
+.wl { display: block; color: #2f86f6; }
+.wcnt { display: inline-block; margin-top: 1vmin; font-size: 3vmin; background: #e8f4ff; border: .4vmin solid var(--ink); border-radius: 999px; padding: .4vmin 2vmin; }
+#wbtn small { font-size: .65em; }

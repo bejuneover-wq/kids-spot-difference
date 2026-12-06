@@ -7,6 +7,8 @@ const C = { bg: 0xffcf3f, bg2: 0xffd95e, ink: 0x1d1b4b, card: 0xfffdf3, teal: 0x
 const HEX = n => '#' + n.toString(16).padStart(6, '0');
 const FONT = '"Jua", "Gowun Dodum", sans-serif';
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
+// 놀이터(games/)에서 바로 들어올 때: ?go=easy(5살) / normal(7살) / hidden(숨은 그림)
+const GO = (/[?&]go=(easy|normal|hidden)/.exec(location.search) || [])[1] || '';
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let PACKS = [], ROUNDS = [], HSETS = [], PUZZLES = [];
 const setHset = i => { save.hset = Math.max(0, Math.min(HSETS.length - 1, i | 0)); PUZZLES = HSETS[save.hset] ? HSETS[save.hset].puzzles : []; };
@@ -206,7 +208,9 @@ class Boot extends Phaser.Scene {
     for (const p of HSETS.flatMap(s => s.puzzles)) if (p.comp) compose('h_' + p.id, p.w, p.h, 'hbg_' + p.id, p.comp.a, null);
     makeTextures(this);
     const el = document.getElementById('boot'); if (el) el.remove();
-    this.scene.start('title');
+    if (GO === 'hidden') this.scene.start('map', { hidden: true });
+    else if (GO) { save.mode = GO; persist(); this.scene.start('map'); }
+    else this.scene.start('title');
   }
 }
 
@@ -272,7 +276,7 @@ class MapS extends Base {
     this.sunburst(0.6);
     const list = this.hidden ? PUZZLES : ROUNDS, key = this.hidden ? 'hidden' : save.mode;
     const tabs = this.hidden ? HSETS : PACKS, cur = this.hidden ? save.hset : save.pack, multi = tabs.length > 1, top = (multi ? 172 : 104) * u;
-    button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); this.scene.start('title'); } });
+    button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); if (GO) location.href = 'games/'; else this.scene.start('title'); } });
     const total = list.reduce((t, r) => t + (save.stars[key][r.id] || 0), 0);
     txt(this, W / 2, gap + 38 * u, this.hidden ? '숨은 그림 찾기' : '어디로 가 볼까?', Math.min(48 * u, W * 0.07));
     this.soundBtn(W - gap - 38 * u, gap + 38 * u, 76 * u);

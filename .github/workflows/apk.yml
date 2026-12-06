@@ -73,14 +73,14 @@ jobs:
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          "$BT/apksigner" sign --ks app/release.p12 --ks-pass pass:familygames --ks-key-alias games --out board-games.apk aligned.apk
-          "$BT/apksigner" verify board-games.apk
-          ls -l board-games.apk
+          "$BT/apksigner" sign --ks app/release.p12 --ks-pass pass:familygames --ks-key-alias games --out nana-playground.apk aligned.apk
+          "$BT/apksigner" verify nana-playground.apk
+          ls -l nana-playground.apk
 
       - name: 릴리스로 올리기
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "v1.${{ github.run_number }}" board-games.apk \
-            --title "보드게임 놀이터 1.${{ github.run_number }}" --notes "${NOTES:-수동 빌드}"
+          gh release create "v1.${{ github.run_number }}" nana-playground.apk \
+            --title "나나자매 놀이터 1.${{ github.run_number }}" --notes "${NOTES:-수동 빌드}"

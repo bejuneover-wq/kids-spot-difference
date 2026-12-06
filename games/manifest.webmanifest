@@ -1,7 +1,7 @@
 {
-  "name": "보드게임 놀이터",
-  "short_name": "보드게임",
-  "description": "지구 한 바퀴, 무지개 사다리, 다섯 줄 잇기",
+  "name": "나나자매 놀이터",
+  "short_name": "나나자매",
+  "description": "틀린 그림, 숨은 그림, 지구 한 바퀴, 사다리 게임, 다섯 줄 만들기",
   "id": "../games/",
   "start_url": "../games/",
   "scope": "../",

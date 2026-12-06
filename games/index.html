@@ -5,43 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#7cc8f5">
 <meta name="mobile-web-app-capable" content="yes">
-<title>보드게임 놀이터</title>
+<title>나나자매 놀이터</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="../img/fluent/game_die.png">
+<link rel="icon" href="../img/fluent/ribbon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: Jua, sans-serif; color: #1d1b4b; }
-body { background: radial-gradient(circle at 30% 15%, #fff6d6, #9fdcff 55%, #6cb8f0); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3vmin; }
+body { background: radial-gradient(circle at 30% 15%, #fff6d6, #9fdcff 55%, #6cb8f0); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5vmin 3vmin 4vmin; }
 img { -webkit-user-drag: none; pointer-events: none; }
-h1 { margin: 0 0 1vmin; font-size: clamp(34px, 9vmin, 84px); font-weight: normal; color: #ff4f79; -webkit-text-stroke: .35vmin #1d1b4b; paint-order: stroke; text-align: center; }
+h1 { margin: 0 0 .6vmin; font-size: clamp(34px, 8vmin, 80px); font-weight: normal; color: #ff4f79; -webkit-text-stroke: .35vmin #1d1b4b; paint-order: stroke; text-align: center; }
 h1 img { height: 1em; vertical-align: -.15em; }
-.sub { font-size: clamp(16px, 3.4vmin, 28px); color: #3d3870; margin: 0 0 3vmin; text-align: center; }
-.list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vmin; width: min(96vw, 1100px); }
-@media (max-aspect-ratio: 1/1) { .list { grid-template-columns: 1fr; width: min(92vw, 560px); } .g { flex-direction: row !important; text-align: left !important; } .g img { width: 22vmin !important; } }
-.g { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.2vmin; padding: 3vmin 2.4vmin; border-radius: 3.2vmin; background: var(--bg);
+.sub { font-size: clamp(16px, 3vmin, 26px); color: #3d3870; margin: 0 0 2.4vmin; text-align: center; }
+.list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.6vmin; width: min(96vw, 1200px); }
+.g { grid-column: span 2; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1vmin; padding: 2.4vmin 2vmin 2.6vmin; border-radius: 3.2vmin; background: var(--bg);
   border: .7vmin solid #1d1b4b; box-shadow: 0 1.2vmin 0 #1d1b4b; text-decoration: none; color: inherit; transition: transform .12s; }
-.g:active { transform: translateY(.9vmin); box-shadow: 0 .3vmin 0 #1d1b4b; }
-.g img { width: 18vmin; filter: drop-shadow(0 .6vmin 0 #0002); }
-.g b { display: block; font-size: clamp(24px, 5.4vmin, 48px); font-weight: normal; }
-.g span { display: block; font-size: clamp(14px, 2.7vmin, 22px); color: #4a4478; line-height: 1.35; }
-.g small { display: inline-block; margin-top: .8vmin; font-size: clamp(13px, 2.4vmin, 20px); background: #fff; border: .35vmin solid #1d1b4b; border-radius: 999px; padding: .3vmin 1.6vmin; }
-.foot { margin-top: 4vmin; }
-.foot a { font-size: clamp(15px, 2.8vmin, 24px); color: #1d1b4b; background: #fff; border: .45vmin solid #1d1b4b; border-radius: 999px; padding: 1vmin 3vmin; text-decoration: none; box-shadow: 0 .6vmin 0 #1d1b4b; }
+.g.pic { grid-column: span 3; flex-direction: row; text-align: left; gap: 2.4vmin; }
+a.g:active, .age:active { transform: translateY(.9vmin); box-shadow: 0 .3vmin 0 #1d1b4b; }
+.g > img { width: 15vmin; filter: drop-shadow(0 .6vmin 0 #0002); }
+.g b { display: block; font-size: clamp(24px, 5vmin, 46px); font-weight: normal; }
+.g span { display: block; font-size: clamp(14px, 2.5vmin, 21px); color: #4a4478; line-height: 1.35; }
+.g small { display: inline-block; margin-top: .8vmin; font-size: clamp(13px, 2.3vmin, 19px); background: #fff; border: .35vmin solid #1d1b4b; border-radius: 999px; padding: .3vmin 1.6vmin; }
+.ages { display: flex; gap: 1.4vmin; margin-top: 1.2vmin; flex-wrap: wrap; }
+.age { display: inline-flex; align-items: center; gap: .8vmin; font-size: clamp(18px, 3.6vmin, 32px); color: #fff; background: var(--c); border: .5vmin solid #1d1b4b; border-radius: 2vmin;
+  padding: .8vmin 2.4vmin; text-decoration: none; box-shadow: 0 .8vmin 0 #1d1b4b; -webkit-text-stroke: .15vmin #1d1b4b; paint-order: stroke; transition: transform .12s; }
+.age img { width: 5vmin; }
+.tag { position: absolute; top: -2.2vmin; left: 2.4vmin; font-size: clamp(13px, 2.2vmin, 19px); background: #1d1b4b; color: #fff; border-radius: 999px; padding: .3vmin 1.6vmin; }
+@media (max-aspect-ratio: 1/1) {
+  body { justify-content: flex-start; padding-top: 5vmin; }
+  .list { grid-template-columns: 1fr; width: min(92vw, 560px); gap: 4vmin; }
+  .g, .g.pic { grid-column: auto; flex-direction: row; text-align: left; }
+  .g > img { width: 20vmin; }
+}
 </style>
 </head>
 <body>
-<h1><img src="../img/fluent/game_die.png" alt=""> 보드게임 놀이터</h1>
+<h1><img src="../img/fluent/ribbon.png" alt=""> 나나자매 놀이터</h1>
 <p class="sub">하고 싶은 놀이를 눌러요</p>
 <div class="list">
-  <a class="g" href="../board/" style="--bg:#ffe9a8"><img src="../img/fluent/world_map.png" alt=""><div><b>지구 한 바퀴</b><span>나라를 사고 집을 짓고 통행료를 받아요</span><small>2~4명</small></div></a>
-  <a class="g" href="../ladder/" style="--bg:#d9f5c4"><img src="../img/fluent/rainbow.png" alt=""><div><b>무지개 사다리</b><span>1부터 100까지! 사다리는 쑥, 미끄럼틀은 쭉</span><small>2~4명</small></div></a>
-  <a class="g" href="../five/" style="--bg:#ffd9b0"><img src="../img/fluent/glowing_star.png" alt=""><div><b>다섯 줄 잇기</b><span>그림 카드로 칩을 놓아 다섯 개를 한 줄로</span><small>2~4명 · 폰으로 접속</small></div></a>
+  <div class="g pic" style="--bg:#fff3b0"><span class="tag">그림 찾기</span><img src="../img/fluent/artist_palette.png" alt="">
+    <div><b>틀린 그림</b><span>두 그림에서 다른 곳을 콕!</span>
+      <div class="ages"><a class="age" href="../?go=easy" style="--c:#0f8f84"><img src="../img/fluent/baby_chick.png" alt="">5살</a><a class="age" href="../?go=normal" style="--c:#ff4a2a"><img src="../img/fluent/hatching_chick.png" alt="">7살</a></div></div></div>
+  <a class="g pic" href="../?go=hidden" style="--bg:#e6d9ff"><span class="tag">그림 찾기</span><img src="../img/fluent/flashlight.png" alt="">
+    <div><b>숨은 그림</b><span>그림 속에 숨은 물건을 찾아요</span><small>7살</small></div></a>
+  <a class="g" href="../board/" style="--bg:#ffe9a8"><span class="tag">보드게임</span><img src="../img/fluent/world_map.png" alt=""><div><b>지구 한 바퀴</b><span>나라를 사고 집을 짓고 통행료를 받아요</span><small>2~4명</small></div></a>
+  <a class="g" href="../ladder/" style="--bg:#d9f5c4"><span class="tag">보드게임</span><img src="../img/fluent/rainbow.png" alt=""><div><b>사다리 게임</b><span>1부터 100까지! 사다리는 쑥, 미끄럼틀은 쭉</span><small>2~4명</small></div></a>
+  <a class="g" href="../five/" style="--bg:#ffd9b0"><span class="tag">보드게임</span><img src="../img/fluent/glowing_star.png" alt=""><div><b>다섯 줄 만들기</b><span>그림 카드로 칩을 놓아 다섯 개를 한 줄로</span><small>2~4명 · 폰으로 접속</small></div></a>
 </div>
-<div class="foot"><a href="../">그림 찾기 놀이로</a></div>
 <script>
-try { sessionStorage.setItem('hub', '1'); } catch (e) {}
+try { sessionStorage.setItem('hub', '1'); sessionStorage.setItem('appStarted', '1'); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js').then(r => r.update()).catch(() => {}));
 </script>
 </body>

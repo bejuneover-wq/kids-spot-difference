@@ -1,6 +1,6 @@
 {
   "appId": "kr.family.boardgames",
-  "appName": "보드게임 놀이터",
+  "appName": "나나자매 놀이터",
   "webDir": "www",
   "android": {
     "allowMixedContent": false

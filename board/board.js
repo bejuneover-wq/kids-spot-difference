@@ -268,6 +268,7 @@ function renderPlayers() {
     const c = PEL[p.idx].card;
     c.classList.toggle('cur', p.idx === G.cur && !G.over);
     c.classList.toggle('out', p.bankrupt);
+    if (PEL[p.idx].pawn) PEL[p.idx].pawn.style.display = p.bankrupt ? 'none' : '';
     countTo(c.querySelector('.money b'), +c.dataset.v, p.money); c.dataset.v = p.money;
     c.querySelector('.cashrow').innerHTML = cashHTML(p.money, 4);
     c.querySelector('.lands').innerHTML = owned(p).map(s => flag(s.flag)).join('');
@@ -346,12 +347,24 @@ async function transfer(from, to, amt) {
   await wait(500); render(); await wait(400);
 }
 async function pay(p, to, amt) {
+  if (p.bankrupt || (to && to !== 'fund' && to.bankrupt)) return; // 파산한 친구는 내지도 받지도 않아요
   if (p.money < amt && !(await raise(p, amt))) {
     if (p.money > 0) await transfer(p, to, p.money);
-    p.bankrupt = true; owned(p).forEach(c => unown(c.i)); render(); // 파산하면 나라는 은행으로
-    return gameOver(p);
+    return bankrupt(p);
   }
   await transfer(p, to, amt);
+}
+// 파산: 나라는 은행으로. 둘 이상 남으면 계속할지 끝낼지 골라요
+async function bankrupt(p) {
+  p.bankrupt = true; p.outAt = G.turns + 1; p.money = 0; owned(p).forEach(c => unown(c.i)); render();
+  const alive = G.players.filter(q => !q.bankrupt);
+  if (alive.length < 2) return gameOver(p);
+  say(`${jo(p.name, '이', '가')} 파산했어요. 남은 친구들끼리 계속할까요?`);
+  const v = await ask(`<div class="head"><img src="${IMG(p.animal)}" alt="" style="filter:grayscale(1)"></div><h2>${p.name} 파산!</h2>
+    <p>남은 친구 <b>${alive.map(q => q.name).join(', ')}</b>끼리 계속할까요?<br><small>계속하면 ${jo(p.name, '은', '는')} 구경하고, 끝내면 지금 재산으로 순위를 정해요</small></p>`,
+    [{ label: '계속하기', value: 1, cls: 'go' }, { label: '여기서 끝내기', value: 0, cls: 'no' }], () => 1);
+  if (!v) return gameOver(p);
+  setMsg(`${p.name} 없이 계속해요!`, true); await wait(900);
 }
 // 돈이 모자라면 나라를 은행에 반값에 판다. 다 팔아도 모자라면 false(파산)
 async function raise(p, amt) {
@@ -598,7 +611,7 @@ async function cityFlow(p, s) {
 }
 
 /* ---------- 깜짝 카드 ---------- */
-const others = p => G.players.filter(q => q !== p);
+const others = p => G.players.filter(q => q !== p && !q.bankrupt);
 const CARDS = [
   { t: '용돈을 받았어요!', d: '은행에서 5코인을 받아요', img: 'money_bag', f: p => transfer(null, p, 5) },
   { t: '생일 축하해요!', d: '친구들이 2코인씩 선물해요', img: 'birthday_cake', f: async p => { for (const q of others(p)) await pay(q, p, 2); } },
@@ -666,16 +679,18 @@ async function turn(p) {
     if (dbl && ++G.dbl >= 3) { SFX.bad(); setMsg('더블 세 번! 무인도로 가요', true); await wait(900); await flyTo(p, ISL, false); p.island = 3; render(); await wait(1000); return; }
     await move(p, n);
     await land(p);
-    if (!dbl || p.island > 0) return;
+    if (!dbl || p.island > 0 || p.bankrupt) return;
     setMsg('더블! 한 번 더 굴려요!', true); await wait(1100);
   }
 }
 async function loop() {
   const g = G;
   while (!g.over && G === g) {
-    await turn(G.players[G.cur]);
-    G.dbl = 0; G.cur = (G.cur + 1) % G.players.length; G.turns++;
-    if (AUTO && Q.get('last') && G.turns === +Q.get('last') && G.finalLeft == null) G.finalLeft = G.players.length + 1;
+    if (!G.players[G.cur].bankrupt) await turn(G.players[G.cur]);
+    if (g.over || G !== g) return;
+    G.dbl = 0; G.turns++;
+    do G.cur = (G.cur + 1) % G.players.length; while (G.players[G.cur].bankrupt); // 파산한 친구는 건너뛰어요
+    if (AUTO && Q.get('last') && G.turns === +Q.get('last') && G.finalLeft == null) G.finalLeft = G.players.filter(q => !q.bankrupt).length + 1;
     if (G.finalLeft != null && !g.over && --G.finalLeft <= 0) { await gameOver(null); return; }
   }
 }
@@ -696,7 +711,7 @@ async function lastRound() {
     <p>지금 차례부터 <b>모두 한 번씩만</b> 더 하고 끝나요.<br>끝나면 돈과 나라를 더해서 1등을 정해요.</p>`,
     [{ label: '네, 마지막 바퀴!', value: 1, cls: 'go' }, { label: '계속할래요', value: 0, cls: 'no' }]);
   if (!v || G.finalLeft != null) return;
-  G.finalLeft = G.players.length; save(); SFX.card(); say('마지막 바퀴! 모두 한 번씩만 더 해요');
+  G.finalLeft = G.players.filter(q => !q.bankrupt).length; save(); SFX.card(); say('마지막 바퀴! 모두 한 번씩만 더 해요');
   setMsg(`${G.players[G.cur].name} 차례! 주사위를 굴려요<br><b style="color:#e8336d">마지막 바퀴! ${G.finalLeft}번 남았어요</b>`);
   lastBtn();
 }
@@ -704,7 +719,7 @@ async function lastRound() {
 /* ---------- 끝 ---------- */
 function gameOver(loser) {
   G.over = true; if (!NOSAVE) localStorage.removeItem(SAVE); render();
-  const rank = G.players.filter(q => !q.bankrupt).sort((a, b) => assets(b) - assets(a)).concat(G.players.filter(q => q.bankrupt));
+  const rank = G.players.filter(q => !q.bankrupt).sort((a, b) => assets(b) - assets(a)).concat(G.players.filter(q => q.bankrupt).sort((a, b) => (b.outAt || 0) - (a.outAt || 0)));
   if (AUTO) {
     STATS.push({ turns: G.turns, n: G.players.length, loser: loser ? loser.name : '(마지막 바퀴)', winner: rank[0].name, check: checkMoney(), neg: G.players.some(q => q.money < 0) || G.fund < 0 });
     setTimeout(autoNext, 0);
@@ -833,7 +848,7 @@ function showRules(fromSetup) {
     <li>무인도: 더블이 나오면 바로 나가고, 아니면 세 번째 차례에 나가요.</li>
     <li>기부하기 칸에서 넣은 돈은 <b>기부함</b> 칸에 서는 사람이 모두 가져가요.</li>
     <li>풍선 여행: 가고 싶은 칸을 눌러 날아가요. 깜짝 카드: 좋은 일도, 아쉬운 일도 생겨요. <b>축제</b> 카드를 뽑으면 내 나라 하나의 통행료가 2배!</li>
-    <li>돈이 모자라면 나라를 은행에 <b>반값</b>에 팔아요. 다 팔아도 모자라면 <b>파산</b>! 게임이 끝나고, 나머지 친구들은 돈과 나라를 더해 순위를 정해요.</li>
+    <li>돈이 모자라면 나라를 은행에 <b>반값</b>에 팔아요. 다 팔아도 모자라면 <b>파산</b>! 남은 친구들끼리 <b>계속할지, 끝낼지</b> 골라요. 끝나면 돈과 나라를 더해 순위를 정해요.</li>
     <li>돈 그림: <span class="cash" style="font-size:1.1em"><span class="note h">100</span></span> 은 100코인, <span class="cash" style="font-size:1.1em"><span class="note">10</span></span> 은 10코인, ${coin('style="height:1.1em;vertical-align:-.2em"')} 은 1코인이에요.</li>
   </ol><div class="row"><button class="btn go" id="ok">알겠어요!</button></div></div>`;
   $('#ok').onclick = () => { SFX.click(); if (fromSetup) showSetup(); else if (prev && G && G.over) { sc.innerHTML = prev; } else sc.hidden = true; };

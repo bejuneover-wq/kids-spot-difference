@@ -131,6 +131,11 @@ function findLine(chip, cell, t, need) {
 }
 function newGame(seats, need, pics = 'mix', ai = 'smart') {
   usePics(pics);
+  // 4명이면 고른 팀(tm)대로, 차례는 빨강·파랑이 번갈아 오게 앉아요
+  if (seats.length === 4) {
+    const a = seats.filter(s => (s.tm || 0) === 0), b = seats.filter(s => s.tm === 1);
+    if (a.length === 2 && b.length === 2) seats = [a[0], b[0], a[1], b[1]];
+  }
   const n = seats.length, deck = [];
   for (let k = 0; k < 48; k++) deck.push(k, k);
   for (let k = 0; k < 4; k++) deck.push(W, R);
@@ -138,7 +143,7 @@ function newGame(seats, need, pics = 'mix', ai = 'smart') {
   const hs = n === 2 ? 6 : 5;
   G = {
     chip: Array(100).fill(null), need, pics: PSET, ai, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
-    seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, secret: s.secret || null, team: n === 4 ? k % 2 : k, hand: [] })),
+    seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, secret: s.secret || null, team: n === 4 ? (seats[k].tm != null ? seats[k].tm : k % 2) : k, hand: [] })),
   };
   for (let k = 0; k < hs; k++) for (const s of G.seats) s.hand.push(G.deck.pop());
   startTurn();
@@ -238,7 +243,7 @@ function aiMove(si) {
 /* ---------- 보여줄 상태 (기기마다 자기 카드만) ---------- */
 function viewFor(me) {
   return {
-    chip: G.chip, pics: G.pics, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
+    chip: G.chip, pics: G.pics, deckN: G.deck.length, top: G.disc.length ? G.disc[G.disc.length - 1] : null, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
     seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
     me, hand: me >= 0 ? G.seats[me].hand.slice() : null,
   };
@@ -254,7 +259,7 @@ addEventListener('pointercancel', () => { if (PEEK) { PEEK = false; render(V); }
 const lockable = v => !!(HOST && !AUTO && v && v.me >= 0 && G && G.seats[v.me] && G.seats[v.me].kind === 'local' && G.seats[v.me].secret);
 function layout() {
   const vw = innerWidth, vh = innerHeight, land = vw >= vh * 1.05;
-  const S = Math.floor(land ? Math.min(vh - 24, vw * 0.6) : Math.min(vw - 16, vh * 0.58));
+  const S = Math.floor(land ? Math.min(vh - 24, vw * 0.6) : Math.min(vw - 16, vh * 0.54));
   const r = document.documentElement.style;
   r.setProperty('--S', S + 'px'); r.setProperty('--u', (S / 100) + 'px');
   $('#app').className = land ? 'land' : 'port';
@@ -296,12 +301,19 @@ function render(v) {
     d.classList.toggle('win', !!(v.win && v.win.includes(i)));
   }
   if (fresh && v.last && v.last.kind === 'rm') { const d = cells[v.last.cell]; d.classList.remove('gone'); void d.offsetWidth; d.classList.add('gone'); }
-  // 친구들
-  const box = $('#players'); box.innerHTML = '';
-  v.seats.forEach((s, k) => {
-    const c = el('div', 'pl' + (k === v.cur && !v.over ? ' cur' : '') + (s.off ? ' off' : ''), `<img src="${IMG(s.animal)}" alt=""><span class="nm">${s.name}</span><span class="k">${s.kind === 'ai' ? '컴퓨터' : s.off ? '연결 끊김' : '카드 ' + s.n}</span>`);
-    c.style.setProperty('--tc', TCOL[s.team]); box.append(c);
+  // 나를 중심으로 둘러앉기: 내 다음 차례부터 왼쪽 → 위 → 오른쪽 (나는 아래, 내 카드)
+  const order = v.me >= 0 ? v.seats.map((_, k) => (v.me + 1 + k) % v.seats.length).filter(k => k !== v.me) : v.seats.map((_, k) => k);
+  const pos = v.me < 0 ? order.map(() => 'top') : order.length === 1 ? ['top'] : order.length === 2 ? ['left', 'right'] : ['left', 'top', 'right'];
+  const box = $('#opps'); box.innerHTML = '';
+  order.forEach((k, j) => {
+    const s = v.seats[k], fan = Math.min(s.n, 7);
+    const c = el('div', `op ${pos[j]}` + (k === v.cur && !v.over ? ' cur' : '') + (s.off ? ' off' : '') + (v.me >= 0 && s.team === v.seats[v.me].team ? ' mate' : ''),
+      `<div class="fan">${Array.from({ length: fan }, (_, i) => `<i style="--a:${(i - (fan - 1) / 2) * 9}deg"></i>`).join('')}</div><img src="${IMG(s.animal)}" alt=""><span class="nm">${s.name}</span><span class="k">${s.kind === 'ai' ? '컴퓨터' : s.off ? '연결 끊김' : `카드 ${s.n}`}${v.me >= 0 && s.team === v.seats[v.me].team ? ' · 우리 팀' : ''}</span>`);
+    c.dataset.seat = k; c.style.setProperty('--tc', TCOL[s.team]); box.append(c);
   });
+  // 카드 더미(남은 장수)와 버린 카드(맨 위가 방금 낸 카드)
+  $('#piles').innerHTML = `<div class="pile deck" style="--h:${Math.min(8, Math.ceil(v.deckN / 12))}"><span>${v.deckN}</span><small>남은 카드</small></div>
+    <div class="pile disc">${v.top != null ? `<div class="cd ${v.top === W ? 'wild' : v.top === R ? 'rm' : ''}"><img src="${IMG(cardImg(v.top))}" alt="">${cardName(v.top)}</div>` : '<small>버린 카드</small>'}</div>`;
   const cs = v.seats[v.cur], t = $('#turn');
   t.classList.toggle('none', v.over); t.style.setProperty('--tc', TCOL[cs.team]);
   $('#tav').src = IMG(cs.animal); $('#tname').textContent = myTurn() ? '내 차례!' : `${cs.name} 차례`;
@@ -336,6 +348,7 @@ function render(v) {
       h.append(b);
     });
   }
+  if (fresh && lastSeq >= 0 && v.last && !AUTO) flyCards(v);
   if (fresh) {
     lastSeq = v.seq;
     if (v.last && v.last.by === OPEN) { OPEN = -1; PEEK = false; } // 내가 두고 나면 다시 덮어요
@@ -343,6 +356,22 @@ function render(v) {
     if (v.over) setTimeout(() => showOver(v), AUTO ? 0 : 1400);
     else if (myTurn() && v.last) setTimeout(SFX.turn, 350);
   }
+}
+/* 카드 날아가기: 낸 사람 자리 → 판의 칸 → 버린 카드 더미, 그다음 더미 → 낸 사람 자리 */
+function flyCards(v) {
+  const L = v.last, who = L.by === v.me ? $('#handwrap') : $(`#opps .op[data-seat="${L.by}"]`) || $('#turn');
+  const cell = $('#board').children[L.cell], disc = $('.pile.disc'), deck = $('.pile.deck');
+  if (!who || !cell || !disc || !deck) return;
+  const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const [a, b, c, d] = [mid(who), mid(cell), mid(disc), mid(deck)];
+  const mk = html => { const e = el('div', 'flycard', html); document.body.append(e); return e; };
+  const T = ([x, y], s = 1, r = 0) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s}) rotate(${r}deg)`;
+  const f = mk(`<div class="cd ${L.card === W ? 'wild' : L.card === R ? 'rm' : ''}"><img src="${IMG(cardImg(L.card))}" alt="">${cardName(L.card)}</div>`);
+  f.animate([{ transform: T(a, .6, -10), opacity: .3 }, { transform: T(b, 1.1, 0), opacity: 1, offset: .55 }, { transform: T(b, 1, 0), offset: .7 }, { transform: T(c, .7, 6), opacity: 1 }],
+    { duration: 1100, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => f.remove(), () => f.remove());
+  const g = mk('<div class="cd back"></div>');
+  g.animate([{ transform: T(d, .6), opacity: 0 }, { transform: T(d, .7), opacity: 1, offset: .15 }, { transform: T(a, .5, 8), opacity: .9 }],
+    { duration: 650, delay: 1050, easing: 'ease-in-out', fill: 'both' }).finished.then(() => g.remove(), () => g.remove());
 }
 function onCell(i) {
   if (!myTurn()) return;
@@ -396,7 +425,7 @@ const loadPeer = () => peerLib || (peerLib = new Promise((res, rej) => { if (win
 const CID = localStorage.getItem('five-cid') || (() => { const c = Math.random().toString(36).slice(2, 10); localStorage.setItem('five-cid', c); return c; })();
 
 function lobbyMsg(cid) {
-  return { t: 'lobby', seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
+  return { t: 'lobby', seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, tm: s.tm || 0 })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
 }
 const sendLobby = () => { for (const [cid, conn] of HOST.conns) try { conn.send(lobbyMsg(cid)); } catch (e) {} };
 function openRoom() {
@@ -434,13 +463,29 @@ function onHostData(conn, d) {
     const name = cleanName(d.name || '') || animalName(d.animal), old = HOST.seats.findIndex(s => s.cid === d.cid);
     if (old >= 0) HOST.seats.splice(old, 1);
     if (HOST.seats.length >= 4 || HOST.seats.some(s => s.animal === d.animal) || !ANIMALS.some(a => a[0] === d.animal)) { conn.send(lobbyMsg(d.cid)); return; }
-    HOST.seats.push({ kind: 'remote', cid: d.cid, name, animal: d.animal });
+    HOST.seats.push({ kind: 'remote', cid: d.cid, name, animal: d.animal, tm: old >= 0 && d.tm != null ? d.tm : freeTeam() });
     SFX.join(); say(`${name} 들어왔어요`);
     sendLobby(); renderLobby();
+  } else if (d.t === 'team') {
+    if (G && !G.over) return;
+    const s = HOST.seats.find(x => x.cid === d.cid); if (!s) return;
+    s.tm = d.tm ? 1 : 0; SFX.click(); sendLobby(); renderLobby();
   } else if (d.t === 'play') {
     const k = G ? G.seats.findIndex(s => s.cid === d.cid) : -1;
     if (k >= 0 && play(k, d.hi, d.cell)) afterChange();
   }
+}
+
+/* ---------- 팀: 4명일 때 빨강 팀(0)·파랑 팀(1), 각자 골라요 ---------- */
+const TEAMN = ['빨강 팀', '파랑 팀'];
+const freeTeam = () => (HOST.seats.filter(s => (s.tm || 0) === 0).length <= HOST.seats.filter(s => s.tm === 1).length ? 0 : 1);
+const teamsOk = seats => seats.length !== 4 || seats.filter(s => (s.tm || 0) === 0).length === 2;
+// 팀 판: 두 칸에 팀원이 보이고, 누르면 팀을 옮겨요
+function teamBoard(seats, me, canMove) {
+  return `<div class="teams ${seats.length === 4 ? '' : 'idle'}">${[0, 1].map(t => `<div class="tcol" style="--tc:${TCOL[t]}"><div class="tt">${TEAMN[t]}</div>
+    ${seats.map((s, k) => ({ s, k })).filter(x => (x.s.tm || 0) === t).map(({ s, k }) => `<button class="tm ${k === me ? 'me' : ''}" data-k="${k}" ${canMove(k) ? '' : 'disabled'}><img src="${IMG(s.animal)}" alt="">${s.name}${canMove(k) ? `<span class="sw">${t ? '◀' : '▶'}</span>` : ''}</button>`).join('')}
+    </div>`).join('')}</div>
+    <div class="tnote">${seats.length === 4 ? (teamsOk(seats) ? '2대2 팀전! 같은 팀은 칩 색이 같아요' : '<b>팀을 2명씩</b> 맞춰야 시작할 수 있어요') : '팀은 <b>4명</b>이 되면 써요 · 미리 골라 둘 수 있어요'}</div>`;
 }
 
 /* ---------- 방장 대기실 ---------- */
@@ -459,28 +504,29 @@ function renderLobby() {
   sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
     <h2>함께 할 친구 모으기</h2>
     ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url}</div>` : `<div class="sub">${HOST.status || ''}</div>`}
-    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? k % 2 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? (s.secret ? '이 기기 · 비밀 그림' : '이 기기 · 방장') : '폰으로 접속'}</div></div>`).join('')}
+    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? s.tm || 0 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? (s.secret ? '이 기기 · 비밀 그림' : '이 기기 · 방장') : '폰으로 접속'}</div></div>`).join('')}
       ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
+    ${HOST.seats.length >= 2 ? teamBoard(HOST.seats, -1, () => true) : ''}
     ${HOST.seats.length === 3 && HOST.need === 5 ? `<div class="sub">3명은 서로 막느라 판이 꽉 차기 쉬워요. <b>쉬움(네 개)</b>을 켜면 더 재밌어요</div>` : ''}
-    ${HOST.seats.length === 4 ? `<div class="sub">4명이면 <b style="color:${TCOL[0]}">빨강 팀</b>(1·3번)과 <b style="color:${TCOL[1]}">파랑 팀</b>(2·4번)으로 나눠요</div>` : ''}
     <div class="row"><button class="btn" id="addLocal" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 이 기기에서 할 친구</button><button class="btn" id="addAI" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 컴퓨터 친구</button></div>
     <div class="row picks"><span>그림 판</span>${Object.entries(PICSETS).map(([k, t]) => `<button class="pk ${HOST.pics === k ? 'on' : ''}" data-pics="${k}"><img src="${IMG(t.icon)}" alt="">${t.name}</button>`).join('')}</div>
     ${HOST.seats.some(s => s.kind === 'ai') ? `<div class="row picks"><span>컴퓨터 친구</span>${[['baby', '아기', 'baby_bottle'], ['normal', '보통', 'robot'], ['smart', '똑똑이', 'crown']].map(([k, n, im]) => `<button class="pk ${HOST.ai === k ? 'on' : ''}" data-ai="${k}"><img src="${IMG(im)}" alt="">${n}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="opt ${HOST.need === 4 ? 'on' : ''}" id="easy"><span class="sw"></span>쉬움: <b>네 개</b>만 이어도 이겨요</button></div>
-    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 ? 'disabled' : ''}>시작!</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
+    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length >= 2 ? `${HOST.seats.length}명 시작!` : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
   sc.querySelectorAll('.del').forEach(b => b.onclick = () => {
     const s = HOST.seats[+b.dataset.k]; HOST.seats.splice(+b.dataset.k, 1);
     if (s.kind === 'remote') { const c = HOST.conns.get(s.cid); if (c) try { c.send(lobbyMsg(s.cid)); } catch (e) {} }
     SFX.click(); sendLobby(); renderLobby();
   });
+  sc.querySelectorAll('.tm').forEach(b => b.onclick = () => { const s = HOST.seats[+b.dataset.k]; s.tm = s.tm ? 0 : 1; SFX.click(); say(`${s.name} ${TEAMN[s.tm]}`); sendLobby(); renderLobby(); });
   const back = () => { HOST.picking = false; renderLobby(); };
   // 이 기기 첫 친구(방장)는 비밀 그림 없이 카드가 바로 보여요. 두 번째부터는 태블릿을 같이 쓰니 비밀 그림으로 가려요
-  const addSeat = (a, name, secret) => { HOST.picking = false; if (HOST.seats.length < 4 && !HOST.seats.some(s => s.animal === a)) HOST.seats.push({ kind: 'local', name, animal: a, secret, host: !secret }); sendLobby(); renderLobby(); };
+  const addSeat = (a, name, secret) => { HOST.picking = false; if (HOST.seats.length < 4 && !HOST.seats.some(s => s.animal === a)) HOST.seats.push({ kind: 'local', name, animal: a, secret, host: !secret, tm: freeTeam() }); sendLobby(); renderLobby(); };
   $('#addLocal').onclick = () => { HOST.picking = true; pickAnimal(HOST.seats.map(s => s.animal), (a, name) => {
     if (!HOST.seats.some(s => s.kind === 'local')) return addSeat(a, name, null);
     secretPick(name, a, secret => addSeat(a, name, secret), back);
   }, back); };
-  $('#addAI').onclick = () => { if (!free.length) return; const a = free[rnd(free.length)][0]; HOST.seats.push({ kind: 'ai', name: animalName(a), animal: a }); SFX.join(); sendLobby(); renderLobby(); };
+  $('#addAI').onclick = () => { if (!free.length) return; const a = free[rnd(free.length)][0]; HOST.seats.push({ kind: 'ai', name: animalName(a), animal: a, tm: freeTeam() }); SFX.join(); sendLobby(); renderLobby(); };
   sc.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => { HOST.pics = b.dataset.pics; localStorage.setItem('five-pics', HOST.pics); usePics(HOST.pics); SFX.click(); say(PICSETS[HOST.pics].name); renderLobby(); });
   sc.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { HOST.ai = b.dataset.ai; localStorage.setItem('five-ai', HOST.ai); SFX.click(); renderLobby(); });
   $('#easy').onclick = () => { HOST.need = HOST.need === 4 ? 5 : 4; localStorage.setItem('five-easy', HOST.need === 4 ? '1' : '0'); SFX.click(); sendLobby(); renderLobby(); };
@@ -594,10 +640,11 @@ function onClientData(d) {
     if (d.you < 0) return pickAnimal(d.seats.map(s => s.animal), (a, name) => { CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }); }, () => { location.href = location.pathname; });
     const me = d.seats[d.you];
     sc.innerHTML = `<div class="panel wait"><img src="${IMG(me.animal)}" alt=""><h2>${me.name}, 들어왔어요!</h2><p class="sub">방장이 <b>시작</b>을 누르면 내 카드가 나와요 ${d.need === 4 ? '(쉬움: 네 개 잇기)' : ''}</p>
-      <div class="seats">${d.seats.map(s => `<div class="seat"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
+      ${teamBoard(d.seats, d.you, k => k === d.you)}
       ${howTo(d.need)}
       <div class="row"><button class="btn" id="hear">🔊 규칙 듣기</button><button class="btn no" id="chg">동물 바꾸기</button></div></div>`;
     $('#hear').onclick = () => { ac(); say(howToSay(d.need)); };
+    sc.querySelectorAll('.tm:not([disabled])').forEach(b => b.onclick = () => { ac(); const t = me.tm ? 0 : 1; SFX.click(); say(TEAMN[t]); CLIENT.conn.send({ t: 'team', cid: CID, tm: t }); });
     if (!CLIENT.told) { CLIENT.told = true; setTimeout(() => say(`${me.name}, 들어왔어요! ` + howToSay(d.need)), 400); }
     $('#chg').onclick = () => pickAnimal(d.seats.filter((s, k) => k !== d.you).map(s => s.animal), (a, name) => CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }), () => onClientData(d));
     return;

@@ -400,12 +400,19 @@ function flyCards(v) {
     { duration: 650, delay: 1050, easing: 'ease-in-out', fill: 'both' }).finished.then(() => g.remove(), () => g.remove());
 }
 function onCell(i) {
-  if (!myTurn()) return;
-  if (lockable(V) && OPEN !== V.me) return; // 덮여 있으면 판을 눌러도 안 돼요
-  let hi = SEL;
-  if (hi < 0) hi = V.hand.findIndex(c => typeof c === 'number' && c === LAYOUT[i]); // 같은 그림 칸을 바로 눌러도 돼요
-  if (hi < 0 || !legalCells(V.chip, myTeam(), V.hand[hi]).includes(i)) return;
-  ac(); act(hi, i);
+  if (V && myTurn() && !(lockable(V) && OPEN !== V.me)) {
+    let hi = SEL;
+    if (hi < 0) hi = V.hand.findIndex(c => typeof c === 'number' && c === LAYOUT[i]); // 같은 그림 칸을 바로 눌러도 돼요
+    if (hi >= 0 && legalCells(V.chip, myTeam(), V.hand[hi]).includes(i)) { ac(); act(hi, i); return; }
+  }
+  if (V && V.chip[i]) peekCell(i); // 칩을 누르면 밑에 무슨 그림이 있는지 잠깐 보여줘요
+}
+function peekCell(i) {
+  const d = $('#board').children[i]; if (!d) return;
+  const name = isCorner(i) ? '별 칸' : PICS[LAYOUT[i]][1];
+  d.classList.add('peekc'); d.querySelectorAll('.peekb').forEach(e => e.remove());
+  d.append(el('div', 'peekb', name)); SFX.click(); say(name);
+  clearTimeout(d.pt); d.pt = setTimeout(() => { d.classList.remove('peekc'); d.querySelectorAll('.peekb').forEach(e => e.remove()); }, 1800);
 }
 function act(hi, cell) {
   if (HOST) { if (play(V.me, hi, cell)) afterChange(); }

@@ -240,3 +240,9 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .c.look { animation: look .8s ease-in-out infinite alternate; z-index: 2; }
 @keyframes look { from { box-shadow: 0 0 0 calc(var(--u) * .3) #39b6ff; } to { box-shadow: 0 0 0 calc(var(--u) * .9) #39b6ff; transform: scale(1.06); } }
 .cd.look { box-shadow: 0 0 0 calc(var(--u) * .6) #39b6ff, 0 calc(var(--u) * .5) 0 var(--ink); transform: translateY(calc(var(--u) * -1)); }
+
+/* 칩을 누르면 밑의 그림이 잠깐 보여요 */
+.c.peekc .chip { opacity: .12; transition: opacity .2s; }
+.c.peekc > img.pic { opacity: 1 !important; transform: scale(1.1); }
+.peekb { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -12%); white-space: nowrap; background: var(--ink); color: #fff; font-size: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * .3) calc(var(--u) * 1.2); border-radius: 999px; z-index: 6; pointer-events: none; animation: pop .2s ease-out; }

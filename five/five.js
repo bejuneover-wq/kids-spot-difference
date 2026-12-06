@@ -109,13 +109,33 @@ function legalCells(chip, team, card) {
   for (let i = 0; i < 100; i++) {
     if (isCorner(i)) continue;
     if (card === W) { if (!chip[i]) out.push(i); }
-    else if (card === R) { if (chip[i] && chip[i].t !== team) out.push(i); }
+    else if (card === R) { if (chip[i] && chip[i].t !== team && !chip[i].L) out.push(i); } // 완성한 빙고 줄의 칩(L)은 못 지워요
     else if (LAYOUT[i] === card && !chip[i]) out.push(i);
   }
   return out;
 }
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 // 방금 놓은 칸을 지나는, 같은 팀(귀퉁이 포함) need개 줄
+// 새 빙고 줄 찾기: 방금 놓은 칸을 지나는 need칸 줄. 이미 완성한 줄과는 칸 하나까지만 겹쳐도 돼요
+function findNewLines(chip, cell, t, need, mine) {
+  const used = new Set((mine || []).flat()), out = [], r0 = cell / 10 | 0, c0 = cell % 10;
+  for (const [dr, dc] of DIRS) {
+    const run = [cell];
+    for (const s of [1, -1]) for (let k = 1; ; k++) {
+      const r = r0 + dr * k * s, c = c0 + dc * k * s, i = r * 10 + c;
+      if (r < 0 || r > 9 || c < 0 || c > 9 || !owns(chip, i, t)) break;
+      if (s > 0) run.push(i); else run.unshift(i);
+    }
+    if (run.length < need) continue;
+    const at = run.indexOf(cell); let best = null;
+    for (let st = Math.max(0, at - need + 1); st <= Math.min(at, run.length - need); st++) {
+      const w = run.slice(st, st + need), ov = w.filter(i => used.has(i)).length;
+      if (ov <= 1 && (!best || ov < best.ov)) best = { w, ov };
+    }
+    if (best) { out.push(best.w); best.w.forEach(i => used.add(i)); }
+  }
+  return out;
+}
 function findLine(chip, cell, t, need) {
   const r0 = cell / 10 | 0, c0 = cell % 10;
   for (const [dr, dc] of DIRS) {
@@ -142,7 +162,7 @@ function newGame(seats, need, pics = 'mix', ai = 'smart') {
   shuffle(deck);
   const hs = n === 2 ? 6 : 5;
   G = {
-    chip: Array(100).fill(null), need, pics: PSET, ai, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
+    chip: Array(100).fill(null), need, target: seats.length === 4 ? 1 : 2, lines: {}, pics: PSET, ai, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
     seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, secret: s.secret || null, team: n === 4 ? (seats[k].tm != null ? seats[k].tm : k % 2) : k, hand: [] })),
   };
   for (let k = 0; k < hs; k++) for (const s of G.seats) s.hand.push(G.deck.pop());
@@ -169,8 +189,13 @@ function play(si, hi, cell) {
   G.moves = G.moves || {}; G.moves[si] = { cell, kind: G.last.kind }; // 친구마다 마지막으로 둔 칸
   const c = draw(); if (c != null) s.hand.push(c);
   (G.hist || (G.hist = [])).push({ c: cell, k: G.last.kind, t: s.team, a: s.animal }); // 다시 보기용
-  G.seq++; G.turns++;
-  if (card !== R) { const line = findLine(G.chip, cell, s.team, G.need); if (line) { G.over = true; G.win = line; G.winner = s.team; return true; } }
+  G.seq++; G.turns++; G.note2 = '';
+  if (card !== R) {
+    const L = G.lines || (G.lines = {}), mine = L[s.team] || (L[s.team] = []), tg = G.target || 1;
+    for (const w of findNewLines(G.chip, cell, s.team, G.need, mine)) { mine.push(w); w.forEach(i => { if (G.chip[i]) G.chip[i].L = 1; }); G.note2 = `${s.name} 빙고! (${Math.min(mine.length, tg)}/${tg})`; }
+    if (mine.length >= tg) { G.over = true; G.win = mine.flat(); G.winner = s.team; return true; }
+  }
+  G.lastNote2 = G.note2 || '';
   nextTurn();
   return true;
 }
@@ -181,9 +206,9 @@ function nextTurn() {
   }
   // 아무도 놓을 수 없으면(판이 꽉 참) 가장 긴 줄을 만든 쪽이 이겨요. 길이가 같으면 칩이 많은 쪽, 그것도 같으면 비김
   G.over = true; G.full = true;
-  const sc = t => { const run = longestRun(t); return { t, run, k: run.length * 1000 + G.chip.filter(c => c && c.t === t).length }; };
+  const sc = t => { const run = longestRun(t), nb = ((G.lines || {})[t] || []).length; return { t, run, nb, k: nb * 1e6 + run.length * 1000 + G.chip.filter(c => c && c.t === t).length }; };
   const best = [...new Set(G.seats.map(s => s.team))].map(sc).sort((a, b) => b.k - a.k);
-  if (best.length > 1 && best[0].k > best[1].k) { G.winner = best[0].t; G.win = best[0].run; G.tieChips = best[0].run.length === best[1].run.length; } else G.winner = null;
+  if (best.length > 1 && best[0].k > best[1].k) { G.winner = best[0].t; G.win = best[0].nb > best[1].nb ? ((G.lines || {})[best[0].t] || []).flat() : best[0].run; G.tieChips = best[0].nb === best[1].nb && best[0].run.length === best[1].run.length; G.byBingo = best[0].nb > best[1].nb; } else G.winner = null;
 }
 function longestRun(t) {
   let best = [];
@@ -245,7 +270,7 @@ function aiMove(si) {
 /* ---------- 보여줄 상태 (기기마다 자기 카드만) ---------- */
 function viewFor(me) {
   return { ver: VER,
-    chip: G.chip, pics: G.pics, deckN: G.deck.length, top: G.disc.length ? G.disc[G.disc.length - 1] : null, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
+    chip: G.chip, pics: G.pics, deckN: G.deck.length, top: G.disc.length ? G.disc[G.disc.length - 1] : null, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, byBingo: !!G.byBingo, target: G.target || 1, bingo: Object.fromEntries(Object.entries(G.lines || {}).map(([t, l]) => [t, l.length])), win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note, note2: G.lastNote2,
     seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
     me, hand: me >= 0 ? G.seats[me].hand.slice() : null, moves: G.moves || {}, hist: G.over ? G.hist || [] : undefined,
   };
@@ -310,6 +335,7 @@ function render(v) {
     d.classList.toggle('last', !!(v.last && v.last.cell === i && v.last.kind === 'put'));
     d.classList.remove('mv', 'mvrm', 'mvnow'); const ob = d.querySelector('.mvb'); if (ob) ob.remove();
     d.classList.toggle('win', !!(v.win && v.win.includes(i)));
+    d.classList.toggle('lk', !!(ch && ch.L));
   }
   // 친구들이 마지막으로 둔 칸: 그 친구 팀 색 테두리 + 동물 표시 (방금 둔 칸은 반짝)
   for (const [k, m] of Object.entries(v.moves || {})) {
@@ -329,7 +355,7 @@ function render(v) {
   order.forEach((k, j) => {
     const s = v.seats[k], fan = Math.min(s.n, 7);
     const c = el('div', `op ${pos[j]}` + (k === v.cur && !v.over ? ' cur' : '') + (s.off ? ' off' : '') + (v.me >= 0 && s.team === v.seats[v.me].team ? ' mate' : ''),
-      `<div class="fan">${Array.from({ length: fan }, (_, i) => `<i style="--a:${(i - (fan - 1) / 2) * 9}deg"></i>`).join('')}</div><img src="${IMG(s.animal)}" alt=""><span class="nm">${s.name}</span><span class="k">${s.kind === 'ai' ? '컴퓨터' : s.off ? '연결 끊김' : `카드 ${s.n}`}${v.me >= 0 && s.team === v.seats[v.me].team ? ' · 우리 팀' : ''}</span>`);
+      `<div class="fan">${Array.from({ length: fan }, (_, i) => `<i style="--a:${(i - (fan - 1) / 2) * 9}deg"></i>`).join('')}</div><img src="${IMG(s.animal)}" alt=""><span class="nm">${s.name}</span><span class="k">${s.kind === 'ai' ? '컴퓨터' : s.off ? '연결 끊김' : `카드 ${s.n}`}${v.me >= 0 && s.team === v.seats[v.me].team ? ' · 우리 팀' : ''}</span>${v.target > 1 ? `<span class="bg">빙고 ${(v.bingo || {})[s.team] || 0}/${v.target}</span>` : ''}`);
     c.dataset.seat = k; c.style.setProperty('--tc', TCOL[s.team]); box.append(c);
   });
   // 카드 더미(남은 장수)와 버린 카드(맨 위가 방금 낸 카드)
@@ -340,7 +366,7 @@ function render(v) {
   $('#tav').src = IMG(cs.animal); $('#tname').textContent = myTurn() ? '내 차례!' : `${cs.name} 차례`;
   // 메시지
   let m = '';
-  if (v.last) { const b = v.seats[v.last.by]; m = v.last.kind === 'rm' ? `${b.name}: <b>요술봉</b>으로 칩을 없앴어요` : `${b.name}: <b>${cardName(v.last.card)}</b> 카드`; }
+  if (v.last && v.note2 && !v.over) { m = `<b>${v.note2}</b>`; } else if (v.last) { const b = v.seats[v.last.by]; m = v.last.kind === 'rm' ? `${b.name}: <b>요술봉</b>으로 칩을 없앴어요` : `${b.name}: <b>${cardName(v.last.card)}</b> 카드`; }
   if (myTurn() && lockable(v) && OPEN !== v.me) m = (v.note ? v.note + '<br>' : '') + '<b>내 카드 보기</b>를 누르고 비밀 그림을 맞혀요';
   else if (myTurn()) m = SEL >= 0 ? (v.hand[SEL] === R ? '없앨 <b>친구 칩</b>을 눌러요' : '반짝이는 칸을 눌러 칩을 놓아요') : (v.note ? v.note + '<br>' : '') + '카드를 고르거나, 같은 그림 칸을 바로 눌러요';
   if (!myTurn() && LOOK >= 0 && v.hand && v.hand[LOOK] != null) { const c = v.hand[LOOK]; m = typeof c === 'number' ? `<b>${jo(cardName(c), '은', '는')}</b> 판에 두 군데! 파랗게 반짝이는 칸이에요` : c === W ? '<b>무지개</b>는 빈칸 아무 데나 놓을 수 있어요' : '<b>요술봉</b>은 친구 칩 하나를 없앨 수 있어요'; }
@@ -349,7 +375,7 @@ function render(v) {
   const hw = $('#handwrap'); hw.hidden = !v.hand;
   if (v.hand) {
     const lab = $('#handlab'), h = $('#hand'), lk = lockable(v), open = !lk || (OPEN === v.me && (myTurn() || PEEK));
-    lab.innerHTML = `${v.seats[v.me].name}의 카드`; h.innerHTML = '';
+    lab.innerHTML = `${v.seats[v.me].name}의 카드${v.target > 1 ? ` <span class="bg">빙고 ${(v.bingo || {})[v.seats[v.me].team] || 0}/${v.target}</span>` : ''}`; h.innerHTML = '';
     if (lk) {
       // 태블릿을 같이 볼 때: 카드는 늘 뒤집혀 있고, 비밀 그림을 맞혀야 열려요
       const tools = el('div', 'lock');
@@ -460,7 +486,8 @@ function aiTurn() {
   afterChange();
 }
 function hostStart() {
-  newGame(HOST.seats, HOST.need, HOST.pics, HOST.ai); SHOWN = -2; lastSeq = -1; THINK.clear(); REPLAY++; showOver.auto = false;
+  // 1:1:1은 다섯 개로 빙고 2개면 판이 꽉 차기 쉬워서(시험 80%) 네 개 잇기로 해요
+  newGame(HOST.seats, HOST.seats.length === 3 ? 4 : HOST.need, HOST.pics, HOST.ai); SHOWN = -2; lastSeq = -1; THINK.clear(); REPLAY++; showOver.auto = false;
   $('#screen').hidden = true; window.__busy = true;
   wake();
   afterChange();
@@ -470,7 +497,7 @@ const wake = () => { try { if (navigator.wakeLock && !WL) navigator.wakeLock.req
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G && !G.over) wake(); });
 
 /* ---------- 접속 (PeerJS: 기기끼리 직접, 방 코드 4자리) ---------- */
-const VER = 36; // 방장·참가자 버전이 다르면 안내해요
+const VER = 37; // 방장·참가자 버전이 다르면 안내해요
 const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'kidsfive-2026-';
 let peerLib = null;
@@ -485,7 +512,7 @@ const loadPeer = () => peerLib || (peerLib = new Promise((res, rej) => {
 const CID = localStorage.getItem('five-cid') || (() => { const c = Math.random().toString(36).slice(2, 10); localStorage.setItem('five-cid', c); return c; })();
 
 function lobbyMsg(cid) {
-  return { t: 'lobby', ver: VER, seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, tm: s.tm || 0 })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
+  return { t: 'lobby', ver: VER, seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, tm: s.tm || 0 })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.seats.length === 3 ? 4 : HOST.need };
 }
 const sendLobby = () => {
   for (const [cid, conn] of HOST.conns) try { conn.send(lobbyMsg(cid)); } catch (e) {}
@@ -562,7 +589,7 @@ function teamBoard(seats, me, canMove) {
   return `<div class="teams ${seats.length === 4 ? '' : 'idle'}">${[0, 1].map(t => `<div class="tcol" style="--tc:${TCOL[t]}"><div class="tt">${TEAMN[t]}</div>
     ${seats.map((s, k) => ({ s, k })).filter(x => (x.s.tm || 0) === t).map(({ s, k }) => `<button class="tm ${k === me ? 'me' : ''}" data-k="${k}" ${canMove(k) ? '' : 'disabled'}><img src="${IMG(s.animal)}" alt="">${s.name}${canMove(k) ? `<span class="sw">${t ? '◀' : '▶'}</span>` : ''}</button>`).join('')}
     </div>`).join('')}</div>
-    <div class="tnote">${seats.length === 4 ? (teamsOk(seats) ? '2대2 팀전! 같은 팀은 칩 색이 같아요' : '<b>팀을 2명씩</b> 맞춰야 시작할 수 있어요') : '팀은 <b>4명</b>이 되면 써요 · 미리 골라 둘 수 있어요'}</div>`;
+    <div class="tnote">${seats.length === 4 ? (teamsOk(seats) ? '2대2 팀전! 같은 팀은 칩 색이 같아요 · 빙고 1개면 이겨요' : '<b>팀을 2명씩</b> 맞춰야 시작할 수 있어요') : `${seats.length === 3 ? '1:1:1' : '1:1'} 개인전 · 빙고 <b>2개</b>를 먼저 만들면 이겨요 (4명이 되면 2대2 팀전)`}</div>`;
 }
 
 /* ---------- 방장 대기실 ---------- */
@@ -585,13 +612,13 @@ function renderLobby() {
     <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? s.tm || 0 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? (s.secret ? '이 기기 · 비밀 그림' : '이 기기 · 방장') : '폰으로 접속'}</div></div>`).join('')}
       ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
     ${HOST.seats.length >= 2 ? teamBoard(HOST.seats, -1, () => true) : ''}
-    ${HOST.seats.length === 3 && HOST.need === 5 ? `<div class="sub">3명은 서로 막느라 판이 꽉 차기 쉬워요. <b>쉬움(네 개)</b>을 켜면 더 재밌어요</div>` : ''}
+    ${HOST.seats.length === 3 ? `<div class="sub">1:1:1은 <b>네 개 잇기</b>로 해요 (다섯 개면 서로 막느라 판이 꽉 차요)</div>` : ''}
     <div class="row"><button class="btn" id="addLocal" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 이 기기에서 할 친구</button><button class="btn" id="addAI" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 컴퓨터 친구</button></div>
     <div class="row picks"><span>그림 판</span>${Object.entries(PICSETS).map(([k, t]) => `<button class="pk ${HOST.pics === k ? 'on' : ''}" data-pics="${k}"><img src="${IMG(t.icon)}" alt="">${t.name}</button>`).join('')}</div>
     ${HOST.seats.some(s => s.kind === 'ai') ? `<div class="row picks"><span>컴퓨터 친구</span>${[['baby', '아기', 'baby_bottle'], ['normal', '보통', 'robot'], ['smart', '똑똑이', 'crown']].map(([k, n, im]) => `<button class="pk ${HOST.ai === k ? 'on' : ''}" data-ai="${k}"><img src="${IMG(im)}" alt="">${n}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="opt ${HOST.need === 4 ? 'on' : ''}" id="easy"><span class="sw"></span>쉬움: <b>네 개</b>만 이어도 이겨요</button></div>
     ${loadGame() ? `<div class="row"><button class="btn" id="resume" style="background:#ff9a1a">↩ 하던 판 이어 하기</button></div>` : ''}
-    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length >= 2 ? `${HOST.seats.length}명 시작!` : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
+    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length === 3 ? '1:1:1 시작!' : HOST.seats.length === 2 ? '1:1 시작!' : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
   sc.querySelectorAll('.del').forEach(b => b.onclick = () => {
     const s = HOST.seats[+b.dataset.k]; HOST.seats.splice(+b.dataset.k, 1);
     if (s.kind === 'remote') { const c = HOST.conns.get(s.cid); if (c) try { c.send(lobbyMsg(s.cid)); } catch (e) {} }
@@ -862,7 +889,7 @@ const HOWTO = need => [
   ['red_apple', '내 차례가 되면 <b>카드 한 장</b>을 골라요'],
   ['glowing_star', '판에서 <b>같은 그림</b> 칸을 눌러 칩을 놓아요 (같은 그림은 두 군데!)'],
   ['rainbow', '<b>무지개</b> 카드는 빈칸 아무 데나, <b>요술봉</b>은 친구 칩 하나를 없애요'],
-  ['trophy', `내 칩 <b>${need}개</b>를 한 줄로 먼저 이으면 이겨요! 귀퉁이 별 칸은 모두의 칩이에요`],
+  ['trophy', `내 칩 <b>${need}개</b>를 한 줄로 이으면 <b>빙고</b>! 2~3명은 빙고 <b>2개</b>, 4명 팀전은 <b>1개</b>를 먼저 만들면 이겨요. 귀퉁이 별 칸은 모두의 칩, 완성한 빙고 줄은 요술봉으로 못 지워요`],
 ];
 const howTo = need => `<div class="howto"><b class="ht">이렇게 놀아요</b>${HOWTO(need).map(([im, t], k) => `<div class="hs"><span class="hn">${k + 1}</span><img src="${IMG(im)}" alt=""><span>${t}</span></div>`).join('')}</div>`;
 const howToSay = need => HOWTO(need).map(([, t]) => t.replace(/<[^>]+>/g, '')).join('. ');
@@ -915,7 +942,7 @@ function showOver(v) {
   SFX.win(); say(title);
   sc.innerHTML = `<div class="panel over"><h1><img src="${IMG('trophy')}" alt=""> ${title}</h1>
     <div class="seats">${ws.map(s => `<div class="seat" style="--tc:${TCOL[s.team]}"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
-    <p class="sub">${v.full ? `판이 꽉 찼어요! ${v.winner == null ? '가장 긴 줄이 같아요' : (v.tieChips ? `가장 긴 줄은 같고, 칩이 더 많아요` : `가장 긴 줄(${v.win.length}개)을 만들었어요`)}` : `${v.need}개를 한 줄로 이었어요!`} ${mine ? '축하해요!' : ''}</p>
+    <p class="sub">${v.full ? `판이 꽉 찼어요! ${v.winner == null ? '가장 긴 줄이 같아요' : (v.byBingo ? `빙고를 더 많이 만들었어요` : v.tieChips ? `빙고·가장 긴 줄은 같고, 칩이 더 많아요` : `가장 긴 줄(${v.win.length}개)을 만들었어요`)}` : v.target > 1 ? `빙고 ${v.target}개를 먼저 완성했어요!` : `${v.need}개를 한 줄로 이었어요!`} ${mine ? '축하해요!' : ''}</p>
     <div class="row"><button class="btn" id="see">판 보기</button><button class="btn" id="rp">▶ 다시 보기</button>${HOST ? `<button class="btn go" id="again">같은 친구들과 한 판 더!</button><button class="btn no" id="lob">대기실로</button><button class="btn" id="hofo"><img src="${IMG('trophy')}" alt="">명예의 전당</button>` : ''}</div>
     ${HOST ? '' : '<p class="sub">방장이 한 판 더를 누르면 이어서 해요</p>'}</div>`;
   $('#see').onclick = () => { sc.hidden = true; };
@@ -952,7 +979,8 @@ function showRules(back) {
     <li><img src="${IMG('rainbow')}" alt=""> <b>무지개 카드</b>: 빈칸 아무 데나 놓아요.</li>
     <li><img src="${IMG('magic_wand')}" alt=""> <b>요술봉 카드</b>: 친구 칩 하나를 뿅 없애요.</li>
     <li><img src="${IMG('glowing_star')}" alt=""> 네 귀퉁이 <b>별 칸</b>은 모두의 칩이에요. 칩을 놓지 않아도 내 줄에 넣어 세요.</li>
-    <li>같은 색 칩 <b>다섯 개</b>(쉬움은 네 개)를 가로, 세로, 대각선 한 줄로 먼저 이으면 이겨요!</li>
+    <li>같은 색 칩 <b>다섯 개</b>(쉬움은 네 개)를 가로, 세로, 대각선 한 줄로 이으면 <b>빙고</b>! 2~3명 개인전은 빙고 <b>2개</b>, 4명 팀전은 <b>1개</b>를 먼저 만들면 이겨요. 두 빙고는 칸 하나까지 겹쳐도 돼요.</li>
+    <li>완성한 빙고 줄의 칩(금색 테두리)은 <b>요술봉으로 지울 수 없어요</b>.</li>
     <li>4명이면 2대2 팀이에요. 같은 팀은 칩 색이 같아요.</li>
     <li>두 칸이 다 차서 놓을 곳이 없는 카드는 차례가 올 때 새 카드로 바꿔 줘요.</li>
     <li>태블릿에서 하는 친구의 카드는 <b>뒤집혀</b> 있어요. 내 <b>비밀 그림</b>을 눌러야 열리고, 내가 두면 다시 덮여요. 내 차례가 아닐 땐 <b>꾹 누르는 동안만</b> 보여요.</li>

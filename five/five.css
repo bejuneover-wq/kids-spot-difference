@@ -278,3 +278,10 @@ body.replaying #reacts, body.replaying #handwrap { opacity: .4; pointer-events: 
 #verh { position: fixed; left: 50%; bottom: 2vmin; transform: translateX(-50%); z-index: 95; background: #fff3b0; border: .45vmin solid var(--ink); border-radius: 999px; padding: 1vmin 3vmin; font-size: 3vmin; white-space: nowrap; box-shadow: 0 .6vmin 0 var(--ink); }
 #verh b { color: #e8336d; font-weight: normal; }
 @media (max-aspect-ratio: 1/1) { #verh { font-size: 3.6vmin; white-space: normal; width: 92vw; text-align: center; border-radius: 3vmin; } }
+
+/* 빙고 줄(잠금) · 빙고 수 */
+.c.lk .chip { box-shadow: 0 0 0 calc(var(--u) * .2) var(--ink), 0 0 0 calc(var(--u) * .7) #ffd23f, 0 calc(var(--u) * .35) 0 calc(var(--u) * .2) var(--ink); }
+.c.lk::before { content: '🔒'; position: absolute; right: -6%; bottom: -6%; font-size: calc(var(--u) * 1.8); z-index: 4; }
+.bg { display: inline-block; font-size: calc(var(--u) * 1.8); background: #ffe066; border: calc(var(--u) * .2) solid var(--ink); border-radius: 999px; padding: 0 calc(var(--u) * .7); margin-top: calc(var(--u) * .3); white-space: nowrap; }
+#handlab .bg { font-size: calc(var(--u) * 2); vertical-align: middle; }
+#app.port .op .bg { font-size: calc(var(--u) * 2.4); }

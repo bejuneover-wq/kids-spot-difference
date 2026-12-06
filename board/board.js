@@ -532,27 +532,25 @@ function addLife(name, country) {
   return true;
 }
 const STAMP_BONUS = 10;
-const stampHTML = (s, cls = '') => `<span class="stamp ${cls}" style="--sc:${SETS[s.set].col};--rot:${(s.i * 37) % 30 - 15}deg"><img src="${IMG(s.sym)}" alt=""><small>${s.name}</small></span>`;
+const stampHTML = (s, cls = '') => `<span class="stamp ${cls}" data-i="${s.i}" style="--sc:${SETS[s.set].col};--rot:${(s.i * 37) % 30 - 15}deg"><img src="${IMG(s.sym)}" alt=""><small>${s.name}</small></span>`;
 async function stamp(p, s) {
   if (p.stamps.includes(s.i)) return;
   p.stamps.push(s.i); flash(s);
   const first = addLife(p.name, s.name);
-  setMsg(`<img src="${IMG('notebook_with_decorative_cover')}" alt="" style="height:1.2em;vertical-align:-.25em"> 여권 도장 쾅! ${s.name} (${p.stamps.length}/${CITIES.length})`);
-  render();
-  if (!AUTO) {
-    // 화면 가운데에 큰 도장이 쾅!
-    const r = $('#board').getBoundingClientRect(), box = el('div', 'bigstamp', `${stampHTML(s)}<div class="fact"><b>${s.name}</b> ${FACTS[s.name] || ''}${first ? '<em>평생 여권에 새 도장!</em>' : ''}</div>`);
-    box.style.left = r.left + r.width / 2 + 'px'; box.style.top = r.top + r.height / 2 + 'px';
-    $('#fly').append(box);
-    SFX.stamp(); say(`쾅! ${s.name}. ${FACTS[s.name] || ''}`);
-    await wait(2200); box.classList.add('out'); await wait(350); box.remove();
-  }
+  setMsg(`<img src="${IMG('notebook_with_decorative_cover')}" alt="" style="height:1.2em;vertical-align:-.25em"> 여권 도장 쾅! ${s.name} (${p.stamps.length}/${CITIES.length})${first ? ' <small>평생 첫 도장!</small>' : ''}`);
+  // 게임 중엔 짧게만 알려요. 큰 도장은 여권에서 도장을 누를 때만 보여요
+  SFX.stamp(); render(); await wait(500);
   if (!p.setStamp.includes(s.set) && s.mates.every(t => p.stamps.includes(t.i))) {
     p.setStamp.push(s.set); SFX.win();
-    say(`${SETS[s.set].name} 도장을 다 모았어요! ${STAMP_BONUS}코인!`);
-    await ask(`<div class="stamps">${s.mates.map(t => stampHTML(t)).join('')}</div><h2>${SETS[s.set].name} 여권 완성!</h2><p>${s.mates.map(t => t.name).join(', ')}에 다 가 봤어요.<br>여행 상으로 <b>${STAMP_BONUS}코인</b>을 받아요!</p>`, [{ label: '야호!', value: 1, cls: 'go' }]);
+    setMsg(`${SETS[s.set].name} 여권 완성! 여행 상 <b>${STAMP_BONUS}코인</b>`, true);
     await transfer(null, p, STAMP_BONUS);
   }
+}
+// 여권에서 도장을 누르면 크게 쾅! 나라 이야기와 함께 (아무 데나 누르면 닫혀요)
+function bigStamp(s, first) {
+  const w = el('div', 'bigwrap', `<div class="bigstamp">${stampHTML(s)}<div class="fact"><b>${s.name}</b> · 수도 ${s.cap}<br>${FACTS[s.name] || ''}${first ? '<em>평생 여권에 새 도장!</em>' : ''}</div></div>`);
+  w.onclick = () => { SFX.click(); w.remove(); };
+  document.body.append(w); SFX.stamp(); say(`${s.name}. 수도는 ${s.cap}. ${FACTS[s.name] || ''}`);
 }
 function passport(p) {
   if (!rollResolve || !$('#modal').hidden) return;
@@ -560,7 +558,8 @@ function passport(p) {
   say(`${p.name}의 여권. 이번 여행 도장 ${p.stamps.length}개`);
   ask(`<h2><img src="${IMG(p.animal)}" alt="" style="height:1.2em;vertical-align:-.25em"> ${p.name}의 여권 <small>이번 여행 ${p.stamps.length}/${CITIES.length}${life ? ` · 평생 ${life}/${CITIES.length}` : ''}</small></h2>
     <div class="pass">${Object.keys(SETS).map(k => { const m = CITIES.filter(c => c.set === k); return `<div class="pr" style="--sc:${SETS[k].col}"><span class="sn">${SETS[k].name}${p.setStamp.includes(k) ? '<br>완성!' : ''}</span>${m.map(c => p.stamps.includes(c.i) ? stampHTML(c, 'sm') : `<span class="stamp sm empty">${flag(c.flag)}<small>${c.name}</small></span>`).join('')}</div>`; }).join('')}</div>
-    <p><small>처음 가 본 나라마다 도장 쾅! 한 대륙을 다 모으면 ${STAMP_BONUS}코인 · 평생 여권은 게임이 끝나도 남아요</small></p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
+    <p><small>도장을 누르면 크게 볼 수 있어요 · 한 대륙을 다 모으면 ${STAMP_BONUS}코인 · 평생 여권은 게임이 끝나도 남아요</small></p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
+  $('#modal').querySelectorAll('.stamp:not(.empty)').forEach(e => e.onclick = () => bigStamp(SQ[+e.dataset.i]));
 }
 
 const lvIcon = k => (k >= 4 ? `<img src="${IMG('crown')}" alt="">` : k ? Array.from({ length: k }, () => `<img src="${IMG('house')}" alt="">`).join('') : '땅');

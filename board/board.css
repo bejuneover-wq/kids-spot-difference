@@ -304,7 +304,9 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .stamp.empty .flag { width: 46%; opacity: .45; filter: grayscale(.6); }
 .pass .pr { padding: calc(var(--u) * .5) calc(var(--u) * 1); }
 .stamps { display: flex; justify-content: center; gap: calc(var(--u) * 1.4); margin-bottom: calc(var(--u) * 1); }
-.bigstamp { position: fixed; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); z-index: 60; }
+.bigwrap { position: fixed; inset: 0; z-index: 70; background: #1d1b4b99; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pass .stamp:not(.empty) { cursor: pointer; }
+.bigstamp { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); z-index: 60; }
 .bigstamp .stamp { width: calc(var(--u) * 30); height: calc(var(--u) * 30); border-width: calc(var(--u) * 1.2); outline-width: calc(var(--u) * .6); outline-offset: calc(var(--u) * -3.4);
   box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) #0004; animation: slam .45s cubic-bezier(.2, 1.6, .5, 1) both; }
 .bigstamp .stamp small { font-size: calc(var(--u) * 4); }

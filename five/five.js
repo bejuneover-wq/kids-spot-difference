@@ -517,6 +517,7 @@ function openRoom() {
 }
 function onHostData(conn, d) {
   if (!d || !d.cid) return;
+  if (d.t === 'ping') { try { conn.send({ t: 'pong' }); } catch (e) {} const s = G && G.seats.find(x => x.cid === d.cid); if (s) s.seen = Date.now(); return; }
   if (d.t === 'hi' && d.watch) { // 구경하기: 인원에 안 들어가고, 게임 중에도 들어와요
     (HOST.watch || (HOST.watch = new Map())).set(d.cid, conn);
     if (G && !G.over) conn.send({ t: 'view', v: viewFor(-1) }); else conn.send(Object.assign(lobbyMsg(''), { watch: true }));
@@ -532,7 +533,8 @@ function onHostData(conn, d) {
     if (G && !G.over) return;
     const name = cleanName(d.name || '') || animalName(d.animal), old = HOST.seats.findIndex(s => s.cid === d.cid);
     if (old >= 0) HOST.seats.splice(old, 1);
-    if (HOST.seats.length >= 4 || HOST.seats.some(s => s.animal === d.animal) || !ANIMALS.some(a => a[0] === d.animal)) { conn.send(lobbyMsg(d.cid)); return; }
+    if (HOST.seats.length >= 4) { conn.send(Object.assign(lobbyMsg(d.cid), { full: true })); return; }
+    if (HOST.seats.some(s => s.animal === d.animal) || !ANIMALS.some(a => a[0] === d.animal)) { conn.send(lobbyMsg(d.cid)); return; }
     HOST.seats.push({ kind: 'remote', cid: d.cid, name, animal: d.animal, tm: old >= 0 && d.tm != null ? d.tm : freeTeam() });
     SFX.join(); say(`${name} 들어왔어요`);
     sendLobby(); renderLobby();
@@ -729,16 +731,19 @@ function connect(code, watch = false) {
     const retrying = !!(CLIENT && CLIENT.lost);
     CLIENT = { peer, conn: null, code, watch, retrying, told: CLIENT && CLIENT.told };
     clearTimeout(connect.t); connect.t = setTimeout(() => { if (CLIENT && CLIENT.peer === peer && !CLIENT.conn) fail('②', '인터넷 중계 서버에 연결이 안 돼요.'); }, 12000);
+    const mine = () => CLIENT && CLIENT.peer === peer; // 예전 연결이 늦게 보내는 신호는 무시해요 (끊김이 돌고 도는 문제)
     peer.on('open', () => {
+      if (!mine()) return;
       if (!quiet) jmsg(`② 방 <b>${code}</b> 태블릿 찾는 중…`);
       const conn = peer.connect(PREFIX + code, { reliable: true });
       clearTimeout(connect.t); connect.t = setTimeout(() => { if (CLIENT && CLIENT.peer === peer && !CLIENT.conn) { try { peer.destroy(); } catch (e) {} fail('③', '태블릿은 찾았는데 바로 연결이 안 돼요.'); } }, 15000);
-      conn.on('open', () => { clearTimeout(connect.t); CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; if (watch) localStorage.setItem('five-tvroom', code); if (!quiet) jmsg('③ 연결됐어요!'); });
-      conn.on('data', onClientData);
-      conn.on('close', lost);
-      conn.on('error', () => { if (!CLIENT.conn) fail('③', '태블릿과 연결하다 실패했어요.'); });
+      conn.on('open', () => { if (!mine()) return; clearTimeout(connect.t); CLIENT.conn = conn; CLIENT.seen = Date.now(); conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; if (watch) localStorage.setItem('five-tvroom', code); if (!quiet) jmsg('③ 연결됐어요!'); });
+      conn.on('data', d => { if (mine()) { CLIENT.seen = Date.now(); onClientData(d); } });
+      conn.on('close', () => { if (mine() && CLIENT.conn === conn) lost(); });
+      conn.on('error', () => { if (mine() && !CLIENT.conn) fail('③', '태블릿과 연결하다 실패했어요.'); });
     });
     peer.on('error', e => {
+      if (!mine()) return;
       clearTimeout(connect.t);
       if (e.type === 'peer-unavailable' && TV) return tvWait(code, '아직 방이 열리지 않았어요');
       if (e.type === 'peer-unavailable' && CLIENT && CLIENT.retrying) { CLIENT.lost = false; return lost(); }
@@ -748,6 +753,19 @@ function connect(code, watch = false) {
     });
   }).catch(() => fail('①', '접속 도구를 못 불러왔어요 (인터넷 연결 확인).'));
 }
+// 연결 확인 신호: 4초마다 주고받아요 (공유기가 조용한 연결을 정리하지 못하게, 끊기면 바로 알아차리게)
+setInterval(() => {
+  if (!CLIENT || !CLIENT.conn || CLIENT.lost) return;
+  try { CLIENT.conn.send({ t: 'ping', cid: CLIENT.watch ? CID + '-w' : CID }); } catch (e) {}
+  if (Date.now() - (CLIENT.seen || 0) > 15000) { try { CLIENT.peer.destroy(); } catch (e) {} lost(); }
+}, 4000);
+// 폰을 다시 켜거나 브라우저로 돌아오면: 끊겨 있으면 바로 다시 연결, 화면 켜 두기 다시 걸기
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !CLIENT) return;
+  if (CLIENT.lost) { clearTimeout(lost.t); connect(CLIENT.code, CLIENT.watch); }
+  else if (CLIENT.conn && Date.now() - (CLIENT.seen || 0) > 8000) { try { CLIENT.peer.destroy(); } catch (e) {} lost(); }
+  if (window.__busy) wake();
+});
 function lost() {
   if (!CLIENT || CLIENT.lost) return; CLIENT.lost = true; CLIENT.conn = null;
   if (TV) return tvWait(CLIENT.code, '연결이 끊겼어요');
@@ -769,6 +787,14 @@ function onClientData(d) {
         ${d.seats.length ? teamBoard(d.seats, -1, () => false) : '<p class="sub">아직 들어온 친구가 없어요</p>'}${howTo(d.need)}</div>`;
       return;
     }
+    if (d.you < 0 && (d.full || d.seats.length >= 4)) { // 자리가 꽉 찼어요 → 구경하기로
+      sc.innerHTML = `<div class="panel"><h2>자리가 꽉 찼어요 (4명)</h2><p class="sub">이번 판은 <b>구경하기</b>로 볼 수 있어요. 한 명이 나가면 다시 들어올 수 있어요</p>
+        <div class="seats">${d.seats.map(s => `<div class="seat"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
+        <div class="row"><button class="btn go" id="fw">👀 구경하기</button><button class="btn no" id="fo">나가기</button></div></div>`;
+      $('#fw').onclick = () => { const c = CLIENT.code; try { CLIENT.peer.destroy(); } catch (e) {} CLIENT = null; connect(c, true); };
+      $('#fo').onclick = () => { location.href = location.pathname; };
+      return;
+    }
     if (d.you < 0) return pickAnimal(d.seats.map(s => s.animal), (a, name) => { CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }); }, () => { location.href = location.pathname; });
     const me = d.seats[d.you];
     sc.innerHTML = `<div class="panel wait"><img src="${IMG(me.animal)}" alt=""><h2>${me.name}, 들어왔어요!</h2><p class="sub">방장이 <b>시작</b>을 누르면 내 카드가 나와요 ${d.need === 4 ? '(쉬움: 네 개 잇기)' : ''}</p>
@@ -781,10 +807,11 @@ function onClientData(d) {
     $('#chg').onclick = () => pickAnimal(d.seats.filter((s, k) => k !== d.you).map(s => s.animal), (a, name) => CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }), () => onClientData(d));
     return;
   }
+  if (d.t === 'pong') return;
   if (d.t === 'react') return showReact(d.k, d.e);
   if (d.t === 'think') { d.on ? THINK.add(d.k) : THINK.delete(d.k); return showThink(); }
   if (d.t === 'view') {
-    CLIENT.lost = false; window.__busy = true; clearTimeout(lost.t);
+    CLIENT.lost = false; window.__busy = true; clearTimeout(lost.t); wake(); // 게임 중엔 폰 화면도 안 꺼지게
     if (!d.v.over) { $('#screen').hidden = true; showOver.auto = false; if (document.body.classList.contains('replaying')) { REPLAY++; document.body.classList.remove('replaying'); document.querySelectorAll('.rptag').forEach(e => e.remove()); } }
     render(d.v);
   }

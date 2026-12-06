@@ -244,7 +244,7 @@ function aiMove(si) {
 
 /* ---------- 보여줄 상태 (기기마다 자기 카드만) ---------- */
 function viewFor(me) {
-  return {
+  return { ver: VER,
     chip: G.chip, pics: G.pics, deckN: G.deck.length, top: G.disc.length ? G.disc[G.disc.length - 1] : null, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
     seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
     me, hand: me >= 0 ? G.seats[me].hand.slice() : null, moves: G.moves || {}, hist: G.over ? G.hist || [] : undefined,
@@ -470,6 +470,7 @@ const wake = () => { try { if (navigator.wakeLock && !WL) navigator.wakeLock.req
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G && !G.over) wake(); });
 
 /* ---------- 접속 (PeerJS: 기기끼리 직접, 방 코드 4자리) ---------- */
+const VER = 36; // 방장·참가자 버전이 다르면 안내해요
 const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'kidsfive-2026-';
 let peerLib = null;
@@ -484,7 +485,7 @@ const loadPeer = () => peerLib || (peerLib = new Promise((res, rej) => {
 const CID = localStorage.getItem('five-cid') || (() => { const c = Math.random().toString(36).slice(2, 10); localStorage.setItem('five-cid', c); return c; })();
 
 function lobbyMsg(cid) {
-  return { t: 'lobby', seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, tm: s.tm || 0 })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
+  return { t: 'lobby', ver: VER, seats: HOST.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, tm: s.tm || 0 })), you: HOST.seats.findIndex(s => s.cid === cid), need: HOST.need };
 }
 const sendLobby = () => {
   for (const [cid, conn] of HOST.conns) try { conn.send(lobbyMsg(cid)); } catch (e) {}
@@ -757,13 +758,14 @@ function connect(code, watch = false) {
 setInterval(() => {
   if (!CLIENT || !CLIENT.conn || CLIENT.lost) return;
   try { CLIENT.conn.send({ t: 'ping', cid: CLIENT.watch ? CID + '-w' : CID }); } catch (e) {}
-  if (Date.now() - (CLIENT.seen || 0) > 15000) { try { CLIENT.peer.destroy(); } catch (e) {} lost(); }
+  // 방장이 신호에 한 번이라도 답한 경우에만 끊김을 판단해요 (방장 기기가 예전 버전이면 답이 없어서 멀쩡한 연결을 끊던 문제)
+  if (CLIENT.pong && Date.now() - (CLIENT.seen || 0) > 20000) { try { CLIENT.peer.destroy(); } catch (e) {} lost(); }
 }, 4000);
 // 폰을 다시 켜거나 브라우저로 돌아오면: 끊겨 있으면 바로 다시 연결, 화면 켜 두기 다시 걸기
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !CLIENT) return;
   if (CLIENT.lost) { clearTimeout(lost.t); connect(CLIENT.code, CLIENT.watch); }
-  else if (CLIENT.conn && Date.now() - (CLIENT.seen || 0) > 8000) { try { CLIENT.peer.destroy(); } catch (e) {} lost(); }
+  else if (CLIENT.conn && CLIENT.pong && Date.now() - (CLIENT.seen || 0) > 12000) { try { CLIENT.peer.destroy(); } catch (e) {} lost(); }
   if (window.__busy) wake();
 });
 function lost() {
@@ -779,6 +781,7 @@ function lost() {
 function onClientData(d) {
   if (!d) return;
   if (d.t === 'busy') { const m = $('#jmsg'); if (m) m.textContent = '이미 게임 중인 방이에요'; return; }
+  if (d.t === 'lobby' || d.t === 'view') verHint(d.ver);
   if (d.t === 'lobby') {
     CLIENT.lost = false; G = null; window.__busy = false;
     const sc = $('#screen'); sc.className = ''; sc.hidden = false;
@@ -807,7 +810,7 @@ function onClientData(d) {
     $('#chg').onclick = () => pickAnimal(d.seats.filter((s, k) => k !== d.you).map(s => s.animal), (a, name) => CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }), () => onClientData(d));
     return;
   }
-  if (d.t === 'pong') return;
+  if (d.t === 'pong') { CLIENT.pong = true; return; }
   if (d.t === 'react') return showReact(d.k, d.e);
   if (d.t === 'think') { d.on ? THINK.add(d.k) : THINK.delete(d.k); return showThink(); }
   if (d.t === 'view') {
@@ -815,6 +818,13 @@ function onClientData(d) {
     if (!d.v.over) { $('#screen').hidden = true; showOver.auto = false; if (document.body.classList.contains('replaying')) { REPLAY++; document.body.classList.remove('replaying'); document.querySelectorAll('.rptag').forEach(e => e.remove()); } }
     render(d.v);
   }
+}
+
+function verHint(v) {
+  const old = !v || v < VER, e = $('#verh');
+  if (!old) { if (e) e.remove(); return; }
+  if (e) return;
+  document.body.append(el('div', '', `<div id="verh">방장 기기가 예전 버전이에요. <b>방장 화면을 새로 고침</b>(앱이면 껐다 켜기) 해 주세요</div>`).firstChild);
 }
 
 /* ---------- 반응 스티커 · 고민 중 표시 (창 없이 자리 위에 잠깐) ---------- */

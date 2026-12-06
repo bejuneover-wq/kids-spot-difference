@@ -274,3 +274,7 @@ body.replaying #reacts, body.replaying #handwrap { opacity: .4; pointer-events: 
 .help { text-align: left; background: #fff8de; border: .4vmin solid var(--ink); border-radius: 2vmin; padding: 1.4vmin 2vmin; margin: 1vmin auto; max-width: 92vmin; font-size: 2.9vmin; line-height: 1.45; color: var(--ink); }
 .help b { color: #e8336d; font-weight: normal; }
 @media (max-aspect-ratio: 1/1) { .help { font-size: 3.9vmin; } }
+
+#verh { position: fixed; left: 50%; bottom: 2vmin; transform: translateX(-50%); z-index: 95; background: #fff3b0; border: .45vmin solid var(--ink); border-radius: 999px; padding: 1vmin 3vmin; font-size: 3vmin; white-space: nowrap; box-shadow: 0 .6vmin 0 var(--ink); }
+#verh b { color: #e8336d; font-weight: normal; }
+@media (max-aspect-ratio: 1/1) { #verh { font-size: 3.6vmin; white-space: normal; width: 92vw; text-align: center; border-radius: 3vmin; } }

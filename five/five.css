@@ -268,3 +268,9 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .c.rpl { box-shadow: 0 0 0 calc(var(--u) * .9) #ffd23f; z-index: 3; transform: scale(1.08); }
 .rptag { position: fixed; top: 2vmin; left: 50%; transform: translateX(-50%); z-index: 85; background: var(--ink); color: #fff; font-size: 3.4vmin; padding: .6vmin 2.4vmin; border-radius: 999px; }
 body.replaying #reacts, body.replaying #handwrap { opacity: .4; pointer-events: none; }
+
+/* 접속 안내 */
+#jmsg .err { display: block; color: #d0164a; margin-bottom: 1vmin; }
+.help { text-align: left; background: #fff8de; border: .4vmin solid var(--ink); border-radius: 2vmin; padding: 1.4vmin 2vmin; margin: 1vmin auto; max-width: 92vmin; font-size: 2.9vmin; line-height: 1.45; color: var(--ink); }
+.help b { color: #e8336d; font-weight: normal; }
+@media (max-aspect-ratio: 1/1) { .help { font-size: 3.9vmin; } }

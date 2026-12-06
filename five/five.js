@@ -473,7 +473,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && G 
 const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'kidsfive-2026-';
 let peerLib = null;
-const loadPeer = () => peerLib || (peerLib = new Promise((res, rej) => { if (window.Peer) return res(); const s = document.createElement('script'); s.src = PEER_JS; s.onload = res; s.onerror = rej; document.head.append(s); }));
+// 접속 도구 불러오기: 10초 안에 안 오면 실패로 보고, 다음 시도 때 다시 불러와요
+const loadPeer = () => peerLib || (peerLib = new Promise((res, rej) => {
+  if (window.Peer) return res();
+  const s = document.createElement('script'); s.src = PEER_JS + '?t=' + Date.now() % 1e6;
+  const to = setTimeout(() => { s.remove(); rej(new Error('timeout')); }, 10000);
+  s.onload = () => { clearTimeout(to); res(); }; s.onerror = () => { clearTimeout(to); rej(new Error('load')); };
+  document.head.append(s);
+}).catch(e => { peerLib = null; throw e; }));
 const CID = localStorage.getItem('five-cid') || (() => { const c = Math.random().toString(36).slice(2, 10); localStorage.setItem('five-cid', c); return c; })();
 
 function lobbyMsg(cid) {
@@ -699,27 +706,47 @@ function tvWait(code, why) {
   setTimeout(() => $('#tvc').focus(), 50);
   clearTimeout(tvWait.t); tvWait.t = setTimeout(() => connect(code, true), 5000);
 }
+// 연결 3단계: ① 접속 도구 → ② 인터넷 중계 서버 → ③ 방장 태블릿과 직접 연결. 단계마다 시간을 재서 어디서 막혔는지 알려줘요
+function jmsg(html) { const m = $('#jmsg'); if (m) m.innerHTML = html; }
+const HELP = `<div class="help"><b>이렇게 해 보세요</b>
+  <div>① 이 폰도 <b>태블릿과 같은 집 와이파이</b>에 연결해요 (모바일 데이터 LTE/5G는 끄기)</div>
+  <div>② 와이파이가 '게스트'나 '손님용'이면 일반 와이파이로 바꿔요</div>
+  <div>③ 데이터 절약 모드·VPN·광고 차단 앱을 잠깐 꺼요</div>
+  <div>④ 그래도 안 되면 이 친구는 태블릿에서 <b>'이 기기에서 할 친구'</b>로 함께해요</div></div>`;
 function connect(code, watch = false) {
   if (watch) { WATCH = true; SET.sound = false; soundIcon(); layout(); } // 관전 기기는 소리를 꺼 두고 시작 (버튼으로 켤 수 있어요)
-  $('#jmsg') && ($('#jmsg').textContent = '찾는 중…');
+  const quiet = CLIENT && CLIENT.lost; // 끊긴 뒤 자동 재시도 중이면 화면을 바꾸지 않아요
+  const fail = (step, why) => {
+    clearTimeout(connect.t); if (quiet) { if (CLIENT) { CLIENT.lost = false; } return lost(); }
+    if (TV && watch) return tvWait(code, why);
+    jmsg(`<span class="err">${step} ${why}</span>${HELP}<div class="row"><button class="btn go" id="jre">다시 시도</button></div>`);
+    const b = $('#jre'); if (b) b.onclick = () => { ac(); SFX.click(); connect(code, watch); };
+  };
+  if (!quiet) jmsg('① 접속 준비 중…');
   loadPeer().then(() => {
     if (CLIENT && CLIENT.peer) try { CLIENT.peer.destroy(); } catch (e) {}
     const peer = new window.Peer({ debug: 0 });
     const retrying = !!(CLIENT && CLIENT.lost);
     CLIENT = { peer, conn: null, code, watch, retrying, told: CLIENT && CLIENT.told };
+    clearTimeout(connect.t); connect.t = setTimeout(() => { if (CLIENT && CLIENT.peer === peer && !CLIENT.conn) fail('②', '인터넷 중계 서버에 연결이 안 돼요.'); }, 12000);
     peer.on('open', () => {
+      if (!quiet) jmsg(`② 방 <b>${code}</b> 태블릿 찾는 중…`);
       const conn = peer.connect(PREFIX + code, { reliable: true });
-      conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; if (watch) localStorage.setItem('five-tvroom', code); });
+      clearTimeout(connect.t); connect.t = setTimeout(() => { if (CLIENT && CLIENT.peer === peer && !CLIENT.conn) { try { peer.destroy(); } catch (e) {} fail('③', '태블릿은 찾았는데 바로 연결이 안 돼요.'); } }, 15000);
+      conn.on('open', () => { clearTimeout(connect.t); CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; if (watch) localStorage.setItem('five-tvroom', code); if (!quiet) jmsg('③ 연결됐어요!'); });
       conn.on('data', onClientData);
       conn.on('close', lost);
+      conn.on('error', () => { if (!CLIENT.conn) fail('③', '태블릿과 연결하다 실패했어요.'); });
     });
     peer.on('error', e => {
+      clearTimeout(connect.t);
       if (e.type === 'peer-unavailable' && TV) return tvWait(code, '아직 방이 열리지 않았어요');
       if (e.type === 'peer-unavailable' && CLIENT && CLIENT.retrying) { CLIENT.lost = false; return lost(); }
-      if (e.type === 'peer-unavailable') { const m = $('#jmsg'); if (m) m.textContent = '그 방을 못 찾았어요. 숫자를 다시 봐 주세요'; else lost(); }
-      else lost();
+      if (e.type === 'peer-unavailable') { if ($('#jmsg')) jmsg('<span class="err">방 <b>' + code + '</b>을 못 찾았어요.</span> 숫자를 다시 보거나, 태블릿에서 <b>판 만들기</b>가 켜져 있는지 봐 주세요'); else lost(); return; }
+      if (!CLIENT || !CLIENT.conn) return fail(e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' ? '②' : '③', '연결이 안 돼요.');
+      lost();
     });
-  }).catch(() => { const m = $('#jmsg'); if (m) m.textContent = '인터넷 연결을 확인해 주세요'; });
+  }).catch(() => fail('①', '접속 도구를 못 불러왔어요 (인터넷 연결 확인).'));
 }
 function lost() {
   if (!CLIENT || CLIENT.lost) return; CLIENT.lost = true; CLIENT.conn = null;

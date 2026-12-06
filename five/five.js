@@ -255,6 +255,8 @@ function viewFor(me) {
    ========================================================= */
 let V = null, SEL = -1, lastSeq = -1;
 let WATCH = false; // 구경하기(관전) 화면
+let LOOK = -1;      // 기다리는 동안 눌러 본 카드
+const PICS_AT = card => LAYOUT.map((p, i) => (p === card ? i : -1)).filter(i => i >= 0); // 그림이 있는 두 칸 (이미 칩이 있어도)
 let OPEN = -1, PEEK = false; // 태블릿에서 열어 둔 카드 주인, 꾹 누르는 중
 addEventListener('pointerup', () => { if (PEEK) { PEEK = false; render(V); } });
 addEventListener('pointercancel', () => { if (PEEK) { PEEK = false; render(V); } });
@@ -288,7 +290,10 @@ const myTurn = () => V && !V.over && V.me >= 0 && V.cur === V.me;
 function render(v) {
   if (v.pics && v.pics !== PSET) usePics(v.pics);
   const fresh = v.seq !== lastSeq; V = v;
+  if (fresh && myTurn()) LOOK = -1;
   if (fresh) SEL = -1;
+  if (LOOK >= 0 && (!v.hand || LOOK >= v.hand.length)) LOOK = -1;
+  const look = !myTurn() && LOOK >= 0 && typeof v.hand[LOOK] === 'number' ? PICS_AT(v.hand[LOOK]) : [];
   const ok = myTurn() && SEL >= 0 ? legalCells(v.chip, myTeam(), v.hand[SEL]) : [];
   const cells = $('#board').children;
   for (let i = 0; i < 100; i++) {
@@ -298,6 +303,7 @@ function render(v) {
       if (!chip || chip.dataset.k !== ch.t + ch.a) { if (chip) chip.remove(); chip = el('div', 'chip', `<img src="${IMG(ch.a)}" alt="">`); chip.dataset.k = ch.t + ch.a; chip.style.setProperty('--tc', TCOL[ch.t]); d.append(chip); }
     } else if (chip) chip.remove();
     d.classList.toggle('ok', ok.includes(i));
+    d.classList.toggle('look', look.includes(i));
     d.classList.toggle('rm', SEL >= 0 && v.hand[SEL] === R);
     d.classList.toggle('dim', SEL >= 0 && !ok.includes(i) && !ch);
     d.classList.toggle('last', !!(v.last && v.last.cell === i && v.last.kind === 'put'));
@@ -336,6 +342,7 @@ function render(v) {
   if (v.last) { const b = v.seats[v.last.by]; m = v.last.kind === 'rm' ? `${b.name}: <b>요술봉</b>으로 칩을 없앴어요` : `${b.name}: <b>${cardName(v.last.card)}</b> 카드`; }
   if (myTurn() && lockable(v) && OPEN !== v.me) m = (v.note ? v.note + '<br>' : '') + '<b>내 카드 보기</b>를 누르고 비밀 그림을 맞혀요';
   else if (myTurn()) m = SEL >= 0 ? (v.hand[SEL] === R ? '없앨 <b>친구 칩</b>을 눌러요' : '반짝이는 칸을 눌러 칩을 놓아요') : (v.note ? v.note + '<br>' : '') + '카드를 고르거나, 같은 그림 칸을 바로 눌러요';
+  if (!myTurn() && LOOK >= 0 && v.hand && v.hand[LOOK] != null) { const c = v.hand[LOOK]; m = typeof c === 'number' ? `<b>${jo(cardName(c), '은', '는')}</b> 판에 두 군데! 파랗게 반짝이는 칸이에요` : c === W ? '<b>무지개</b>는 빈칸 아무 데나 놓을 수 있어요' : '<b>요술봉</b>은 친구 칩 하나를 없앨 수 있어요'; }
   $('#msg').innerHTML = m;
   // 내 카드
   const hw = $('#handwrap'); hw.hidden = !v.hand;
@@ -358,7 +365,12 @@ function render(v) {
     else v.hand.forEach((c, k) => {
       const dead = !legalCells(v.chip, myTeam(), c).length;
       const b = el('button', 'cd' + (c === W ? ' wild' : c === R ? ' rm' : '') + (k === SEL ? ' sel' : '') + (dead ? ' dead' : ''), `<img src="${IMG(cardImg(c))}" alt="">${cardName(c)}`);
-      b.onclick = () => { if (!myTurn() || dead) return; ac(); SFX.click(); SEL = SEL === k ? -1 : k; if (SEL >= 0) say(cardName(c)); render(V); };
+      b.onclick = () => {
+        ac(); SFX.click();
+        if (!myTurn()) { LOOK = LOOK === k ? -1 : k; if (LOOK >= 0) say(cardName(c)); render(V); return; } // 기다리는 동안: 이 그림이 판 어디에 있는지 보기
+        if (dead) return; SEL = SEL === k ? -1 : k; if (SEL >= 0) say(cardName(c)); render(V);
+      };
+      if (!myTurn() && k === LOOK) b.classList.add('look');
       h.append(b);
     });
   }
@@ -449,9 +461,11 @@ const sendLobby = () => {
 function openRoom() {
   HOST.status = '방을 여는 중…'; renderLobby();
   loadPeer().then(() => {
+    // 방 숫자는 이 기기에서 늘 같게(기억해 둬요) → TV는 한 번만 넣으면 돼요. 누가 쓰고 있으면 새 숫자
+    let first = localStorage.getItem('five-room');
     const tryOpen = () => {
-      const code = String(1000 + rnd(9000)), peer = new window.Peer(PREFIX + code, { debug: 0 });
-      peer.on('open', () => { HOST.peer = peer; HOST.code = code; HOST.status = ''; renderLobby(); });
+      const code = first || String(1000 + rnd(9000)), peer = new window.Peer(PREFIX + code, { debug: 0 }); first = null;
+      peer.on('open', () => { HOST.peer = peer; HOST.code = code; HOST.status = ''; localStorage.setItem('five-room', code); renderLobby(); });
       peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); tryOpen(); } else if (!HOST.code) { HOST.status = '접속 방을 못 열었어요 (인터넷 확인). 이 기기 친구·컴퓨터 친구와는 할 수 있어요'; renderLobby(); } });
       peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
       peer.on('connection', conn => {
@@ -527,7 +541,7 @@ function renderLobby() {
   const free = ANIMALS.filter(a => !HOST.seats.some(s => s.animal === a[0]));
   sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
     <h2>함께 할 친구 모으기</h2>
-    ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url} <span class="wl">TV로 구경: ${url}&amp;watch</span></div>` : `<div class="sub">${HOST.status || ''}</div>`}
+    ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url} <span class="wl">📺 TV로 구경: <b>${location.origin}${location.pathname.replace(/five\/.*$/, '')}tv</b> (방 숫자는 이 태블릿에서 늘 같아요)</span></div>` : `<div class="sub">${HOST.status || ''}</div>`}
     ${HOST.watch && HOST.watch.size ? `<div class="wcnt">👀 구경 ${HOST.watch.size}대</div>` : ''}
     <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? s.tm || 0 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? (s.secret ? '이 기기 · 비밀 그림' : '이 기기 · 방장') : '폰으로 접속'}</div></div>`).join('')}
       ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
@@ -622,16 +636,36 @@ function joinScreen(pre = '', watchPre = false) {
     <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '←', 0, '들어가기'].map(k => `<button data-k="${k}" ${k === '들어가기' ? 'style="font-size:4vmin;background:#2fc56a;color:#fff"' : ''}>${k}</button>`).join('')}</div>
     <div class="row"><button class="btn" id="wbtn">👀 구경하기 <small>(TV·남는 기기)</small></button></div>
     <div class="sub" id="jmsg"></div></div>`;
-  const show = () => { $('#cin').textContent = code; $('#wbtn').disabled = code.length !== 4; };
+  const show = () => { $('#cin').textContent = code; $('#wbtn').disabled = code.length !== 4; if (code.length === 4) { const go = sc.querySelector('.pad [data-k="들어가기"]'); if (go && document.activeElement !== go) go.focus(); } };
   $('#wbtn').onclick = () => { ac(); SFX.click(); if (code.length === 4) connect(code, true); };
   sc.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
     const k = b.dataset.k; ac(); SFX.click();
-    if (k === '←') code = code.slice(0, -1); else if (k === '들어가기') { if (code.length === 4) connect(code); } else if (code.length < 4) code += k;
+    if (k === '←') code = code.slice(0, -1); else if (k === '들어가기') { if (code.length === 4) connect(code, watchPre); } else if (code.length < 4) code += k;
     show();
   });
   $('#jHome').onclick = () => { location.href = location.pathname; };
+  // TV 리모컨: 방향키로 숫자 사이를 움직이고 확인(Enter)으로 눌러요. 숫자 키도 돼요
+  const pads = [...sc.querySelectorAll('.pad button')];
+  sc.onkeydown = e => {
+    const i = pads.indexOf(document.activeElement), mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[e.key];
+    if (/^[0-9]$/.test(e.key)) { if (code.length < 4) code += e.key; show(); e.preventDefault(); }
+    else if (e.key === 'Backspace') { code = code.slice(0, -1); show(); e.preventDefault(); }
+    else if (mv && i >= 0) { const j = i + mv; if (j >= 0 && j < pads.length) pads[j].focus(); e.preventDefault(); }
+    else if (e.key === 'Enter' && code.length === 4 && (i < 0 || pads[i].dataset.k === '들어가기')) { e.preventDefault(); connect(code, watchPre); }
+  };
+  setTimeout(() => pads[0].focus(), 50);
   show();
   if (pre.length === 4) connect(pre, watchPre);
+}
+// TV 주소(tv/): 구경 전용. 한 번 넣은 방 숫자를 기억해서 다음부터는 바로 들어가요
+const TV = Q.has('tv');
+function tvWait(code, why) {
+  const sc = $('#screen'); sc.className = ''; sc.hidden = false;
+  sc.innerHTML = `<div class="panel wait"><img src="${IMG('glowing_star')}" alt=""><h2>📺 방 <b style="color:#e8336d;font-weight:normal">${code}</b> 기다리는 중</h2>
+    <p class="sub">${why}<br>태블릿에서 <b>판 만들기</b>를 누르면 저절로 연결돼요</p><div class="row"><button class="btn no" id="tvc">방 숫자 바꾸기</button></div></div>`;
+  $('#tvc').onclick = () => { localStorage.removeItem('five-tvroom'); clearTimeout(tvWait.t); if (CLIENT && CLIENT.peer) try { CLIENT.peer.destroy(); } catch (e) {} CLIENT = null; joinScreen('', true); };
+  setTimeout(() => $('#tvc').focus(), 50);
+  clearTimeout(tvWait.t); tvWait.t = setTimeout(() => connect(code, true), 5000);
 }
 function connect(code, watch = false) {
   if (watch) { WATCH = true; SET.sound = false; soundIcon(); layout(); } // 관전 기기는 소리를 꺼 두고 시작 (버튼으로 켤 수 있어요)
@@ -642,11 +676,12 @@ function connect(code, watch = false) {
     CLIENT = { peer, conn: null, code, watch };
     peer.on('open', () => {
       const conn = peer.connect(PREFIX + code, { reliable: true });
-      conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; });
+      conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; if (watch) localStorage.setItem('five-tvroom', code); });
       conn.on('data', onClientData);
       conn.on('close', lost);
     });
     peer.on('error', e => {
+      if (e.type === 'peer-unavailable' && TV) return tvWait(code, '아직 방이 열리지 않았어요');
       if (e.type === 'peer-unavailable') { const m = $('#jmsg'); if (m) m.textContent = '그 방을 못 찾았어요. 숫자를 다시 봐 주세요'; else lost(); }
       else lost();
     });
@@ -654,6 +689,7 @@ function connect(code, watch = false) {
 }
 function lost() {
   if (!CLIENT || CLIENT.lost) return; CLIENT.lost = true; CLIENT.conn = null;
+  if (TV) return tvWait(CLIENT.code, '연결이 끊겼어요');
   const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
   sc.innerHTML = `<div class="panel"><h2>연결이 끊겼어요</h2><p class="sub">방장 태블릿이 켜져 있는지 봐 주세요</p><div class="row"><button class="btn go" id="re">다시 연결</button><button class="btn no" id="out">나가기</button></div></div>`;
   $('#re').onclick = () => { const c = CLIENT.code, w = CLIENT.watch; CLIENT = null; joinScreen(c, w); };
@@ -765,5 +801,6 @@ window.__fv = { get G() { return G; }, STATS, LAYOUT, play, viewFor, afterChange
 buildBoard();
 layout();
 if (AUTO) autoNext();
+else if (TV) { const c = (Q.get('room') || localStorage.getItem('five-tvroom') || '').replace(/\D/g, '').slice(0, 4); joinScreen(c, true); }
 else if (Q.get('room')) joinScreen(Q.get('room').replace(/\D/g, '').slice(0, 4), Q.has('watch'));
 else home();

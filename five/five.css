@@ -235,3 +235,8 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .wl { display: block; color: #2f86f6; }
 .wcnt { display: inline-block; margin-top: 1vmin; font-size: 3vmin; background: #e8f4ff; border: .4vmin solid var(--ink); border-radius: 999px; padding: .4vmin 2vmin; }
 #wbtn small { font-size: .65em; }
+
+/* 기다리는 동안 카드를 누르면: 그 그림이 있는 칸 (파란 반짝) */
+.c.look { animation: look .8s ease-in-out infinite alternate; z-index: 2; }
+@keyframes look { from { box-shadow: 0 0 0 calc(var(--u) * .3) #39b6ff; } to { box-shadow: 0 0 0 calc(var(--u) * .9) #39b6ff; transform: scale(1.06); } }
+.cd.look { box-shadow: 0 0 0 calc(var(--u) * .6) #39b6ff, 0 calc(var(--u) * .5) 0 var(--ink); transform: translateY(calc(var(--u) * -1)); }

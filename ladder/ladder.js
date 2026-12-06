@@ -17,13 +17,24 @@ const SAVE = 'ld-save-v1', GOAL = 100;
 // 숫자 뒤 '으로/로': 십·백(0), 삼(3), 육(6)으로 끝나면 '으로'
 const ro = n => (n % 10 === 0 || n % 10 === 3 || n % 10 === 6 ? '으로' : '로');
 
-/* ---------- 사다리(올라가요)와 미끄럼틀(내려가요) ----------
-   자동 대전으로 맞춤: 넘쳐도 도착이면 2명 기준 중앙 약 18바퀴, 사다리·미끄럼틀 8개씩 */
-const LADDERS = { 3: 19, 7: 35, 15: 37, 22: 58, 41: 63, 50: 69, 66: 87, 72: 93 };
-const SLIDES = { 26: 5, 39: 18, 54: 32, 62: 43, 85: 64, 91: 72, 96: 77, 98: 83 };
-const TREASURE = [12, 47, 78]; // 보물 상자 칸
-const ROWCOL = ['#ffb3c1', '#ffd1a6', '#fff1a1', '#c9f2a8', '#a8e6f0', '#b8c8ff', '#d8b8ff', '#ffc2e2', '#ffd1a6', '#fff1a1'];
-const SLCOL = ['#ff6b9a', '#9b6bff', '#ff9f43', '#39b6ff', '#2fc56a'];
+/* ---------- 테마 판: 규칙은 같고 그림과 위치가 달라요 ----------
+   위치는 시뮬레이션으로 골라서 세 판 모두 게임 길이가 같아요 (2명 중앙 약 10바퀴, 딱 맞춤 약 16바퀴) */
+const THEMES = {
+  rainbow: { name: '무지개 마을', icon: 'rainbow', up: '사다리', down: '미끄럼틀', upImg: null, downImg: null,
+    L: { 3: 19, 7: 35, 15: 37, 22: 58, 41: 63, 50: 69, 66: 87, 72: 93 }, S: { 26: 5, 39: 18, 54: 32, 62: 43, 85: 64, 91: 72, 96: 77, 98: 83 }, T: [12, 47, 78],
+    rows: ['#ffb3c1', '#ffd1a6', '#fff1a1', '#c9f2a8', '#a8e6f0', '#b8c8ff', '#d8b8ff', '#ffc2e2', '#ffd1a6', '#fff1a1'],
+    slc: ['#ff6b9a', '#9b6bff', '#ff9f43', '#39b6ff', '#2fc56a'], rail: '#d98a2b', rung: '#ffd27a', bg: 'radial-gradient(circle at 30% 15%, #e9ffd9, #a8e08a 55%, #6cc25a)' },
+  sea: { name: '바다 나라', icon: 'whale', up: '고래 물기둥', down: '문어 미끄럼', upImg: 'whale', downImg: 'octopus',
+    L: { 2: 24, 14: 35, 21: 49, 22: 58, 27: 46, 37: 53, 50: 72, 70: 91 }, S: { 31: 12, 36: 15, 51: 32, 60: 41, 76: 54, 88: 67, 89: 74, 92: 71 }, T: [30, 42, 82],
+    rows: ['#fff0c2', '#ffe7b0', '#c9f2e9', '#b5ecdf', '#a8e6f0', '#9fdcff', '#b8e1ff', '#a6d8f5', '#bfe3ff', '#d6f5ff'],
+    slc: ['#ff7aa8', '#b06bff', '#ff8a4c', '#ff5d7a'], rail: '#2f86f6', rung: '#bfe9ff', bg: 'radial-gradient(circle at 30% 15%, #e6fbff, #7fd3f5 55%, #2f9bd8)' },
+  space: { name: '우주 여행', icon: 'rocket', up: '로켓', down: '혜성 미끄럼', upImg: 'rocket', downImg: 'comet',
+    L: { 2: 38, 3: 19, 11: 32, 24: 43, 28: 49, 40: 62, 51: 79, 60: 82 }, S: { 30: 15, 50: 29, 56: 37, 65: 44, 71: 52, 84: 63, 88: 69, 90: 68 }, T: [12, 59, 86],
+    rows: ['#c7c2ff', '#b9b3f5', '#d2c9ff', '#c4d0ff', '#b8c4f7', '#d0c7f7', '#c7bdf2', '#bfc9ff', '#d6cfff', '#c9c4f5'],
+    slc: ['#ffb84d', '#ff6b9a', '#4dd2ff', '#9bff6b'], rail: '#9aa3c2', rung: '#eef1ff', bg: 'radial-gradient(circle at 30% 15%, #4a3f9e, #2a2466 55%, #15123a)' },
+};
+let TH = THEMES.rainbow, LADDERS = TH.L, SLIDES = TH.S, TREASURE = TH.T;
+const useTheme = k => { TH = THEMES[k] || THEMES.rainbow; LADDERS = TH.L; SLIDES = TH.S; TREASURE = TH.T; };
 
 // 칸 번호 → 줄·칸 (아래에서 위로, 줄마다 방향이 바뀌는 지그재그)
 const rc = n => { const i = n - 1, rb = Math.floor(i / 10), ci = i % 10; return [9 - rb, rb % 2 ? 9 - ci : ci]; };
@@ -67,9 +78,9 @@ let G = null;
 const PEL = [];
 const STATS = [];
 const animalName = a => ANIMALS.find(x => x[0] === a)[1];
-const newGame = (picks, names = {}, exact = false) => ({
-  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], pos: 1, rank: 0, up: 0, down: 0, stars: 0, level: LEVELS[a] || 'add' })),
-  cur: 0, done: [], exact, turns: 0, over: false, firstAt: 0,
+const newGame = (picks, names = {}, exact = false, theme = 'rainbow') => ({
+  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], pos: 1, rank: 0, up: 0, down: 0, stars: 0 })),
+  cur: 0, done: [], exact, turns: 0, over: false, firstAt: 0, theme: THEMES[theme] ? theme : 'rainbow',
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const loadSaved = () => { if (NOSAVE) return null; try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); return g && !g.over && g.players ? g : null; } catch (e) { return null; } };
@@ -96,7 +107,8 @@ function ladderSVG(a, b) {
     const t = (k + 0.5) / n, px = A[0] + (B[0] - A[0]) * t, py = A[1] + (B[1] - A[1]) * t;
     return `<line x1="${(px - nx).toFixed(2)}" y1="${(py - ny).toFixed(2)}" x2="${(px + nx).toFixed(2)}" y2="${(py + ny).toFixed(2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   }).join('');
-  return `<g class="ladder" data-a="${a}">${rungs(1.5, '#1d1b4b')}${rail(1, 1.7, '#1d1b4b')}${rail(-1, 1.7, '#1d1b4b')}${rungs(0.8, '#ffd27a')}${rail(1, 0.95, '#d98a2b')}${rail(-1, 0.95, '#d98a2b')}</g>`;
+  const icon = TH.upImg ? `<image href="${IMG(TH.upImg)}" x="${x1 - 4}" y="${y1 - 3.2}" width="8" height="8"/>` : '';
+  return `<g class="ladder" data-a="${a}">${rungs(1.5, '#1d1b4b')}${rail(1, 1.7, '#1d1b4b')}${rail(-1, 1.7, '#1d1b4b')}${rungs(0.8, TH.rung)}${rail(1, 0.95, TH.rail)}${rail(-1, 0.95, TH.rail)}${icon}</g>`;
 }
 // 미끄럼틀은 S자로 휘어진 길: 위(시작)에서 아래(끝)로
 function slidePts(a, b) {
@@ -108,13 +120,15 @@ function slideSVG(a, b, col) {
   const P = slidePts(a, b), d = `M${P[0].join(' ')} C${P[1].join(' ')} ${P[2].join(' ')} ${P[3].join(' ')}`;
   return `<g class="slide" data-a="${a}"><path d="${d}" fill="none" stroke="#1d1b4b" stroke-width="5.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
     <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2.2"/>
-    <circle cx="${P[0][0]}" cy="${P[0][1]}" r="2.9" fill="${col}" stroke="#1d1b4b" stroke-width=".7"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="1.1" fill="#fff"/></g>`;
+    ${TH.downImg ? `<image href="${IMG(TH.downImg)}" x="${P[0][0] - 4}" y="${P[0][1] - 4.2}" width="8" height="8"/>` : `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="2.9" fill="${col}" stroke="#1d1b4b" stroke-width=".7"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="1.1" fill="#fff"/>`}</g>`;
 }
-function buildBoard() {
-  const cells = $('#cells');
+// 판(칸·그림)은 테마마다 새로 그려요
+function drawBoard() {
+  const cells = $('#cells'); cells.innerHTML = ''; $('#nums').innerHTML = '';
+  document.body.style.background = TH.bg;
   for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
     const rb = 9 - r, n = rb * 10 + (rb % 2 ? 9 - c : c) + 1, d = el('div', 'cell');
-    d.style.setProperty('--bg', ROWCOL[rb]);
+    d.style.setProperty('--bg', TH.rows[rb]);
     if ((r + c) % 2) d.classList.add('alt');
     if (n === 1) { d.classList.add('start'); d.innerHTML = `<img class="deco" src="${IMG('house')}" alt="">`; }
     if (TREASURE.includes(n)) { d.classList.add('gift'); d.innerHTML = `<img class="deco" src="${IMG('wrapped_gift')}" alt="">`; }
@@ -123,7 +137,10 @@ function buildBoard() {
     cells.append(d); $('#nums').append(t); CELL[n] = d;
   }
   let k = 0;
-  $('#art').innerHTML = Object.entries(SLIDES).map(([a, b]) => slideSVG(+a, b, SLCOL[k++ % SLCOL.length])).join('') + Object.entries(LADDERS).map(([a, b]) => ladderSVG(+a, b)).join('');
+  $('#art').innerHTML = Object.entries(SLIDES).map(([a, b]) => slideSVG(+a, b, TH.slc[k++ % TH.slc.length])).join('') + Object.entries(LADDERS).map(([a, b]) => ladderSVG(+a, b)).join('');
+}
+function buildBoard() {
+  drawBoard();
   $('#d1').innerHTML = $('#d2').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
   $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
   $('#bHome').onclick = () => { save(); location.href = HUB(); };
@@ -248,28 +265,6 @@ async function walk(p, n) {
     await hop(p, from, p.pos, k++);
   }
 }
-/* 사다리 퀴즈: 5살은 개수 세기, 7살은 더하기 */
-const FRUITS = ['red_apple', 'strawberry', 'banana', 'cherries', 'tangerine', 'grapes', 'lollipop', 'candy'];
-async function quiz(p) {
-  let ans, html;
-  if (p.level === 'count') {
-    ans = 2 + rnd(7); const f = FRUITS[rnd(FRUITS.length)];
-    html = `<div class="fruits">${Array.from({ length: ans }, () => `<img src="${IMG(f)}" alt="">`).join('')}</div><h2>몇 개일까요?</h2>`;
-    say('몇 개일까요?');
-  } else {
-    const x = 1 + rnd(8), y = 1 + rnd(9 - x); ans = x + y;
-    html = `<h2 class="eq">${x} + ${y} = <span>?</span></h2>`;
-    say(`${x} 더하기 ${y}는?`);
-  }
-  const opts = [ans];
-  while (opts.length < 3) { const w = ans + [-2, -1, 1, 2][rnd(4)]; if (w >= 1 && !opts.includes(w)) opts.push(w); }
-  opts.sort(() => Math.random() - 0.5);
-  const pick = await ask(`<div class="qhead"><img src="${IMG(p.animal)}" alt=""><span>${p.name}의 사다리 문제!</span></div>${html}`,
-    opts.map(v => ({ label: String(v), value: v, cls: 'qa' })), Math.random() < 0.8 ? ans : opts.find(v => v !== ans));
-  if (pick === ans) { SFX.six(); setMsg(`<span class="up">딩동댕! <b>${ans}</b> 맞았어요!</span>`, true); await wait(900); return true; }
-  SFX.bounce(); setMsg(`아쉬워요, 답은 <b>${ans}</b>! 다음에 또 도전해요`, true); await wait(1500); return false;
-}
-
 /* 보물 상자: 한 번 더 / 2칸 앞으로 / 별 1개 */
 async function treasure(p, depth) {
   SFX.card();
@@ -287,30 +282,27 @@ async function treasure(p, depth) {
 async function land(p, depth = 0) {
   const at = p.pos, up = LADDERS[at], down = SLIDES[at];
   if (up) {
-    lit(at, true); SFX.card();
-    setMsg(`<span class="up">사다리다! 문제를 맞히면 <b>${up}</b>${ro(up)} 올라가요</span>`, true);
-    await wait(1200);
-    if (await quiz(p)) {
-      p.up++; setMsg(`<span class="up">${at}에서 <b>${up}</b>${ro(up)} 올라가요!</span>`); SFX.up();
-      p.pos = up; await glide(p, [ctr(at), ctr(up)], 1100); popNum(up, 'up');
-      await wait(700);
-    }
+    lit(at, true); p.up++;
+    setMsg(`<span class="up">${jo(TH.up, '이다', '다')}! ${at}에서 <b>${up}</b>${ro(up)} 올라가요</span>`, true); SFX.up();
+    await wait(500);
+    p.pos = up; await glide(p, [ctr(at), ctr(up)], 1100); popNum(up, 'up');
+    await wait(700);
     lit(at, false);
   } else if (down) {
     lit(at, true);
     let block = 0;
-    if (p.stars >= 3) block = await ask(`<div class="head"><img src="${IMG('star')}" alt=""><img src="${IMG('star')}" alt=""><img src="${IMG('star')}" alt=""></div><h2>미끄럼틀이다!</h2><p>별 3개를 쓰면 안 미끄러져요. 쓸까요?</p>`,
+    if (p.stars >= 3) block = await ask(`<div class="head"><img src="${IMG('star')}" alt=""><img src="${IMG('star')}" alt=""><img src="${IMG('star')}" alt=""></div><h2>${jo(TH.down, '이다', '다')}!</h2><p>별 3개를 쓰면 안 내려가요. 쓸까요?</p>`,
       [{ label: '별 쓰고 막기!', value: 1, cls: 'go' }, { label: '그냥 탈래요', value: 0, cls: 'no' }], 1);
     if (block) {
-      p.stars -= 3; renderPlayers(); SFX.up(); setMsg(`<span class="up">별 3개로 미끄럼틀을 막았어요!</span>`, true); await wait(1300);
+      p.stars -= 3; renderPlayers(); SFX.up(); setMsg(`<span class="up">별 3개로 ${TH.down}${jo(TH.down, '을', '를').slice(-1)} 막았어요!</span>`, true); await wait(1300);
     } else {
       const P = slidePts(at, down); p.down++;
-      setMsg(`<span class="down">앗, 미끄럼틀! ${at}에서 <b>${down}</b>${ro(down)} 내려가요</span>`, true); SFX.down();
+      setMsg(`<span class="down">앗, ${TH.down}! ${at}에서 <b>${down}</b>${ro(down)} 내려가요</span>`, true); SFX.down();
       await wait(500);
       p.pos = down; await glide(p, Array.from({ length: 21 }, (_, i) => bez(P, i / 20)), 1300); popNum(down, 'down');
       p.stars = Math.min(3, p.stars + 1); renderPlayers();
       await wait(500);
-      setMsg(`괜찮아요! 별을 1개 받았어요 (${p.stars}/3)${p.stars === 3 ? '<br>다음 미끄럼틀은 막을 수 있어요' : ''}`, true);
+      setMsg(`괜찮아요! 별을 1개 받았어요 (${p.stars}/3)${p.stars === 3 ? `<br>다음 ${TH.down}${jo(TH.down, '은', '는').slice(-1)} 막을 수 있어요` : ''}`, true);
       await wait(1300);
     }
     lit(at, false);
@@ -387,8 +379,8 @@ async function loop() {
   }
 }
 function startGame(g) {
-  for (const p of g.players) { p.stars = p.stars || 0; p.level = p.level || 'add'; }
-  G = g; $('#screen').hidden = true;
+  for (const p of g.players) p.stars = p.stars || 0;
+  G = g; useTheme(g.theme || 'rainbow'); drawBoard(); $('#screen').hidden = true;
   buildPlayers(); layout(); renderPlayers();
   loop();
 }
@@ -419,23 +411,16 @@ function gameOver() {
 // 이름은 '지구 한 바퀴'와 같이 써요 (한 번 쓰면 두 게임 모두 기억)
 const NAMES = (() => { try { return JSON.parse(localStorage.getItem('wt-names') || '{}'); } catch (e) { return {}; } })();
 const saveNames = () => { try { localStorage.setItem('wt-names', JSON.stringify(NAMES)); } catch (e) {} };
-const LEVELS = (() => { try { return JSON.parse(localStorage.getItem('ld-level') || '{}'); } catch (e) { return {}; } })();
 const cleanName = t => t.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6);
 function nameBox(k, onDone) {
   const sc = $('#screen'), box = el('div', 'namebox');
   box.innerHTML = `<div class="nb"><img src="${IMG(k)}" alt=""><h2>이름을 써요</h2>
     <input id="nmIn" maxlength="6" autocomplete="off" placeholder="${animalName(k)}" value="${NAMES[k] || ''}">
     <div class="hint">비워 두면 '${animalName(k)}'(으)로 해요 · 6글자까지</div>
-    <div class="lvq">사다리 문제는?</div>
-    <div class="lv"><button data-l="count"><img src="${IMG('red_apple')}" alt="">개수 세기<small>5살</small></button><button data-l="add"><b>1+2</b>더하기<small>7살</small></button></div>
     <div class="row"><button class="btn go" id="nmOk">좋아요</button><button class="btn no" id="nmOut">빼기</button></div></div>`;
   sc.append(box);
   const inp = box.querySelector('#nmIn');
-  let lv = LEVELS[k] || 'add';
-  const lvShow = () => box.querySelectorAll('.lv button').forEach(b => b.classList.toggle('on', b.dataset.l === lv));
-  box.querySelectorAll('.lv button').forEach(b => b.onclick = () => { lv = b.dataset.l; SFX.click(); lvShow(); });
-  lvShow();
-  const close = keep => { NAMES[k] = cleanName(inp.value); saveNames(); LEVELS[k] = lv; try { localStorage.setItem('ld-level', JSON.stringify(LEVELS)); } catch (e) {} box.remove(); SFX.click(); onDone(keep); };
+  const close = keep => { NAMES[k] = cleanName(inp.value); saveNames(); box.remove(); SFX.click(); onDone(keep); };
   box.querySelector('#nmOk').onclick = () => close(true);
   box.querySelector('#nmOut').onclick = () => close(false);
   inp.onkeydown = e => { if (e.key === 'Enter') close(true); };
@@ -443,13 +428,14 @@ function nameBox(k, onDone) {
 }
 function showSetup() {
   const saved = loadSaved(), picks = [];
-  let exact = localStorage.getItem('ld-exact') === '1';
+  let exact = localStorage.getItem('ld-exact') === '1', theme = THEMES[localStorage.getItem('ld-theme')] ? localStorage.getItem('ld-theme') : 'rainbow';
   const sc = $('#screen'); sc.className = ''; sc.hidden = false;
   sc.innerHTML = `<div class="panel"><button class="ib x" id="sHome"><img src="${IMG('house')}" alt=""></button>
     <h1><img src="${IMG('rainbow')}" alt=""> 무지개 사다리</h1>
     <p class="sub">1부터 100까지! 사다리는 쑥 올라가고, 미끄럼틀은 쭉 내려가요</p>
     <div>함께 할 친구를 골라요 <small>(2~4명, 누른 순서대로 해요 · 고른 친구를 누르면 이름을 써요)</small></div>
     <div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt=""><span class="lab">${n}</span></button>`).join('')}</div>
+    <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="th ${k === theme ? 'on' : ''}" data-k="${k}" style="background:${t.bg}"><img src="${IMG(t.icon)}" alt=""><span>${t.name}</span><small>${t.up} · ${t.down}</small></button>`).join('')}</div>
     <button class="opt ${exact ? 'on' : ''}" id="exact"><span class="sw"></span>100에 딱 맞춰 들어가기 <small>(넘치면 뒤로 · 더 오래 걸려요)</small></button>
     <div class="row">${saved ? `<button class="btn" id="cont">이어 하기</button>` : ''}<button class="btn go" id="go" disabled>시작!</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
   const refresh = () => {
@@ -469,7 +455,8 @@ function showSetup() {
     nameBox(a, keep => { if (!keep) picks.splice(picks.indexOf(a), 1); else if (NAMES[a]) say(NAMES[a]); refresh(); });
   });
   $('#exact').onclick = () => { exact = !exact; localStorage.setItem('ld-exact', exact ? '1' : '0'); $('#exact').classList.toggle('on', exact); SFX.click(); };
-  $('#go').onclick = () => { goFull(); SFX.up(); startGame(newGame(picks, NAMES, exact)); };
+  sc.querySelectorAll('.th').forEach(b => b.onclick = () => { theme = b.dataset.k; localStorage.setItem('ld-theme', theme); SFX.click(); say(THEMES[theme].name); sc.querySelectorAll('.th').forEach(x => x.classList.toggle('on', x === b)); useTheme(theme); drawBoard(); });
+  $('#go').onclick = () => { goFull(); SFX.up(); startGame(newGame(picks, NAMES, exact, theme)); };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
   $('#sHome').onclick = () => { location.href = HUB(); };
@@ -481,10 +468,11 @@ function showRules(fromSetup) {
   sc.innerHTML = `<div class="panel"><h2>이렇게 놀아요</h2><ol class="rules">
     <li>모두 <b>1번 칸</b>에서 출발해요. <b>굴리기</b>를 누르면 주사위가 굴러요.</li>
     <li>한 칸씩 가요. 숫자가 점점 커지는 쪽으로 가요.</li>
-    <li><b>사다리</b> 아래에 서면 문제가 나와요. 맞히면 위로 <b>쑥</b> 올라가요! (5살은 개수 세기, 7살은 더하기 · 이름 쓰는 창에서 골라요)</li>
-    <li><b>미끄럼틀</b> 꼭대기(동그라미)에 서면 아래로 <b>쭉</b> 미끄러져요. 대신 <b>별</b>을 1개 받아요. 별 3개를 모으면 미끄럼틀 한 번을 막을 수 있어요.</li>
+    <li><b>사다리</b>(바다 판은 고래 물기둥, 우주 판은 로켓) 아래에 서면 위로 <b>쑥</b> 올라가요!</li>
+    <li><b>미끄럼틀</b>(바다 판은 문어, 우주 판은 혜성) 꼭대기에 서면 아래로 <b>쭉</b> 내려가요. 대신 <b>별</b>을 1개 받아요. 별 3개를 모으면 한 번 막을 수 있어요.</li>
+    <li>시작 화면에서 <b>판</b>을 골라요: 무지개 마을, 바다 나라, 우주 여행. 판마다 위치가 달라요.</li>
     <li>친구가 있는 칸에 딱 서면, 친구는 "미안해~" <b>한 칸 뒤로</b> 가요.</li>
-    <li><b>보물 상자</b> 칸(12, 47, 78)에 서면 한 번 더, 2칸 앞으로, 별 1개 중 하나가 나와요.</li>
+    <li><b>보물 상자</b> 칸에 서면 한 번 더, 2칸 앞으로, 별 1개 중 하나가 나와요.</li>
     <li>주사위는 <b>2개</b>! 두 숫자를 더한 만큼 가요. 두 주사위가 같은 숫자(<b>더블</b>)면 한 번 더 굴려요.</li>
     <li><b>100번 칸</b>에 먼저 닿으면 1등! 남은 친구들은 계속해서 다음 등수를 정할 수 있어요.</li>
     <li>'100에 딱 맞춰 들어가기'를 켜면, 100을 넘친 만큼 <b>뒤로</b> 돌아가요.</li>
@@ -501,7 +489,7 @@ function autoNext() {
   const want = +(Q.get('games') || 1);
   if (STATS.length >= want) { window.__ld.done = true; return; }
   const n = 2 + (STATS.length % 3);
-  startGame(newGame(ANIMALS.slice(0, n).map(a => a[0]), {}, Q.has('exact')));
+  startGame(newGame(ANIMALS.slice(0, n).map(a => a[0]), {}, Q.has('exact'), Q.get('theme') || 'rainbow'));
 }
 window.__ld = { get G() { return G; }, STATS, force: [], startGame, newGame, LADDERS, SLIDES };
 

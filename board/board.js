@@ -128,6 +128,7 @@ const SFX = {
   buy: () => [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.16, 'triangle', 0.11, k * 0.09)),
   build: () => [392, 523, 659].forEach((f, k) => tone(f, 0.12, 'square', 0.06, k * 0.08)),
   bad: () => [392, 330, 262].forEach((f, k) => tone(f, 0.2, 'sawtooth', 0.05, k * 0.14)),
+  stamp: () => { tone(90, 0.22, 'square', 0.18); tone(140, 0.12, 'sine', 0.14, 0.02); tone(1600, 0.05, 'triangle', 0.05, 0.04); },
   win: () => [523, 659, 784, 659, 784, 1047].forEach((f, k) => tone(f, 0.18, 'triangle', 0.1, k * 0.11)),
   card: () => tone(400, 0.35, 'sine', 0.1, 0, 1200),
   whoosh: () => tone(300, 0.5, 'sine', 0.08, 0, 900),
@@ -511,25 +512,55 @@ async function land(p) {
 }
 
 /* ---------- 여권 도장: 처음 가 본 나라마다 쾅! 대륙 하나를 다 모으면 10코인 ---------- */
+// 나라마다 한 줄 이야기: 도장 찍을 때 보여주고 읽어줘요
+const FACTS = {
+  태국: '코끼리를 아주 아끼는 나라예요', 베트남: '쌀국수가 유명해요', 인도네시아: '섬이 만 개도 넘어요', 인도: '타지마할이라는 하얀 궁전이 있어요',
+  이집트: '아주 오래된 피라미드가 있어요', 모로코: '사막과 바다를 둘 다 볼 수 있어요', 케냐: '기린과 사자가 사는 초원이 있어요',
+  튀르키예: '아시아와 유럽에 걸쳐 있어요', 그리스: '올림픽이 처음 시작된 나라예요', 스페인: '정열적인 춤 플라멩코가 유명해요', 이탈리아: '피자와 스파게티의 나라예요',
+  브라질: '아마존 정글에 앵무새가 살아요', 아르헨티나: '남쪽 끝에 펭귄이 살아요', 멕시코: '선인장이 아주 많아요', 캐나다: '단풍잎이 국기에 있어요', 미국: '자유의 여신상이 있어요',
+  호주: '캥거루가 뛰어다녀요', 뉴질랜드: '키위라는 날지 못하는 새가 살아요', 네덜란드: '풍차와 튤립 꽃밭이 있어요', 독일: '프레첼 빵과 동화 속 성이 있어요',
+  영국: '빅벤이라는 큰 시계탑이 있어요', 프랑스: '에펠탑이 반짝여요', 중국: '아주 긴 만리장성이 있어요', 일본: '봄이면 벚꽃이 활짝 펴요', 대한민국: '우리나라! 한글을 만든 나라예요',
+};
+// 평생 여권: 이름마다 지금까지 가 본 나라를 모아요 (게임이 끝나도 남아요)
+const LIFEK = 'wt-passport';
+const loadLife = () => { try { return JSON.parse(localStorage.getItem(LIFEK) || '{}'); } catch (e) { return {}; } };
+function addLife(name, country) {
+  if (NOSAVE) return false;
+  const L = loadLife(), arr = L[name] || (L[name] = []);
+  if (arr.includes(country)) return false;
+  arr.push(country); try { localStorage.setItem(LIFEK, JSON.stringify(L)); } catch (e) {}
+  return true;
+}
 const STAMP_BONUS = 10;
+const stampHTML = (s, cls = '') => `<span class="stamp ${cls}" style="--sc:${SETS[s.set].col};--rot:${(s.i * 37) % 30 - 15}deg"><img src="${IMG(s.sym)}" alt=""><small>${s.name}</small></span>`;
 async function stamp(p, s) {
   if (p.stamps.includes(s.i)) return;
-  p.stamps.push(s.i); SFX.build(); flash(s);
+  p.stamps.push(s.i); flash(s);
+  const first = addLife(p.name, s.name);
   setMsg(`<img src="${IMG('notebook_with_decorative_cover')}" alt="" style="height:1.2em;vertical-align:-.25em"> 여권 도장 쾅! ${s.name} (${p.stamps.length}/${CITIES.length})`);
-  render(); await wait(700);
+  render();
+  if (!AUTO) {
+    // 화면 가운데에 큰 도장이 쾅!
+    const r = $('#board').getBoundingClientRect(), box = el('div', 'bigstamp', `${stampHTML(s)}<div class="fact"><b>${s.name}</b> ${FACTS[s.name] || ''}${first ? '<em>평생 여권에 새 도장!</em>' : ''}</div>`);
+    box.style.left = r.left + r.width / 2 + 'px'; box.style.top = r.top + r.height / 2 + 'px';
+    $('#fly').append(box);
+    SFX.stamp(); say(`쾅! ${s.name}. ${FACTS[s.name] || ''}`);
+    await wait(2200); box.classList.add('out'); await wait(350); box.remove();
+  }
   if (!p.setStamp.includes(s.set) && s.mates.every(t => p.stamps.includes(t.i))) {
     p.setStamp.push(s.set); SFX.win();
     say(`${SETS[s.set].name} 도장을 다 모았어요! ${STAMP_BONUS}코인!`);
-    await ask(`<div class="head">${s.mates.map(t => flagW(t, 8)).join('')}</div><h2>${SETS[s.set].name} 여권 완성!</h2><p>${s.mates.map(t => t.name).join(', ')}에 다 가 봤어요.<br>여행 상으로 <b>${STAMP_BONUS}코인</b>을 받아요!</p>`, [{ label: '야호!', value: 1, cls: 'go' }]);
+    await ask(`<div class="stamps">${s.mates.map(t => stampHTML(t)).join('')}</div><h2>${SETS[s.set].name} 여권 완성!</h2><p>${s.mates.map(t => t.name).join(', ')}에 다 가 봤어요.<br>여행 상으로 <b>${STAMP_BONUS}코인</b>을 받아요!</p>`, [{ label: '야호!', value: 1, cls: 'go' }]);
     await transfer(null, p, STAMP_BONUS);
   }
 }
 function passport(p) {
   if (!rollResolve || !$('#modal').hidden) return;
-  say(`${p.name}의 여권. 도장 ${p.stamps.length}개`);
-  ask(`<h2><img src="${IMG(p.animal)}" alt="" style="height:1.2em;vertical-align:-.25em"> ${p.name}의 여권 <small>${p.stamps.length}/${CITIES.length}</small></h2>
-    <div class="pass">${Object.keys(SETS).map(k => { const m = CITIES.filter(c => c.set === k); return `<div class="pr" style="--sc:${SETS[k].col}"><span class="sn">${SETS[k].name}${p.setStamp.includes(k) ? ' ✔' : ''}</span>${m.map(c => `<span class="ps ${p.stamps.includes(c.i) ? 'on' : ''}">${flag(c.flag)}<small>${c.name}</small></span>`).join('')}</div>`; }).join('')}</div>
-    <p><small>처음 가 본 나라마다 도장! 한 대륙을 다 모으면 ${STAMP_BONUS}코인</small></p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
+  const life = (loadLife()[p.name] || []).length;
+  say(`${p.name}의 여권. 이번 여행 도장 ${p.stamps.length}개`);
+  ask(`<h2><img src="${IMG(p.animal)}" alt="" style="height:1.2em;vertical-align:-.25em"> ${p.name}의 여권 <small>이번 여행 ${p.stamps.length}/${CITIES.length}${life ? ` · 평생 ${life}/${CITIES.length}` : ''}</small></h2>
+    <div class="pass">${Object.keys(SETS).map(k => { const m = CITIES.filter(c => c.set === k); return `<div class="pr" style="--sc:${SETS[k].col}"><span class="sn">${SETS[k].name}${p.setStamp.includes(k) ? '<br>완성!' : ''}</span>${m.map(c => p.stamps.includes(c.i) ? stampHTML(c, 'sm') : `<span class="stamp sm empty">${flag(c.flag)}<small>${c.name}</small></span>`).join('')}</div>`; }).join('')}</div>
+    <p><small>처음 가 본 나라마다 도장 쾅! 한 대륙을 다 모으면 ${STAMP_BONUS}코인 · 평생 여권은 게임이 끝나도 남아요</small></p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
 }
 
 const lvIcon = k => (k >= 4 ? `<img src="${IMG('crown')}" alt="">` : k ? Array.from({ length: k }, () => `<img src="${IMG('house')}" alt="">`).join('') : '땅');
@@ -804,6 +835,7 @@ function showHof(back) {
   sc.innerHTML = `<div class="panel"><h1><img src="${IMG('trophy')}" alt=""> 명예의 전당</h1><p class="sub">지금까지 ${h.games}판 했어요</p>
     ${wins.length ? `<div class="rank">${wins.map(([n, w], k) => `<div class="r ${k ? '' : 'first'}"><span class="pos">${k + 1}등</span><img class="a" src="${IMG(w.a)}" alt=""><span class="who">${n}</span><span class="tot">${w.n}번 우승</span></div>`).join('')}</div>` : '<p class="sub">아직 기록이 없어요. 한 판 끝내면 여기에 남아요!</p>'}
     ${Object.keys(h.best).length ? `<div class="recs">${Object.entries(h.best).map(([k, b]) => `<div class="rc"><img src="${IMG(BL[k][0])}" alt=""><span><small>${BL[k][1]}</small>${b.who} ${b.n}${BL[k][2]} <small>(${b.day})</small></span></div>`).join('')}</div>` : ''}
+    ${(() => { const L = Object.entries(loadLife()).filter(e => e[1].length).sort((a, b) => b[1].length - a[1].length); return L.length ? `<div class="recent"><b>평생 여권</b>${L.map(([n, a]) => `<div>${n}: 도장 ${a.length}/${CITIES.length}${a.length >= CITIES.length ? ' · 세계 일주 완성!' : ''}</div>`).join('')}</div>` : ''; })()}
     ${h.recent.length ? `<div class="recent"><b>최근 게임</b>${h.recent.map(r => `<div>${r.day} · ${r.who} → <b>${r.win}</b> 우승</div>`).join('')}</div>` : ''}
     <div class="row"><button class="btn go" id="hb">돌아가기</button></div></div>`;
   $('#hb').onclick = () => { SFX.click(); back(); };

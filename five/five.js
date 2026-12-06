@@ -13,8 +13,10 @@ const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
 
-/* ---------- 그림 48가지 (판에 두 번씩) ---------- */
-const PICS = [
+/* ---------- 그림 판 세 가지 (각 48가지, 판에 두 번씩) ---------- */
+const P = t => t.trim().split(/\s+/).map(x => x.split(':'));
+const PICSETS = {
+  mix: { name: '섞어서', icon: 'red_apple', list: [
   ['red_apple', '사과'], ['banana', '바나나'], ['strawberry', '딸기'], ['grapes', '포도'], ['watermelon', '수박'], ['cherries', '체리'],
   ['pineapple', '파인애플'], ['carrot', '당근'], ['ear_of_corn', '옥수수'], ['doughnut', '도넛'], ['pizza', '피자'], ['birthday_cake', '케이크'],
   ['elephant', '코끼리'], ['giraffe', '기린'], ['monkey', '원숭이'], ['bear', '곰'], ['whale', '고래'], ['dolphin', '돌고래'],
@@ -23,16 +25,26 @@ const PICS = [
   ['balloon', '풍선'], ['kite', '연'], ['guitar', '기타'], ['drum', '북'], ['teddy_bear', '곰인형'], ['soccer_ball', '축구공'],
   ['sun', '해'], ['crescent_moon', '달'], ['cloud', '구름'], ['snowman', '눈사람'], ['snowflake', '눈송이'], ['sunflower', '해바라기'],
   ['tulip', '튤립'], ['mushroom', '버섯'], ['cactus', '선인장'], ['house', '집'], ['crown', '왕관'], ['gem_stone', '보석'],
-];
+] },
+  zoo: { name: '동물 친구들', icon: 'elephant', list: P(`ant:개미 baby_chick:병아리 bear:곰 beetle:딱정벌레 bird:새 blowfish:복어 butterfly:나비 chicken:닭 chipmunk:다람쥐 cow:소 crab:게 cricket:귀뚜라미
+    deer:사슴 dolphin:돌고래 dove:비둘기 duck:오리 elephant:코끼리 fish:물고기 flamingo:플라밍고 frog:개구리 giraffe:기린 hamster:햄스터 hedgehog:고슴도치 honeybee:꿀벌
+    jellyfish:해파리 lady_beetle:무당벌레 leopard:표범 lobster:바닷가재 monkey:원숭이 mouse:생쥐 octopus:문어 owl:부엉이 parrot:앵무새 polar_bear:북극곰 sauropod:목긴공룡 seal:물범
+    shark:상어 shrimp:새우 sloth:나무늘보 snail:달팽이 snake:뱀 spider:거미 squid:오징어 t_rex:티라노 tropical_fish:열대어 turtle:거북이 whale:고래 zebra:얼룩말`) },
+  fun: { name: '탈것·놀잇감', icon: 'locomotive', list: P(`automobile:자동차 bicycle:자전거 rocket:로켓 sailboat:돛단배 locomotive:기차 ship:배 canoe:카누 kick_scooter:킥보드 skateboard:스케이트보드 roller_skate:롤러스케이트
+    flying_saucer:비행접시 satellite:인공위성 kite:연 balloon:풍선 teddy_bear:곰인형 yo_yo:요요 puzzle_piece:퍼즐 video_game:게임기 joystick:조이스틱 soccer_ball:축구공 basketball:농구공 baseball:야구공
+    tennis:테니스공 volleyball:배구공 american_football:럭비공 bowling:볼링 ping_pong:탁구 badminton:배드민턴 flying_disc:원반 ice_skate:스케이트 skis:스키 sled:썰매 guitar:기타 drum:북 violin:바이올린
+    trumpet:트럼펫 saxophone:색소폰 accordion:아코디언 banjo:밴조 maracas:마라카스 flute:피리 musical_keyboard:건반 microphone:마이크 headphone:헤드폰 crayon:크레용 paintbrush:붓 artist_palette:팔레트 nesting_dolls:마트료시카`) },
+};
+let PSET = 'mix', PICS = PICSETS.mix.list;
 const W = 'W', R = 'R'; // 무지개 카드(빈칸 아무 데나), 요술봉 카드(친구 칩 하나 없애기)
 const CORNERS = [0, 9, 90, 99];
 const isCorner = i => CORNERS.includes(i);
 const cardImg = c => (c === W ? 'rainbow' : c === R ? 'magic_wand' : PICS[c][0]);
 const cardName = c => (c === W ? '무지개' : c === R ? '요술봉' : PICS[c][1]);
 
-// 판 배치는 늘 같아요(익숙해지게). 같은 그림 두 칸은 서로 3칸 이상 떨어지게
-const LAYOUT = (() => {
-  let s = 20261206; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+// 판 배치는 그림 판마다 늘 같아요(익숙해지게). 같은 그림 두 칸은 서로 3칸 이상 떨어지게
+const makeLayout = seed => {
+  let s = seed; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   const cells = [...Array(100).keys()].filter(i => !isCorner(i)), pics = [];
   for (let k = 0; k < 48; k++) pics.push(k, k);
   for (let i = pics.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pics[i], pics[j]] = [pics[j], pics[i]]; }
@@ -45,7 +57,15 @@ const LAYOUT = (() => {
     const o = cells[Math.floor(r() * cells.length)]; [L[bad], L[o]] = [L[o], L[bad]];
   }
   return L;
-})();
+};
+const LAYOUTS = {}; let LAYOUT = null;
+function usePics(k) {
+  PSET = PICSETS[k] ? k : 'mix'; PICS = PICSETS[PSET].list;
+  LAYOUT = LAYOUTS[PSET] || (LAYOUTS[PSET] = makeLayout(20261206 + Object.keys(PICSETS).indexOf(PSET) * 7919));
+  const cells = $('#board') && $('#board').children;
+  if (cells && cells.length >= 100) for (let i = 0; i < 100; i++) if (!isCorner(i)) cells[i].querySelector('img.pic').src = IMG(PICS[LAYOUT[i]][0]);
+}
+usePics('mix');
 
 const ANIMALS = [['rabbit', '토끼'], ['dog', '강아지'], ['cat', '고양이'], ['fox', '여우'], ['tiger', '호랑이'], ['penguin', '펭귄'], ['pig', '돼지'], ['lion', '사자']];
 const animalName = a => ANIMALS.find(x => x[0] === a)[1];
@@ -109,14 +129,15 @@ function findLine(chip, cell, t, need) {
   }
   return null;
 }
-function newGame(seats, need) {
+function newGame(seats, need, pics = 'mix', ai = 'smart') {
+  usePics(pics);
   const n = seats.length, deck = [];
   for (let k = 0; k < 48; k++) deck.push(k, k);
   for (let k = 0; k < 4; k++) deck.push(W, R);
   shuffle(deck);
   const hs = n === 2 ? 6 : 5;
   G = {
-    chip: Array(100).fill(null), need, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
+    chip: Array(100).fill(null), need, pics: PSET, ai, deck, disc: [], cur: 0, turns: 0, over: false, win: null, winner: null, last: null, seq: 0, note: '',
     seats: seats.map((s, k) => ({ name: s.name, animal: s.animal, kind: s.kind, cid: s.cid || null, secret: s.secret || null, team: n === 4 ? k % 2 : k, hand: [] })),
   };
   for (let k = 0; k < hs; k++) for (const s of G.seats) s.hand.push(G.deck.pop());
@@ -178,27 +199,36 @@ function windowsThrough(i, need) {
   }
   return out;
 }
-function cellValue(chip, i, t, need, teams) {
+function cellValue(chip, i, t, need, teams, bw = 0.9) {
   let v = 0;
   for (const w of windowsThrough(i, need)) {
     const mine = w.filter(j => j !== i && owns(chip, j, t)).length, theirs = w.some(j => chip[j] && chip[j].t !== t);
     if (!theirs) v += Math.pow(5, mine);
     for (const o of teams) if (o !== t) {
       const blk = w.some(j => j !== i && chip[j] && chip[j].t !== o), cnt = w.filter(j => j !== i && owns(chip, j, o)).length;
-      if (!blk) v += 0.9 * Math.pow(5, cnt);
+      if (!blk) v += bw * Math.pow(5, cnt);
     }
   }
   return v;
 }
+// 컴퓨터 친구 난이도: 아기(아무 데나) · 보통(가끔 놓쳐요) · 똑똑이
 function aiMove(si) {
-  const s = G.seats[si], teams = [...new Set(G.seats.map(q => q.team))];
+  const s = G.seats[si], teams = [...new Set(G.seats.map(q => q.team))], lv = G.ai || 'smart';
+  if (lv === 'baby' || (lv === 'normal' && Math.random() < 0.45)) { // 보통은 절반쯤 아기처럼 둬요
+    const opts = []; s.hand.forEach((c, hi) => { if (c === R) return; for (const i of legalCells(G.chip, s.team, c)) opts.push({ hi, i, w: c === W ? 1 : 4 }); });
+    if (!opts.length) s.hand.forEach((c, hi) => legalCells(G.chip, s.team, c).forEach(i => opts.push({ hi, i, w: 1 })));
+    if (!opts.length) return null;
+    let k = Math.random() * opts.reduce((t, o) => t + o.w, 0); for (const o of opts) if ((k -= o.w) <= 0) return o; return opts[0];
+  }
+  // 시험 대전으로 맞춤: 막기보다 내 줄 키우기를 조금 더 챙길 때 가장 강했어요
+  const bw = 0.4, noise = 1;
   let best = null;
   s.hand.forEach((c, hi) => {
     for (const i of legalCells(G.chip, s.team, c)) {
       let v;
       if (c === R) { const o = G.chip[i].t; v = 0; for (const w of windowsThrough(i, G.need)) if (!w.some(j => G.chip[j] && G.chip[j].t !== o)) v += 0.8 * Math.pow(5, w.filter(j => owns(G.chip, j, o)).length - 1); v -= 40; }
-      else { v = cellValue(G.chip, i, s.team, G.need, teams); if (c === W) v -= 30; }
-      v += Math.random();
+      else { v = cellValue(G.chip, i, s.team, G.need, teams, bw); if (c === W) v -= 30; }
+      v += Math.random() * noise;
       if (!best || v > best.v) best = { v, hi, i };
     }
   });
@@ -208,7 +238,7 @@ function aiMove(si) {
 /* ---------- 보여줄 상태 (기기마다 자기 카드만) ---------- */
 function viewFor(me) {
   return {
-    chip: G.chip, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
+    chip: G.chip, pics: G.pics, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
     seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
     me, hand: me >= 0 ? G.seats[me].hand.slice() : null,
   };
@@ -248,6 +278,7 @@ const soundIcon = () => { $('#bSound').innerHTML = SET.sound ? '소리 켬' : '�
 const myTeam = () => (V && V.me >= 0 ? V.seats[V.me].team : -1);
 const myTurn = () => V && !V.over && V.me >= 0 && V.cur === V.me;
 function render(v) {
+  if (v.pics && v.pics !== PSET) usePics(v.pics);
   const fresh = v.seq !== lastSeq; V = v;
   if (fresh) SEL = -1;
   const ok = myTurn() && SEL >= 0 ? legalCells(v.chip, myTeam(), v.hand[SEL]) : [];
@@ -348,7 +379,7 @@ function aiTurn() {
   afterChange();
 }
 function hostStart() {
-  newGame(HOST.seats, HOST.need); SHOWN = -2; lastSeq = -1;
+  newGame(HOST.seats, HOST.need, HOST.pics, HOST.ai); SHOWN = -2; lastSeq = -1;
   $('#screen').hidden = true; window.__busy = true;
   wake();
   afterChange();
@@ -414,7 +445,7 @@ function onHostData(conn, d) {
 
 /* ---------- 방장 대기실 ---------- */
 function hostLobby() {
-  if (!HOST) { HOST = { conns: new Map(), seats: [], need: localStorage.getItem('five-easy') === '1' ? 4 : 5, status: '' }; if (!AUTO) openRoom(); }
+  if (!HOST) { HOST = { conns: new Map(), seats: [], need: localStorage.getItem('five-easy') === '1' ? 4 : 5, pics: localStorage.getItem('five-pics') || 'mix', ai: localStorage.getItem('five-ai') || 'normal', status: '' }; if (!AUTO) openRoom(); }
   G = null; window.__busy = false;
   if (HOST.code) sendLobby();
   renderLobby();
@@ -433,6 +464,8 @@ function renderLobby() {
     ${HOST.seats.length === 3 && HOST.need === 5 ? `<div class="sub">3명은 서로 막느라 판이 꽉 차기 쉬워요. <b>쉬움(네 개)</b>을 켜면 더 재밌어요</div>` : ''}
     ${HOST.seats.length === 4 ? `<div class="sub">4명이면 <b style="color:${TCOL[0]}">빨강 팀</b>(1·3번)과 <b style="color:${TCOL[1]}">파랑 팀</b>(2·4번)으로 나눠요</div>` : ''}
     <div class="row"><button class="btn" id="addLocal" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 이 기기에서 할 친구</button><button class="btn" id="addAI" ${HOST.seats.length >= 4 ? 'disabled' : ''}>+ 컴퓨터 친구</button></div>
+    <div class="row picks"><span>그림 판</span>${Object.entries(PICSETS).map(([k, t]) => `<button class="pk ${HOST.pics === k ? 'on' : ''}" data-pics="${k}"><img src="${IMG(t.icon)}" alt="">${t.name}</button>`).join('')}</div>
+    ${HOST.seats.some(s => s.kind === 'ai') ? `<div class="row picks"><span>컴퓨터 친구</span>${[['baby', '아기', 'baby_bottle'], ['normal', '보통', 'robot'], ['smart', '똑똑이', 'crown']].map(([k, n, im]) => `<button class="pk ${HOST.ai === k ? 'on' : ''}" data-ai="${k}"><img src="${IMG(im)}" alt="">${n}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="opt ${HOST.need === 4 ? 'on' : ''}" id="easy"><span class="sw"></span>쉬움: <b>네 개</b>만 이어도 이겨요</button></div>
     <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 ? 'disabled' : ''}>시작!</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
   sc.querySelectorAll('.del').forEach(b => b.onclick = () => {
@@ -447,6 +480,8 @@ function renderLobby() {
     sendLobby(); renderLobby();
   }, back), back); };
   $('#addAI').onclick = () => { if (!free.length) return; const a = free[rnd(free.length)][0]; HOST.seats.push({ kind: 'ai', name: animalName(a), animal: a }); SFX.join(); sendLobby(); renderLobby(); };
+  sc.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => { HOST.pics = b.dataset.pics; localStorage.setItem('five-pics', HOST.pics); usePics(HOST.pics); SFX.click(); say(PICSETS[HOST.pics].name); renderLobby(); });
+  sc.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { HOST.ai = b.dataset.ai; localStorage.setItem('five-ai', HOST.ai); SFX.click(); renderLobby(); });
   $('#easy').onclick = () => { HOST.need = HOST.need === 4 ? 5 : 4; localStorage.setItem('five-easy', HOST.need === 4 ? '1' : '0'); SFX.click(); sendLobby(); renderLobby(); };
   $('#start').onclick = () => { ac(); SFX.join(); goFull(); hostStart(); };
   $('#rl').onclick = () => showRules(renderLobby);

@@ -183,3 +183,14 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .lv button b { font-size: 5vmin; line-height: 7vmin; font-weight: normal; color: #2f86f6; }
 .lv button small { color: #6b6690; font-size: 2.6vmin; }
 .lv button.on { background: #ffe066; box-shadow: 0 0 0 .6vmin #ff9a1a; }
+
+/* 테마 판 고르기 */
+.themes { display: flex; gap: 1.6vmin; justify-content: center; margin-top: 2vmin; flex-wrap: wrap; }
+.th { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 1vmin; align-items: center; text-align: left; padding: .8vmin 2vmin .8vmin 1vmin;
+  border: .5vmin solid var(--ink); border-radius: 2vmin; box-shadow: 0 .5vmin 0 var(--ink); color: #fff; text-shadow: 0 .3vmin 0 #0006; font-size: 3vmin; opacity: .65; }
+.th img { width: 6.5vmin; grid-row: 1 / 3; }
+.th small { font-size: 1.9vmin; }
+.th.on { opacity: 1; box-shadow: 0 0 0 .7vmin #ffd23f, 0 .5vmin 0 var(--ink); }
+#screen .animals { margin-top: 1.4vmin; }
+#screen .an { padding: 1vmin; }
+#screen .an img { width: 58%; }

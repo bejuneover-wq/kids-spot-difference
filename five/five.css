@@ -141,3 +141,10 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .lock .btn { font-size: calc(var(--u) * 2.8); padding: calc(var(--u) * .8) calc(var(--u) * 2); border-radius: calc(var(--u) * 1.6); border-width: calc(var(--u) * .4); box-shadow: 0 calc(var(--u) * .5) 0 var(--ink); }
 #peek { touch-action: none; }
 .cd.back img { width: 50%; opacity: .9; }
+
+/* 그림 판 · 컴퓨터 난이도 고르기 */
+.row.picks { align-items: center; gap: 1.4vmin; margin-top: 1.6vmin; }
+.row.picks > span { font-size: 3vmin; color: #5a5480; }
+.pk { display: inline-flex; align-items: center; gap: .8vmin; font-size: 3vmin; background: #f5f2ff; border: .45vmin solid var(--ink); border-radius: 2vmin; padding: .6vmin 1.8vmin .6vmin 1vmin; box-shadow: 0 .5vmin 0 var(--ink); }
+.pk img { height: 5vmin; }
+.pk.on { background: #ffe066; box-shadow: 0 0 0 .6vmin #ff9a1a, 0 .5vmin 0 var(--ink); }

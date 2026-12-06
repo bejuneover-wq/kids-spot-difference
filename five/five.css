@@ -246,3 +246,25 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .c.peekc > img.pic { opacity: 1 !important; transform: scale(1.1); }
 .peekb { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -12%); white-space: nowrap; background: var(--ink); color: #fff; font-size: calc(var(--u) * 2.4);
   padding: calc(var(--u) * .3) calc(var(--u) * 1.2); border-radius: 999px; z-index: 6; pointer-events: none; animation: pop .2s ease-out; }
+
+/* 반응 스티커 · 고민 중 */
+#reacts { display: flex; justify-content: center; gap: calc(var(--u) * 1); }
+#reacts[hidden] { display: none; }
+#reacts button { font-size: calc(var(--u) * 3.6); width: calc(var(--u) * 7.4); height: calc(var(--u) * 7.4); border-radius: 50%; background: #fff; border: calc(var(--u) * .35) solid var(--ink); box-shadow: 0 calc(var(--u) * .4) 0 var(--ink); line-height: 1; padding: 0; }
+#reacts button:active { transform: translateY(calc(var(--u) * .4)); box-shadow: none; }
+#app.port #reacts button { width: calc(var(--u) * 10); height: calc(var(--u) * 10); font-size: calc(var(--u) * 5); }
+.react { position: fixed; z-index: 90; transform: translate(-50%, -60%); font-size: calc(var(--u) * 9); pointer-events: none; animation: react 1.8s ease-out forwards; filter: drop-shadow(0 calc(var(--u) * .4) 0 #0003); }
+@keyframes react { 0% { transform: translate(-50%, -20%) scale(.3); opacity: 0; } 15% { transform: translate(-50%, -80%) scale(1.25); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -190%) scale(1); opacity: 0; } }
+.op.think::after { content: '🤔 고르는 중'; position: absolute; top: calc(var(--u) * -1); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: calc(var(--u) * 1.9); background: #fff; border: calc(var(--u) * .25) solid var(--ink); border-radius: 999px; padding: 0 calc(var(--u) * .8); animation: pop .2s ease-out; z-index: 3; }
+#app.port .op.think::after { font-size: calc(var(--u) * 2.6); }
+/* 명예의 전당 */
+.hof { display: flex; flex-direction: column; gap: 1.4vmin; max-width: 80vmin; margin: 2vmin auto 0; }
+.hr { display: flex; align-items: center; gap: 2vmin; border: .45vmin solid var(--ink); border-radius: 2vmin; padding: 1vmin 2vmin; background: #fff8de; font-size: 3.6vmin; }
+.hr.first { background: #ffe066; }
+.hr img { width: 8vmin; } .hr .hn { flex: 1; text-align: left; } .hr b { font-weight: normal; color: #e8336d; }
+.recent { margin: 2vmin auto 0; max-width: 90vmin; text-align: left; font-size: 2.8vmin; color: #4a4478; }
+.recent b { color: #e8336d; font-weight: normal; }
+/* 다시 보기 */
+.c.rpl { box-shadow: 0 0 0 calc(var(--u) * .9) #ffd23f; z-index: 3; transform: scale(1.08); }
+.rptag { position: fixed; top: 2vmin; left: 50%; transform: translateX(-50%); z-index: 85; background: var(--ink); color: #fff; font-size: 3.4vmin; padding: .6vmin 2.4vmin; border-radius: 999px; }
+body.replaying #reacts, body.replaying #handwrap { opacity: .4; pointer-events: none; }

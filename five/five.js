@@ -168,6 +168,7 @@ function play(si, hi, cell) {
   else { G.chip[cell] = { t: s.team, a: s.animal }; G.last = { cell, kind: 'put', by: si, card }; }
   G.moves = G.moves || {}; G.moves[si] = { cell, kind: G.last.kind }; // 친구마다 마지막으로 둔 칸
   const c = draw(); if (c != null) s.hand.push(c);
+  (G.hist || (G.hist = [])).push({ c: cell, k: G.last.kind, t: s.team, a: s.animal }); // 다시 보기용
   G.seq++; G.turns++;
   if (card !== R) { const line = findLine(G.chip, cell, s.team, G.need); if (line) { G.over = true; G.win = line; G.winner = s.team; return true; } }
   nextTurn();
@@ -246,7 +247,7 @@ function viewFor(me) {
   return {
     chip: G.chip, pics: G.pics, deckN: G.deck.length, top: G.disc.length ? G.disc[G.disc.length - 1] : null, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
     seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
-    me, hand: me >= 0 ? G.seats[me].hand.slice() : null, moves: G.moves || {},
+    me, hand: me >= 0 ? G.seats[me].hand.slice() : null, moves: G.moves || {}, hist: G.over ? G.hist || [] : undefined,
   };
 }
 
@@ -368,12 +369,15 @@ function render(v) {
       b.onclick = () => {
         ac(); SFX.click();
         if (!myTurn()) { LOOK = LOOK === k ? -1 : k; if (LOOK >= 0) say(cardName(c)); render(V); return; } // 기다리는 동안: 이 그림이 판 어디에 있는지 보기
-        if (dead) return; SEL = SEL === k ? -1 : k; if (SEL >= 0) say(cardName(c)); render(V);
+        if (dead) return; SEL = SEL === k ? -1 : k; if (SEL >= 0) say(cardName(c)); sendThink(SEL >= 0); render(V);
       };
       if (!myTurn() && k === LOOK) b.classList.add('look');
       h.append(b);
     });
   }
+  if (fresh && v.last) THINK.delete(v.last.by);
+  showThink();
+  const rb = $('#reacts'); if (rb) { rb.hidden = !(v.me >= 0) || v.over; if (!rb.dataset.on) { rb.dataset.on = 1; rb.innerHTML = EMO.map(e => `<button>${e}</button>`).join(''); rb.querySelectorAll('button').forEach(b => b.onclick = () => { ac(); sendReact(b.textContent); }); } }
   if (fresh && lastSeq >= 0 && v.last && !AUTO) flyCards(v);
   if (fresh) {
     lastSeq = v.seq;
@@ -425,7 +429,21 @@ function act(hi, cell) {
 let HOST = null;      // { peer, code, conns: Map(cid→conn), seats, need, ready }
 let SHOWN = -1;       // 방장 기기에서 보여주는 카드 주인
 const localSeats = () => G.seats.map((s, k) => (s.kind === 'local' ? k : -1)).filter(k => k >= 0);
+// 이어 하기: 판이 바뀔 때마다 방장 기기에 저장해요 (끝나면 지워요)
+const FSAVE = 'five-save';
+function saveGame() {
+  if (AUTO || !G) return;
+  try { if (G.over) localStorage.removeItem(FSAVE); else localStorage.setItem(FSAVE, JSON.stringify({ G, seats: HOST.seats, need: HOST.need, pics: HOST.pics, ai: HOST.ai, at: Date.now() })); } catch (e) {}
+}
+const loadGame = () => { try { const d = JSON.parse(localStorage.getItem(FSAVE) || 'null'); return d && d.G && !d.G.over && Date.now() - d.at < 3 * 864e5 ? d : null; } catch (e) { return null; } };
+function resumeGame(d) {
+  HOST.seats = d.seats; HOST.need = d.need; HOST.pics = d.pics; HOST.ai = d.ai;
+  G = d.G; usePics(G.pics); SHOWN = -2; lastSeq = -1; THINK.clear();
+  $('#screen').hidden = true; window.__busy = true; wake(); afterChange();
+  say('하던 판을 이어서 해요');
+}
 function afterChange() {
+  saveGame();
   // 원격 친구들에게 각자 화면 보내기
   for (const [cid, conn] of HOST.conns) { const k = G.seats.findIndex(s => s.cid === cid); try { conn.send({ t: 'view', v: viewFor(k) }); } catch (e) {} }
   if (HOST.watch && HOST.watch.size) { const wv = viewFor(-1); for (const conn of HOST.watch.values()) try { conn.send({ t: 'view', v: wv }); } catch (e) {} }
@@ -442,7 +460,7 @@ function aiTurn() {
   afterChange();
 }
 function hostStart() {
-  newGame(HOST.seats, HOST.need, HOST.pics, HOST.ai); SHOWN = -2; lastSeq = -1;
+  newGame(HOST.seats, HOST.need, HOST.pics, HOST.ai); SHOWN = -2; lastSeq = -1; THINK.clear(); REPLAY++; showOver.auto = false;
   $('#screen').hidden = true; window.__busy = true;
   wake();
   afterChange();
@@ -515,6 +533,10 @@ function onHostData(conn, d) {
     if (G && !G.over) return;
     const s = HOST.seats.find(x => x.cid === d.cid); if (!s) return;
     s.tm = d.tm ? 1 : 0; SFX.click(); sendLobby(); renderLobby();
+  } else if (d.t === 'react' || d.t === 'think') {
+    const k = G ? G.seats.findIndex(s => s.cid === d.cid) : -1; if (k < 0) return;
+    if (d.t === 'react') { hostBroadcast({ t: 'react', k, e: d.e }); showReact(k, d.e); }
+    else { d.on ? THINK.add(k) : THINK.delete(k); hostBroadcast({ t: 'think', k, on: !!d.on }); showThink(); }
   } else if (d.t === 'play') {
     const k = G ? G.seats.findIndex(s => s.cid === d.cid) : -1;
     if (k >= 0 && play(k, d.hi, d.cell)) afterChange();
@@ -558,7 +580,8 @@ function renderLobby() {
     <div class="row picks"><span>그림 판</span>${Object.entries(PICSETS).map(([k, t]) => `<button class="pk ${HOST.pics === k ? 'on' : ''}" data-pics="${k}"><img src="${IMG(t.icon)}" alt="">${t.name}</button>`).join('')}</div>
     ${HOST.seats.some(s => s.kind === 'ai') ? `<div class="row picks"><span>컴퓨터 친구</span>${[['baby', '아기', 'baby_bottle'], ['normal', '보통', 'robot'], ['smart', '똑똑이', 'crown']].map(([k, n, im]) => `<button class="pk ${HOST.ai === k ? 'on' : ''}" data-ai="${k}"><img src="${IMG(im)}" alt="">${n}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="opt ${HOST.need === 4 ? 'on' : ''}" id="easy"><span class="sw"></span>쉬움: <b>네 개</b>만 이어도 이겨요</button></div>
-    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length >= 2 ? `${HOST.seats.length}명 시작!` : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
+    ${loadGame() ? `<div class="row"><button class="btn" id="resume" style="background:#ff9a1a">↩ 하던 판 이어 하기</button></div>` : ''}
+    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length >= 2 ? `${HOST.seats.length}명 시작!` : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
   sc.querySelectorAll('.del').forEach(b => b.onclick = () => {
     const s = HOST.seats[+b.dataset.k]; HOST.seats.splice(+b.dataset.k, 1);
     if (s.kind === 'remote') { const c = HOST.conns.get(s.cid); if (c) try { c.send(lobbyMsg(s.cid)); } catch (e) {} }
@@ -576,7 +599,9 @@ function renderLobby() {
   sc.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => { HOST.pics = b.dataset.pics; localStorage.setItem('five-pics', HOST.pics); usePics(HOST.pics); SFX.click(); say(PICSETS[HOST.pics].name); renderLobby(); });
   sc.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { HOST.ai = b.dataset.ai; localStorage.setItem('five-ai', HOST.ai); SFX.click(); renderLobby(); });
   $('#easy').onclick = () => { HOST.need = HOST.need === 4 ? 5 : 4; localStorage.setItem('five-easy', HOST.need === 4 ? '1' : '0'); SFX.click(); sendLobby(); renderLobby(); };
-  $('#start').onclick = () => { ac(); SFX.join(); goFull(); hostStart(); };
+  $('#start').onclick = () => { ac(); SFX.join(); goFull(); localStorage.removeItem(FSAVE); hostStart(); };
+  if ($('#resume')) $('#resume').onclick = () => { const d = loadGame(); if (!d) return renderLobby(); ac(); SFX.join(); goFull(); resumeGame(d); };
+  if ($('#hofb')) $('#hofb').onclick = () => { SFX.click(); showHof(renderLobby); };
   $('#rl').onclick = () => showRules(renderLobby);
   $('#lHome').onclick = () => { location.href = location.pathname; };
   $('#room').innerHTML = HOST.code ? `방 <b>${HOST.code}</b>` : '';
@@ -680,7 +705,8 @@ function connect(code, watch = false) {
   loadPeer().then(() => {
     if (CLIENT && CLIENT.peer) try { CLIENT.peer.destroy(); } catch (e) {}
     const peer = new window.Peer({ debug: 0 });
-    CLIENT = { peer, conn: null, code, watch };
+    const retrying = !!(CLIENT && CLIENT.lost);
+    CLIENT = { peer, conn: null, code, watch, retrying, told: CLIENT && CLIENT.told };
     peer.on('open', () => {
       const conn = peer.connect(PREFIX + code, { reliable: true });
       conn.on('open', () => { CLIENT.conn = conn; conn.send({ t: 'hi', cid: watch ? CID + '-w' : CID, watch }); $('#room').innerHTML = `${watch ? '👀 ' : ''}방 <b>${code}</b>`; if (watch) localStorage.setItem('five-tvroom', code); });
@@ -689,6 +715,7 @@ function connect(code, watch = false) {
     });
     peer.on('error', e => {
       if (e.type === 'peer-unavailable' && TV) return tvWait(code, '아직 방이 열리지 않았어요');
+      if (e.type === 'peer-unavailable' && CLIENT && CLIENT.retrying) { CLIENT.lost = false; return lost(); }
       if (e.type === 'peer-unavailable') { const m = $('#jmsg'); if (m) m.textContent = '그 방을 못 찾았어요. 숫자를 다시 봐 주세요'; else lost(); }
       else lost();
     });
@@ -697,9 +724,11 @@ function connect(code, watch = false) {
 function lost() {
   if (!CLIENT || CLIENT.lost) return; CLIENT.lost = true; CLIENT.conn = null;
   if (TV) return tvWait(CLIENT.code, '연결이 끊겼어요');
+  // 방장 태블릿이 다시 켜지면 저절로 붙도록 5초마다 다시 시도해요
+  clearTimeout(lost.t); lost.t = setTimeout(function retry() { if (CLIENT && CLIENT.lost) { const c = CLIENT.code, w = CLIENT.watch; connect(c, w); } }, 5000);
   const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
-  sc.innerHTML = `<div class="panel"><h2>연결이 끊겼어요</h2><p class="sub">방장 태블릿이 켜져 있는지 봐 주세요</p><div class="row"><button class="btn go" id="re">다시 연결</button><button class="btn no" id="out">나가기</button></div></div>`;
-  $('#re').onclick = () => { const c = CLIENT.code, w = CLIENT.watch; CLIENT = null; joinScreen(c, w); };
+  sc.innerHTML = `<div class="panel"><h2>연결이 끊겼어요</h2><p class="sub">방장 태블릿이 켜져 있는지 봐 주세요<br>다시 켜지면 저절로 연결돼요</p><div class="row"><button class="btn go" id="re">다시 연결</button><button class="btn no" id="out">나가기</button></div></div>`;
+  $('#re').onclick = () => { clearTimeout(lost.t); const c = CLIENT.code, w = CLIENT.watch; CLIENT = null; joinScreen(c, w); };
   $('#out').onclick = () => { location.href = location.pathname; };
 }
 function onClientData(d) {
@@ -725,11 +754,43 @@ function onClientData(d) {
     $('#chg').onclick = () => pickAnimal(d.seats.filter((s, k) => k !== d.you).map(s => s.animal), (a, name) => CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }), () => onClientData(d));
     return;
   }
+  if (d.t === 'react') return showReact(d.k, d.e);
+  if (d.t === 'think') { d.on ? THINK.add(d.k) : THINK.delete(d.k); return showThink(); }
   if (d.t === 'view') {
-    CLIENT.lost = false; window.__busy = true;
-    if (!d.v.over) $('#screen').hidden = true;
+    CLIENT.lost = false; window.__busy = true; clearTimeout(lost.t);
+    if (!d.v.over) { $('#screen').hidden = true; showOver.auto = false; if (document.body.classList.contains('replaying')) { REPLAY++; document.body.classList.remove('replaying'); document.querySelectorAll('.rptag').forEach(e => e.remove()); } }
     render(d.v);
   }
+}
+
+/* ---------- 반응 스티커 · 고민 중 표시 (창 없이 자리 위에 잠깐) ---------- */
+const EMO = ['😆', '👍', '😱', '🎉', '😭'];
+const THINK = new Set();
+function seatEl(k) { return V && k === V.me ? $('#handwrap') || $('#turn') : $(`#opps .op[data-seat="${k}"]`); }
+function showReact(k, e) {
+  const at = seatEl(k); if (!at || !EMO.includes(e)) return;
+  const r = at.getBoundingClientRect(), b = el('div', 'react', e);
+  b.style.left = r.left + r.width / 2 + 'px'; b.style.top = Math.max(60, r.top + r.height / 2) + 'px';
+  document.body.append(b); setTimeout(() => b.remove(), 1800); tone(880, 0.08, 'triangle', 0.06);
+}
+function showThink() {
+  document.querySelectorAll('#opps .op').forEach(o => o.classList.toggle('think', THINK.has(+o.dataset.seat)));
+}
+// 방장: 모두에게 알리기
+function hostBroadcast(msg) {
+  for (const conn of HOST.conns.values()) try { conn.send(msg); } catch (e) {}
+  if (HOST.watch) for (const conn of HOST.watch.values()) try { conn.send(msg); } catch (e) {}
+}
+let lastReact = 0;
+function sendReact(e) {
+  if (!V || V.me < 0 || Date.now() - lastReact < 900) return; lastReact = Date.now();
+  if (HOST) { hostBroadcast({ t: 'react', k: V.me, e }); showReact(V.me, e); }
+  else if (CLIENT && CLIENT.conn) CLIENT.conn.send({ t: 'react', cid: CID, e });
+}
+function sendThink(on) {
+  if (!V || V.me < 0) return;
+  if (HOST) { on ? THINK.add(V.me) : THINK.delete(V.me); hostBroadcast({ t: 'think', k: V.me, on }); }
+  else if (CLIENT && CLIENT.conn) CLIENT.conn.send({ t: 'think', cid: CID, on });
 }
 
 /* ---------- 짧은 규칙 (방에 들어오면 보여주고 읽어줘요) ---------- */
@@ -743,8 +804,47 @@ const howTo = need => `<div class="howto"><b class="ht">이렇게 놀아요</b>$
 const howToSay = need => HOWTO(need).map(([, t]) => t.replace(/<[^>]+>/g, '')).join('. ');
 
 /* ---------- 끝 ---------- */
+const HOFK = 'five-hof';
+const loadHof = () => { try { return Object.assign({ wins: {}, games: 0, recent: [] }, JSON.parse(localStorage.getItem(HOFK) || '{}')); } catch (e) { return { wins: {}, games: 0, recent: [] }; } };
+function saveHof() {
+  if (AUTO || !G || G.hofSaved) return; G.hofSaved = true;
+  const h = loadHof(), d = new Date(), ws = G.winner == null ? [] : G.seats.filter(s => s.team === G.winner);
+  h.games++; for (const w of ws) h.wins[w.name] = { n: ((h.wins[w.name] || {}).n || 0) + 1, a: w.animal };
+  h.recent.unshift({ day: `${d.getMonth() + 1}/${d.getDate()}`, who: G.seats.map(s => s.name).join(' · '), win: ws.length ? ws.map(s => s.name).join(' · ') : '비김', team: G.seats.length === 4, n: G.turns });
+  h.recent = h.recent.slice(0, 8);
+  try { localStorage.setItem(HOFK, JSON.stringify(h)); } catch (e) {}
+}
+function showHof(back) {
+  const h = loadHof(), sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  const wins = Object.entries(h.wins).sort((a, b) => b[1].n - a[1].n);
+  sc.innerHTML = `<div class="panel"><h1><img src="${IMG('trophy')}" alt=""> 명예의 전당</h1><p class="sub">다섯 줄 잇기 ${h.games}판 했어요</p>
+    ${wins.length ? `<div class="hof">${wins.map(([n, w], k) => `<div class="hr ${k ? '' : 'first'}"><span class="hp">${k + 1}등</span><img src="${IMG(w.a)}" alt=""><span class="hn">${n}</span><b>${w.n}번 우승</b></div>`).join('')}</div>` : '<p class="sub">아직 기록이 없어요. 한 판 끝내면 여기에 남아요!</p>'}
+    ${h.recent.length ? `<div class="recent"><b>최근 게임</b>${h.recent.map(r => `<div>${r.day} · ${r.who}${r.team ? ' (팀전)' : ''} → <b>${r.win}</b></div>`).join('')}</div>` : ''}
+    <div class="row"><button class="btn go" id="hb">돌아가기</button></div></div>`;
+  $('#hb').onclick = () => { SFX.click(); back(); };
+}
+// 다시 보기: 처음부터 칩이 놓이는 과정을 빠르게 (끝나면 원래 판으로)
+let REPLAY = 0;
+function replay(v, done) {
+  const hist = v.hist || []; if (!hist.length) return done && done();
+  const my = ++REPLAY, cells = $('#board').children, chip = Array(100).fill(null);
+  const draw = (hi) => { for (let i = 0; i < 100; i++) { const d = cells[i]; d.querySelectorAll('.chip,.mvb').forEach(e => e.remove()); d.classList.remove('mv', 'mvnow', 'mvrm', 'win', 'last', 'ok', 'look', 'dim');
+    if (chip[i]) { const c = el('div', 'chip', `<img src="${IMG(chip[i].a)}" alt="">`); c.style.setProperty('--tc', TCOL[chip[i].t]); d.append(c); } d.classList.toggle('rpl', i === hi); } };
+  $('#screen').hidden = true; document.body.classList.add('replaying');
+  const tag = el('div', 'rptag', '▶ 다시 보기'); document.body.append(tag);
+  let k = 0; draw(-1);
+  const step = () => {
+    if (my !== REPLAY) return;
+    if (k >= hist.length) { tag.remove(); document.body.classList.remove('replaying'); for (const d of cells) d.classList.remove('rpl'); lastSeq = v.seq; render(v); return done && done(); }
+    const h = hist[k++]; if (h.k === 'rm') chip[h.c] = null; else chip[h.c] = { t: h.t, a: h.a };
+    draw(h.c); if (k % 2) tone(500 + (k % 12) * 40, 0.05, 'triangle', 0.05);
+    setTimeout(step, Math.max(160, Math.min(450, 9000 / hist.length)));
+  };
+  setTimeout(step, 500);
+}
 function showOver(v) {
   if (AUTO) { if (HOST && G && G.over) { STATS.push({ n: G.seats.length, turns: G.turns, winner: G.winner, need: G.need }); setTimeout(autoNext, 0); } return; }
+  if (HOST) saveHof();
   const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
   const ws = v.winner == null ? [] : v.seats.filter(s => s.team === v.winner), mine = V.me >= 0 && V.seats[V.me].team === v.winner;
   const title = v.winner == null ? '비겼어요!' : `${ws.map(s => s.name).join(' · ')} ${ws.length > 1 ? '팀 ' : ''}승리!`;
@@ -752,9 +852,17 @@ function showOver(v) {
   sc.innerHTML = `<div class="panel over"><h1><img src="${IMG('trophy')}" alt=""> ${title}</h1>
     <div class="seats">${ws.map(s => `<div class="seat" style="--tc:${TCOL[s.team]}"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
     <p class="sub">${v.full ? `판이 꽉 찼어요! ${v.winner == null ? '가장 긴 줄이 같아요' : (v.tieChips ? `가장 긴 줄은 같고, 칩이 더 많아요` : `가장 긴 줄(${v.win.length}개)을 만들었어요`)}` : `${v.need}개를 한 줄로 이었어요!`} ${mine ? '축하해요!' : ''}</p>
-    <div class="row">${HOST ? `<button class="btn" id="see">판 보기</button><button class="btn go" id="again">다시 하기</button>` : `<button class="btn" id="see">판 보기</button><span class="sub">방장이 다시 하기를 누르면 이어서 해요</span>`}</div></div>`;
+    <div class="row"><button class="btn" id="see">판 보기</button><button class="btn" id="rp">▶ 다시 보기</button>${HOST ? `<button class="btn go" id="again">같은 친구들과 한 판 더!</button><button class="btn no" id="lob">대기실로</button><button class="btn" id="hofo"><img src="${IMG('trophy')}" alt="">명예의 전당</button>` : ''}</div>
+    ${HOST ? '' : '<p class="sub">방장이 한 판 더를 누르면 이어서 해요</p>'}</div>`;
   $('#see').onclick = () => { sc.hidden = true; };
-  if (HOST) $('#again').onclick = () => { SFX.click(); hostLobby(); };
+  $('#rp').onclick = () => { SFX.click(); replay(v, () => showOver(v)); };
+  if (HOST) {
+    $('#again').onclick = () => { SFX.join(); hostStart(); };
+    $('#lob').onclick = () => { SFX.click(); hostLobby(); };
+    $('#hofo').onclick = () => { SFX.click(); showHof(() => showOver(v)); };
+  }
+  // TV(구경)에서는 승리 화면을 잠깐 보여주고 저절로 다시 보기
+  if (WATCH && !showOver.auto) { showOver.auto = true; setTimeout(() => { if (V && V.over && V.seq === v.seq) replay(v, () => showOver(v)); }, 5000); }
 }
 
 /* ---------- 처음 화면, 규칙 ---------- */

@@ -246,3 +246,27 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .sq .x2 { font-size: calc(var(--u) * 1.25); padding: 1% 4%; left: 1%; bottom: 1%; border-width: calc(var(--u) * .15); }
 .sq .ow { width: 25%; }
 .sq .flag { width: 54%; }
+
+/* 세계 뉴스 */
+#news { display: flex; align-items: center; gap: calc(var(--u) * 1); font-size: calc(var(--u) * 2.2); background: #fff; border: calc(var(--u) * .3) solid var(--ink); border-radius: 999px;
+  padding: calc(var(--u) * .4) calc(var(--u) * 1.6) calc(var(--u) * .4) calc(var(--u) * .6); max-width: 100%; }
+#news:empty { display: none; }
+#news img { height: calc(var(--u) * 3.6); }
+#news b { color: #e8336d; font-weight: normal; }
+/* 여권 */
+.pl { cursor: pointer; }
+.pl .tag.pp { background: #fff; }
+.pass { display: flex; flex-direction: column; gap: calc(var(--u) * .4); margin: calc(var(--u) * .6) 0; }
+.pass .pr { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * .8); background: color-mix(in srgb, var(--sc) 22%, #fff); border-left: calc(var(--u) * .8) solid var(--sc); border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .2) calc(var(--u) * 1); }
+.pass .sn { width: 5.2em; text-align: left; font-size: calc(var(--u) * 2); }
+.pass .ps { display: flex; flex-direction: column; align-items: center; font-size: calc(var(--u) * 1.5); opacity: .28; filter: grayscale(1); }
+.pass .ps.on { opacity: 1; filter: none; }
+.pass .ps .flag { width: calc(var(--u) * 4.4); }
+.pass .ps small { font-size: calc(var(--u) * 1.3); }
+/* 기록 */
+.recs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4vmin; margin: 2vmin auto 0; max-width: 90vmin; }
+.recs .rc { display: flex; align-items: center; gap: 1.4vmin; background: #f3efff; border: .4vmin solid var(--ink); border-radius: 2vmin; padding: 1vmin 1.6vmin; text-align: left; font-size: 3vmin; }
+.recs .rc img { width: 7vmin; }
+.recs .rc small { display: block; font-size: 2.2vmin; color: #6b6690; }
+.recent { margin: 2vmin auto 0; max-width: 90vmin; text-align: left; font-size: 2.6vmin; color: #4a4478; }
+.recent b { color: #e8336d; font-weight: normal; }

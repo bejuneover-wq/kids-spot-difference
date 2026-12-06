@@ -146,16 +146,38 @@ const PEL = [];        // 말 요소
 const STATS = [];      // 시험용 기록
 const animalName = a => ANIMALS.find(x => x[0] === a)[1];
 const newGame = (picks, names = {}) => ({
-  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], money: START_MONEY, pos: 0, island: 0, pass: 0, bankrupt: false })),
+  players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], money: START_MONEY, pos: 0, island: 0, pass: 0, bankrupt: false, stamps: [], setStamp: [], tollIn: 0, lm: 0 })),
   own: SQ.map(() => null), lvl: SQ.map(() => 0), fund: 0, deck: [], cur: 0, dbl: 0, turns: 0, over: false, bankIn: 0, bankOut: 0, fest: null,
+  earn: SQ.map(() => 0), news: rnd(NEWS.length),
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const loadSaved = () => { if (NOSAVE) return null; try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); return g && !g.over && g.players ? g : null; } catch (e) { return null; } };
 const owned = p => CITIES.filter(s => G.own[s.i] === p.idx);
 const invested = s => s.price + s.build * Math.min(G.lvl[s.i], 3) + (G.lvl[s.i] >= 4 ? s.lmCost : 0);
 const setDone = s => G.own[s.i] != null && s.mates.every(t => G.own[t.i] === G.own[s.i]);
-// 대륙 완성과 축제는 겹치지 않는다 (둘 다여도 2배): 아이가 계산하기 쉽게, 숫자가 터무니없이 커지지 않게
-const tollOf = s => s.tolls[G.lvl[s.i]] * (setDone(s) || G.fest === s.i ? Math.max(setDone(s) ? SETX : 1, G.fest === s.i ? FESTX : 1) : 1);
+/* ---------- 세계 뉴스: 누가 출발 칸을 지날 때마다 바뀌어요 ---------- */
+const NEWS = [
+  { img: 'sports_medal', s: '올림픽', t: '올림픽이 열려요!', d: '유럽 나라 통행료 2배', sets: ['e1', 'e2'], k: 2 },
+  { img: 'soccer_ball', s: '월드컵', t: '월드컵이 열려요!', d: '아메리카 나라 통행료 2배', sets: ['am1', 'am2'], k: 2 },
+  { img: 'cherry_blossom', s: '벚꽃 축제', t: '벚꽃 축제!', d: '아시아 ② 나라 통행료 2배', sets: ['a2'], k: 2 },
+  { img: 'giraffe', s: '사파리 여행 철', t: '사파리 여행 철!', d: '아프리카·오세아니아 통행료 2배', sets: ['af', 'oc'], k: 2 },
+  { img: 'umbrella', s: '태풍', t: '태풍이 왔어요', d: '아시아 나라 통행료 반값', sets: ['a1', 'a2'], k: 0.5 },
+  { img: 'snowflake', s: '눈보라', t: '눈보라가 쳐요', d: '유럽 나라 통행료 반값', sets: ['e1', 'e2'], k: 0.5 },
+  { img: 'balloon', t: '여행 붐!', d: '출발 칸을 지나면 월급 2배', pay: 2 },
+  { img: 'hammer', t: '집 짓기 할인!', d: '집과 랜드마크 값 반값', build: 0.5 },
+];
+const newsNow = () => (G && G.news != null ? NEWS[G.news] : null);
+const newsK = s => { const n = newsNow(); return n && n.sets && n.sets.includes(s.set) ? n.k : 1; };
+const salaryNow = () => SALARY * ((newsNow() || {}).pay || 1);
+const buildCost = c => Math.ceil(c * ((newsNow() || {}).build || 1));
+// 통행료 = 기본 × (대륙 완성·축제·뉴스 2배 중 하나만, 겹쳐도 2배) → 뉴스 반값이면 반으로(올림)
+function tollInfo(s) {
+  const base = s.tolls[G.lvl[s.i]], sd = setDone(s), fe = G.fest === s.i, nk = newsK(s);
+  const up = sd || fe || nk > 1 ? 2 : 1, half = nk < 1, toll = half ? Math.ceil(base * up / 2) : base * up;
+  const why = [sd ? `${SETS[s.set].name} 완성` : '', fe ? '축제' : '', nk > 1 ? newsNow().s : ''].filter(Boolean);
+  return { base, up, half, toll, why };
+}
+const tollOf = s => tollInfo(s).toll;
 const lvlTxt = L => (L >= 4 ? '랜드마크' : L ? `집 ${L}채` : '땅만');
 const unown = i => { G.own[i] = null; G.lvl[i] = 0; if (G.fest === i) G.fest = null; };
 const sellVal = s => Math.max(1, Math.floor(invested(s) / 2));
@@ -232,7 +254,7 @@ function buildPlayers() {
     const c = el('div', 'pl');
     c.style.setProperty('--pc', p.color);
     c.innerHTML = `<div class="av"><img src="${IMG(p.animal)}" alt=""></div><div class="info"><div class="top"><span class="nm">${p.name}</span><span class="money">${coin()}<b>${p.money}</b></span></div><div class="cashrow"></div><div class="lands"></div></div><div class="tags"></div>`;
-    c.dataset.v = p.money;
+    c.dataset.v = p.money; c.onclick = () => passport(p);
     box.append(c); PEL[p.idx] = PEL[p.idx] || {}; PEL[p.idx].card = c;
   }
   const pw = $('#pawns'); pw.innerHTML = '';
@@ -249,7 +271,8 @@ function renderPlayers() {
     countTo(c.querySelector('.money b'), +c.dataset.v, p.money); c.dataset.v = p.money;
     c.querySelector('.cashrow').innerHTML = cashHTML(p.money, 4);
     c.querySelector('.lands').innerHTML = owned(p).map(s => flag(s.flag)).join('');
-    c.querySelector('.tags').innerHTML = (p.island ? `<span class="tag"><img src="${IMG('palm_tree')}" alt="">무인도</span>` : '') + (p.pass ? `<span class="tag"><img src="${IMG('sparkles')}" alt="">면제권${p.pass > 1 ? ' ×' + p.pass : ''}</span>` : '');
+    c.querySelector('.tags').innerHTML = (p.island ? `<span class="tag"><img src="${IMG('palm_tree')}" alt="">무인도</span>` : '') + (p.pass ? `<span class="tag"><img src="${IMG('sparkles')}" alt="">면제권${p.pass > 1 ? ' ×' + p.pass : ''}</span>` : '') +
+      `<span class="tag pp"><img src="${IMG('notebook_with_decorative_cover')}" alt="">${p.stamps.length}/${CITIES.length}</span>`;
   }
 }
 function countTo(e, from, to) {
@@ -439,7 +462,21 @@ async function move(p, n) {
   }
   flash(SQ[p.pos]); SFX.land();
 }
-async function salary(p) { setMsg(`출발을 지나서 월급 ${SALARY}코인!`, true); await transfer(null, p, SALARY); }
+async function salary(p) {
+  const m = salaryNow();
+  setMsg(`출발을 지나서 월급 ${m}코인!${m > SALARY ? ' (여행 붐 2배)' : ''}`, true); await transfer(null, p, m);
+  await newNews();
+}
+async function newNews() {
+  let k = rnd(NEWS.length); if (k === G.news) k = (k + 1) % NEWS.length;
+  G.news = k; const n = NEWS[k]; renderNews(); SFX.card(); say(`세계 뉴스! ${n.t} ${n.d}`);
+  await ask(`<div class="head"><img src="${IMG('world_map')}" alt=""><img src="${IMG(n.img)}" alt=""></div><h2>세계 뉴스: ${n.t}</h2><p>${n.d}<br><small>다음에 누가 출발 칸을 지날 때까지 계속돼요</small></p>`, [{ label: '알겠어요!', value: 1, cls: 'go' }]);
+  render();
+}
+function renderNews() {
+  const n = newsNow(), e = $('#news'); if (!e) return;
+  e.innerHTML = n ? `<img src="${IMG(n.img)}" alt=""><span><b>${n.t}</b> ${n.d}</span>` : '';
+}
 async function flyTo(p, to, passStart = true) {
   const from = p.pos; await flyAnim(p, from, to); p.pos = to; flash(SQ[to]);
   if (passStart && to < from) await salary(p);
@@ -448,7 +485,7 @@ async function flyTo(p, to, passStart = true) {
 /* ---------- 칸에 도착 ---------- */
 async function land(p) {
   const s = SQ[p.pos];
-  if (s.type === 'city') return cityFlow(p, s);
+  if (s.type === 'city') { await stamp(p, s); if (G.over) return; return cityFlow(p, s); }
   if (s.type === 'card') return cardFlow(p);
   if (s.type === 'island') { p.island = 3; render(); SFX.bad(); setMsg('무인도에 도착! 더블이 나오면 나갈 수 있어요', true); return wait(1600); }
   if (s.type === 'fund') {
@@ -458,6 +495,28 @@ async function land(p) {
   if (s.type === 'donate') { setMsg(`기부하기! 기부함에 ${DONATE}코인을 넣어요`, true); await wait(900); return pay(p, 'fund', DONATE); }
   if (s.type === 'plane') return planeFlow(p);
   setMsg('출발 칸이에요!'); return wait(600);
+}
+
+/* ---------- 여권 도장: 처음 가 본 나라마다 쾅! 대륙 하나를 다 모으면 10코인 ---------- */
+const STAMP_BONUS = 10;
+async function stamp(p, s) {
+  if (p.stamps.includes(s.i)) return;
+  p.stamps.push(s.i); SFX.build(); flash(s);
+  setMsg(`<img src="${IMG('notebook_with_decorative_cover')}" alt="" style="height:1.2em;vertical-align:-.25em"> 여권 도장 쾅! ${s.name} (${p.stamps.length}/${CITIES.length})`);
+  render(); await wait(700);
+  if (!p.setStamp.includes(s.set) && s.mates.every(t => p.stamps.includes(t.i))) {
+    p.setStamp.push(s.set); SFX.win();
+    say(`${SETS[s.set].name} 도장을 다 모았어요! ${STAMP_BONUS}코인!`);
+    await ask(`<div class="head">${s.mates.map(t => flagW(t, 8)).join('')}</div><h2>${SETS[s.set].name} 여권 완성!</h2><p>${s.mates.map(t => t.name).join(', ')}에 다 가 봤어요.<br>여행 상으로 <b>${STAMP_BONUS}코인</b>을 받아요!</p>`, [{ label: '야호!', value: 1, cls: 'go' }]);
+    await transfer(null, p, STAMP_BONUS);
+  }
+}
+function passport(p) {
+  if (!rollResolve || !$('#modal').hidden) return;
+  say(`${p.name}의 여권. 도장 ${p.stamps.length}개`);
+  ask(`<h2><img src="${IMG(p.animal)}" alt="" style="height:1.2em;vertical-align:-.25em"> ${p.name}의 여권 <small>${p.stamps.length}/${CITIES.length}</small></h2>
+    <div class="pass">${Object.keys(SETS).map(k => { const m = CITIES.filter(c => c.set === k); return `<div class="pr" style="--sc:${SETS[k].col}"><span class="sn">${SETS[k].name}${p.setStamp.includes(k) ? ' ✔' : ''}</span>${m.map(c => `<span class="ps ${p.stamps.includes(c.i) ? 'on' : ''}">${flag(c.flag)}<small>${c.name}</small></span>`).join('')}</div>`; }).join('')}</div>
+    <p><small>처음 가 본 나라마다 도장! 한 대륙을 다 모으면 ${STAMP_BONUS}코인</small></p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
 }
 
 const lvIcon = k => (k >= 4 ? `<img src="${IMG('crown')}" alt="">` : k ? Array.from({ length: k }, () => `<img src="${IMG('house')}" alt="">`).join('') : '땅');
@@ -500,7 +559,7 @@ async function cityFlow(p, s) {
   if (o === p.idx) {
     const L = G.lvl[s.i];
     if (L >= 4) { setMsg(`${s.name}에는 ${jo(s.lm, '이', '가')} 우뚝 서 있어요!`, true); return wait(1300); }
-    const lmk = L === 3, cost = lmk ? s.lmCost : s.build, can = p.money >= cost;
+    const lmk = L === 3, cost = buildCost(lmk ? s.lmCost : s.build), can = p.money >= cost;
     say(lmk ? `내 나라 ${s.name}! 랜드마크 ${jo(s.lm, '을', '를')} 세울까요? ${cost}코인이에요` : `내 나라 ${s.name}! 집을 지을까요? ${cost}코인이에요`);
     const v = await ask(`<div class="head">${flagW(s)}${lmk ? `<img src="${IMG('crown')}" alt="">` : ''}<h2>내 나라 ${s.name}!</h2></div>
       <p>${lmk ? `집이 3채 다 있어요! 랜드마크 <b style="color:#e8336d">${s.lm}</b>을(를) 세우면` : '집을 지으면'} 통행료가 <b>${s.tolls[L]}</b> → <b style="color:#e8336d">${s.tolls[L + 1]}</b>코인이 돼요</p>
@@ -511,13 +570,15 @@ async function cityFlow(p, s) {
     if (!v) return;
     await transfer(p, null, cost);
     G.lvl[s.i]++; render(); SFX.build();
+    if (lmk) p.lm = (p.lm || 0) + 1;
     if (lmk) { SFX.win(); setMsg(`${s.name}에 ${jo(s.lm, '이', '가')} 생겼어요! 이제 통행료는 ${s.tolls[4]}코인`, true); return wait(1900); }
     setMsg(`${s.name}에 집을 지었어요! 이제 통행료는 ${s.tolls[G.lvl[s.i]]}코인`, true);
     return wait(1500);
   }
-  const owner = G.players[o], L = G.lvl[s.i], base = s.tolls[L], toll = tollOf(s), sd = setDone(s), fe = G.fest === s.i;
-  const why = [L ? lvlTxt(L) : '', sd ? `${SETS[s.set].name} 완성` : '', fe ? '축제' : ''].filter(Boolean).join(', ');
-  const boost = sd || fe ? `<p class="boost">${base} × ${toll / base} = <b>${toll}</b> <small>(${sd && fe ? '대륙 완성 + 축제라도 2배까지' : sd ? '대륙 완성 2배' : '축제 2배'})</small></p>` : '';
+  const owner = G.players[o], L = G.lvl[s.i], ti = tollInfo(s), base = ti.base, toll = ti.toll, fe = G.fest === s.i;
+  const why = [L ? lvlTxt(L) : '', ...ti.why, ti.half ? '뉴스: 반값' : ''].filter(Boolean).join(', ');
+  const boost = ti.up > 1 || ti.half ? `<p class="boost">${base}${ti.up > 1 ? ' × 2' : ''}${ti.half ? ' ÷ 2' : ''} = <b>${toll}</b> <small>(${ti.up > 1 ? (ti.why.length > 1 ? `${ti.why.join(' + ')}라도 2배까지` : `${ti.why[0]} 2배`) : ''}${ti.up > 1 && ti.half ? ', ' : ''}${ti.half ? `${newsNow().s} 반값` : ''})</small></p>` : '';
+  owner.tollIn = (owner.tollIn || 0) + toll; G.earn[s.i] = (G.earn[s.i] || 0) + toll;
   const head = `<div class="head"><img src="${IMG(owner.animal)}" alt="">${flagW(s)}${fe ? `<img src="${IMG('confetti_ball')}" alt="">` : ''}</div>
     <h2>${owner.name}의 ${jo(s.name, '이에요', '예요')}</h2><p>통행료 <b>${toll}</b>코인을 ${owner.name}에게 내요 ${why ? `<small>(${why})</small>` : ''}</p>${boost}`;
   if (p.pass > 0) {
@@ -527,7 +588,7 @@ async function cityFlow(p, s) {
       ${short ? `<p class="warn">돈이 모자라요! (${p.money}코인 있어요) 면제권을 쓰면 안 내도 돼요</p>` : mathHTML(p.money, toll, '통행료')}`,
       [{ label: `<img src="${IMG('sparkles')}" alt=""> 면제권 쓰기`, value: 1, cls: 'go' }, { label: `그냥 내기 ${coin()}${toll}`, value: 0, cls: 'pay' }],
       () => (toll >= 8 || p.money < toll + 5 ? 1 : 0));
-    if (use) { p.pass--; render(); SFX.win(); setMsg(`통행료 면제권을 썼어요! ${s.name} 무사 통과~`, true); return wait(1800); }
+    if (use) { owner.tollIn -= toll; G.earn[s.i] -= toll; p.pass--; render(); SFX.win(); setMsg(`통행료 면제권을 썼어요! ${s.name} 무사 통과~`, true); return wait(1800); }
     return pay(p, owner, toll);
   }
   say(`${owner.name}의 ${s.name}! 통행료 ${toll}코인을 내요`);
@@ -619,8 +680,10 @@ async function loop() {
   }
 }
 function startGame(g) {
+  for (const p of g.players) { p.stamps = p.stamps || []; p.setStamp = p.setStamp || []; p.tollIn = p.tollIn || 0; p.lm = p.lm || 0; }
+  g.earn = g.earn || SQ.map(() => 0); if (g.news === undefined) g.news = null;
   G = g; $('#screen').hidden = true;
-  buildPlayers(); layout(); render();
+  buildPlayers(); layout(); render(); renderNews();
   ROT.forEach(r => { r[0] = 0; r[1] = 0; });
   loop();
 }
@@ -648,16 +711,58 @@ function gameOver(loser) {
     return new Promise(() => {});
   }
   const why = loser ? `${jo(loser.name, '이', '가')} 파산해서 게임이 끝났어요.` : '마지막 바퀴가 끝났어요!';
+  const rec = gameRecords(), winners = rank.filter(q => !q.bankrupt && assets(q) === assets(rank[0]));
+  saveHof(winners, rec);
   SFX.win(); say(`${why} ${rank[0].name} 1등!`); lastBtn();
   const sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
   sc.innerHTML = `<div class="panel"><h1><img src="${IMG('trophy')}" alt=""> ${rank.filter(q => !q.bankrupt && assets(q) === assets(rank[0])).map(q => q.name).join(', ')} 1등!</h1>
     <p class="sub">${why} 돈과 나라를 모두 더해 순위를 정해요.</p>
     <div class="rank">${rank.map((q, k) => `<div class="r ${!q.bankrupt && assets(q) === assets(rank[0]) ? 'first' : ''} ${q.bankrupt ? 'lose' : ''}"><span class="pos">${q.bankrupt ? '파산' : rank.findIndex(x => !x.bankrupt && assets(x) === assets(q)) + 1 + '등'}</span><img class="a" src="${IMG(q.animal)}" alt="">
       <span class="who">${q.name}<small>돈 ${q.money} + 나라 ${owned(q).length}개 ${owned(q).reduce((t, s) => t + invested(s), 0)}</small></span><span class="tot">${coin()} ${assets(q)}</span></div>`).join('')}</div>
-    <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn no" id="home">처음 화면</button></div></div>`;
+    ${rec.length ? `<div class="recs">${rec.map(r => `<div class="rc"><img src="${IMG(r.img)}" alt=""><span><small>${r.t}</small>${r.v}</span></div>`).join('')}</div>` : ''}
+    <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn" id="hof"><img src="${IMG('trophy')}" alt="">명예의 전당</button><button class="btn no" id="home">처음 화면</button></div></div>`;
   $('#again').onclick = () => { SFX.click(); showSetup(); };
+  $('#hof').onclick = () => { SFX.click(); const prev = sc.innerHTML; showHof(() => { sc.innerHTML = prev; gameOverButtons(); }); };
   $('#home').onclick = () => { location.href = HUB(); };
   return new Promise(() => {}); // 이 게임의 차례 진행은 여기서 멈춘다
+}
+function gameOverButtons() {
+  const sc = $('#screen');
+  $('#again').onclick = () => { SFX.click(); showSetup(); };
+  $('#home').onclick = () => { location.href = HUB(); };
+  $('#hof').onclick = () => { SFX.click(); const prev = sc.innerHTML; showHof(() => { sc.innerHTML = prev; gameOverButtons(); }); };
+}
+/* ---------- 이번 게임 기록, 명예의 전당 ---------- */
+function gameRecords() {
+  const out = [], top = (f, min = 1) => { const q = G.players.slice().sort((a, b) => f(b) - f(a))[0]; return f(q) >= min ? q : null; };
+  const t = top(q => q.tollIn || 0); if (t) out.push({ img: 'money_bag', t: '통행료왕', v: `${t.name} (${t.tollIn}코인)`, who: t.name, n: t.tollIn, k: 'toll' });
+  const bi = CITIES.slice().sort((a, b) => (G.earn[b.i] || 0) - (G.earn[a.i] || 0))[0];
+  if (bi && G.earn[bi.i] > 0) out.push({ img: bi.sym, t: '가장 많이 번 나라', v: `${bi.name} (${G.earn[bi.i]}코인)` });
+  const pp = top(q => q.stamps.length); if (pp) out.push({ img: 'notebook_with_decorative_cover', t: '여행왕', v: `${pp.name} (도장 ${pp.stamps.length}개)`, who: pp.name, n: pp.stamps.length, k: 'stamp' });
+  const lm = top(q => q.lm || 0); if (lm) out.push({ img: 'crown', t: '랜드마크왕', v: `${lm.name} (${lm.lm}개)`, who: lm.name, n: lm.lm, k: 'lm' });
+  return out;
+}
+const HOFK = 'wt-hof';
+const loadHof = () => { try { return Object.assign({ wins: {}, games: 0, best: {}, recent: [] }, JSON.parse(localStorage.getItem(HOFK) || '{}')); } catch (e) { return { wins: {}, games: 0, best: {}, recent: [] }; } };
+function saveHof(winners, rec) {
+  if (NOSAVE) return;
+  const h = loadHof(), d = new Date(), day = `${d.getMonth() + 1}/${d.getDate()}`;
+  h.games++;
+  for (const w of winners) h.wins[w.name] = { n: ((h.wins[w.name] || {}).n || 0) + 1, a: w.animal };
+  for (const r of rec) if (r.k && (!h.best[r.k] || r.n > h.best[r.k].n)) h.best[r.k] = { who: r.who, n: r.n, day };
+  h.recent.unshift({ day, win: winners.map(w => w.name).join(', '), who: G.players.map(q => q.name).join(' · ') }); h.recent = h.recent.slice(0, 6);
+  try { localStorage.setItem(HOFK, JSON.stringify(h)); } catch (e) {}
+}
+function showHof(back) {
+  const h = loadHof(), sc = $('#screen'); sc.className = 'dim'; sc.hidden = false;
+  const wins = Object.entries(h.wins).sort((a, b) => b[1].n - a[1].n);
+  const BL = { toll: ['money_bag', '통행료 가장 많이 받은 판', '코인'], stamp: ['notebook_with_decorative_cover', '여권 도장 가장 많이', '개'], lm: ['crown', '랜드마크 가장 많이', '개'] };
+  sc.innerHTML = `<div class="panel"><h1><img src="${IMG('trophy')}" alt=""> 명예의 전당</h1><p class="sub">지금까지 ${h.games}판 했어요</p>
+    ${wins.length ? `<div class="rank">${wins.map(([n, w], k) => `<div class="r ${k ? '' : 'first'}"><span class="pos">${k + 1}등</span><img class="a" src="${IMG(w.a)}" alt=""><span class="who">${n}</span><span class="tot">${w.n}번 우승</span></div>`).join('')}</div>` : '<p class="sub">아직 기록이 없어요. 한 판 끝내면 여기에 남아요!</p>'}
+    ${Object.keys(h.best).length ? `<div class="recs">${Object.entries(h.best).map(([k, b]) => `<div class="rc"><img src="${IMG(BL[k][0])}" alt=""><span><small>${BL[k][1]}</small>${b.who} ${b.n}${BL[k][2]} <small>(${b.day})</small></span></div>`).join('')}</div>` : ''}
+    ${h.recent.length ? `<div class="recent"><b>최근 게임</b>${h.recent.map(r => `<div>${r.day} · ${r.who} → <b>${r.win}</b> 우승</div>`).join('')}</div>` : ''}
+    <div class="row"><button class="btn go" id="hb">돌아가기</button></div></div>`;
+  $('#hb').onclick = () => { SFX.click(); back(); };
 }
 // 시험용: 은행에서 나온 돈 − 들어간 돈 = 지금 모두의 돈 − 처음 돈
 const checkMoney = () => G.players.reduce((t, q) => t + q.money, 0) + G.fund - START_MONEY * G.players.length === G.bankOut - G.bankIn;
@@ -689,7 +794,7 @@ function showSetup() {
     <p class="sub">나라를 사고 통행료를 받는 세계 수도 여행</p>
     <div>함께 할 친구를 골라요 <small>(2~4명, 누른 순서대로 해요 · 고른 친구를 누르면 이름을 써요)</small></div>
     <div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt=""><span class="lab">${n}</span></button>`).join('')}</div>
-    <div class="row">${saved ? `<button class="btn" id="cont">이어 하기</button>` : ''}<button class="btn go" id="go" disabled>시작!</button><button class="btn no" id="rl">규칙 보기</button></div></div>`;
+    <div class="row">${saved ? `<button class="btn" id="cont">이어 하기</button>` : ''}<button class="btn go" id="go" disabled>시작!</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
   const refresh = () => {
     sc.querySelectorAll('.an').forEach(b => {
       const k = picks.indexOf(b.dataset.k); b.classList.toggle('on', k >= 0);
@@ -709,6 +814,7 @@ function showSetup() {
   $('#go').onclick = () => { goFull(); SFX.buy(); startGame(newGame(picks, NAMES)); };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
+  $('#hofb').onclick = () => { SFX.click(); showHof(showSetup); };
   $('#sHome').onclick = () => { location.href = HUB(); };
 }
 function showRules(fromSetup) {
@@ -721,6 +827,8 @@ function showRules(fromSetup) {
     <li>내 나라에 다시 오면 <b>집</b>을 지어요(3채까지). 집이 3채면 <b>랜드마크</b>(에펠탑, 경복궁…)를 세워요. 통행료가 아주 커져요.</li>
     <li>같은 색 나라는 한 <b>대륙</b>이에요. 한 대륙을 다 모으면 그 나라들 통행료가 <b>${SETX}배</b>!</li>
     <li>친구 나라에 서면 친구에게 <b>통행료</b>를 내요. <b>면제권</b>이 있으면 쓸지 말지 골라요.</li>
+    <li>처음 가 본 나라에 서면 <b>여권 도장</b>을 찍어요. 한 대륙 도장을 다 모으면 <b>${STAMP_BONUS}코인</b>! 친구 이름표를 누르면 여권을 볼 수 있어요.</li>
+    <li>누가 출발 칸을 지날 때마다 <b>세계 뉴스</b>가 바뀌어요. 올림픽이면 유럽 통행료 2배, 태풍이면 아시아 통행료 반값처럼 판이 달라져요.</li>
     <li>출발 칸을 지나가면 <b>월급 ${SALARY}코인</b>을 받아요. 처음엔 모두 ${START_MONEY}코인으로 시작해요.</li>
     <li>무인도: 더블이 나오면 바로 나가고, 아니면 세 번째 차례에 나가요.</li>
     <li>기부하기 칸에서 넣은 돈은 <b>기부함</b> 칸에 서는 사람이 모두 가져가요.</li>

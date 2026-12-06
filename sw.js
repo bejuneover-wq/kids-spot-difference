@@ -1,7 +1,7 @@
 // 오프라인 실행용.
 // 인터넷이 되면 항상 서버의 최신 파일을 먼저 쓰고(받는 대로 저장), 안 되거나 느리면 저장해 둔 파일을 쓴다.
 // 그림이나 코드를 바꾸면 V 숫자를 올린다.
-const V = 'sdp-v21';
+const V = 'sdp-v22';
 const fresh = u => new Request(u, { cache: 'reload' }); // 브라우저 캐시를 건너뛰고 서버에서 새로 받기
 const SHELL = ['./', 'index.html', 'js/game.js', 'data/rounds.json', 'data/hidden.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js',
@@ -13,7 +13,7 @@ const SHELL = ['./', 'index.html', 'js/game.js', 'data/rounds.json', 'data/hidde
   'games/', 'games/index.html', 'games/manifest.webmanifest',
   // 다섯 줄 잇기 (따로 주소: five/)
   'five/', 'five/index.html', 'five/five.css', 'five/five.js', 'five/manifest.webmanifest',
-  ...'balloon,birthday_cake,bowl_with_spoon,cat,chopsticks,coin,croissant,dog,dove,elephant,fox,guitar,hamburger,hammer,house,kite,light_bulb,lion,maple_leaf,money_bag,palm_tree,parrot,party_popper,penguin,pig,pizza,pretzel,rabbit,red_heart,sailboat,scarf,snail,sparkles,sun,teacup_without_handle,teapot,tiger,trophy,world_map,wrapped_gift,hourglass_done,crown,confetti_ball,cherry_blossom,tropical_fish,kiwi_fruit,cactus,giraffe,rainbow,star,game_die,red_apple,strawberry,banana,cherries,tangerine,grapes,lollipop,candy,watermelon,pineapple,carrot,ear_of_corn,doughnut,monkey,bear,whale,dolphin,turtle,frog,butterfly,octopus,owl,duck,automobile,bicycle,rocket,locomotive,umbrella,drum,teddy_bear,soccer_ball,crescent_moon,cloud,snowman,snowflake,sunflower,tulip,mushroom,gem_stone,magic_wand,glowing_star,mobile_phone,locked,soft_ice_cream,lollipop,cupcake,t_rex,robot,alien,flamingo,sloth,coconut,cow'.split(',').map(k => 'img/fluent/' + k + '.png')];
+  ...'balloon,birthday_cake,bowl_with_spoon,cat,chopsticks,coin,croissant,dog,dove,elephant,fox,guitar,hamburger,hammer,house,kite,light_bulb,lion,maple_leaf,money_bag,palm_tree,parrot,party_popper,penguin,pig,pizza,pretzel,rabbit,red_heart,sailboat,scarf,snail,sparkles,sun,teacup_without_handle,teapot,tiger,trophy,world_map,wrapped_gift,hourglass_done,crown,confetti_ball,cherry_blossom,tropical_fish,kiwi_fruit,cactus,giraffe,rainbow,star,game_die,red_apple,strawberry,banana,cherries,tangerine,grapes,lollipop,candy,watermelon,pineapple,carrot,ear_of_corn,doughnut,monkey,bear,whale,dolphin,turtle,frog,butterfly,octopus,owl,duck,automobile,bicycle,rocket,locomotive,umbrella,drum,teddy_bear,soccer_ball,crescent_moon,cloud,snowman,snowflake,sunflower,tulip,mushroom,gem_stone,magic_wand,glowing_star,mobile_phone,locked,soft_ice_cream,lollipop,cupcake,t_rex,robot,alien,flamingo,sloth,coconut,cow,notebook_with_decorative_cover,sports_medal'.split(',').map(k => 'img/fluent/' + k + '.png')];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

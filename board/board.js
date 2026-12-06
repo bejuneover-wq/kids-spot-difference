@@ -19,13 +19,13 @@ const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >=
 const coin = (h = '') => `<img src="${IMG('coin')}" alt="" ${h}>`;
 
 /* ---------- 규칙 숫자 ---------- */
-const START_MONEY = +(Q.get('start') || 50), SALARY = 10, DONATE = 5, SAVE = 'wt-save-v2';
+const START_MONEY = +(Q.get('start') || 50), SALARY = 10, DONATE = 5, SAVE = 'wt-save-v3';
 const TOLLK = (Q.get('tk') || '0.6,2.5,5.5,9,14').split(',').map(Number); // 통행료 = 나라 값 × (땅, 집1, 집2, 집3, 랜드마크)
 const BUILD = (Q.get('bc') || '3,4,5,6').split(',').map(Number);      // 집 1채 값 (판의 네 줄)
 const LMK = +(Q.get('lm') || 2);    // 랜드마크 값 = 집 값 × LMK
 const SETX = +(Q.get('sx') || 2);   // 대륙을 다 모으면 통행료 × SETX
 const FESTX = 2;                    // 축제 나라 통행료 × 2
-const ISL = 7, FUND = 14, PLANE = 21, NSQ = 28; // 8×8 판 테두리 28칸
+const ISL = 8, FUND = 16, PLANE = 24, NSQ = 32; // 9×9 판 테두리 32칸
 
 /* ---------- 국기 (30×20) ---------- */
 const star = (cx, cy, r, rot, fill) => { let d = ''; for (let k = 0; k < 10; k++) { const a = (rot - 90 + k * 36) * Math.PI / 180, rr = k % 2 ? r * 0.4 : r; d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="${fill}"/>`; };
@@ -64,38 +64,46 @@ const FLAGS = {
   FLAGS.mx = vt('#006847', '#fff', '#ce1126') + '<circle cx="15" cy="9.6" r="2.4" fill="#8c5a2b"/><path d="M12.4 11.2Q15 13.8 17.6 11.2" stroke="#006847" stroke-width=".7" fill="none"/>';
   FLAGS.ke = '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6" fill="#000"/><rect y="7" width="30" height="6" fill="#bb0000"/><rect y="14" width="30" height="6" fill="#006600"/>' +
     '<path d="M11 3.5L19 16.5M19 3.5L11 16.5" stroke="#fff" stroke-width=".7"/><ellipse cx="15" cy="10" rx="3.2" ry="6.8" fill="#000"/><path d="M15 3.6Q17.6 10 15 16.4Q12.4 10 15 3.6Z" fill="#bb0000"/><ellipse cx="15" cy="10" rx=".7" ry="1.6" fill="#fff"/>';
+  FLAGS.id = hz('#ce1126', '#fff');
+  FLAGS.ma = '<rect width="30" height="20" fill="#c1272d"/>' + star(15, 10.4, 5, 0, 'none').replace('fill="none"', 'fill="none" stroke="#006233" stroke-width=".9" stroke-linejoin="round"');
+  FLAGS.ar = hz('#74acdf', '#fff', '#74acdf') + '<circle cx="15" cy="10" r="2.1" fill="#f6b40e" stroke="#85340a" stroke-width=".3"/>';
+  FLAGS.nl = hz('#ae1c28', '#fff', '#21468b');
 }
 const flag = k => `<svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="none">${FLAGS[k]}</svg>`;
 
-/* ---------- 판 28칸 (8×8): 출발에서 왼쪽으로, 시계 방향 ---------- */
+/* ---------- 판 32칸 (9×9): 출발에서 왼쪽으로, 시계 방향 ---------- */
 // 대륙 묶음: 같은 색 나라를 모두 가지면 통행료 2배
 const SETS = {
-  a1: { name: '아시아 ①', col: '#ff8fab' }, af: { name: '아프리카', col: '#ffb347' }, e1: { name: '유럽 ①', col: '#5ec8f2' },
-  am: { name: '아메리카', col: '#7bd389' }, oc: { name: '오세아니아', col: '#c39bff' }, e2: { name: '유럽 ②', col: '#5b7cff' }, a2: { name: '아시아 ②', col: '#ff5d5d' },
+  a1: { name: '아시아 ①', col: '#ff8fab' }, af: { name: '아프리카', col: '#ffb347' }, e1: { name: '유럽 ①', col: '#5ec8f2' }, am1: { name: '아메리카 ①', col: '#7bd389' },
+  am2: { name: '아메리카 ②', col: '#2ec4b6' }, oc: { name: '오세아니아', col: '#c39bff' }, e2: { name: '유럽 ②', col: '#5b7cff' }, a2: { name: '아시아 ②', col: '#ff5d5d' },
 };
 const C = (name, cap, price, fl, sym, set, lm) => ({ type: 'city', name, cap, price, flag: fl, sym, set, lm });
 const CARD = () => ({ type: 'card', name: '깜짝 카드', img: 'wrapped_gift' });
 const SQ = [
   { type: 'start', name: '출발', img: 'world_map', sub: `월급 +${SALARY}` },
   C('태국', '방콕', 4, 'th', 'elephant', 'a1', '방콕 왕궁'), C('베트남', '하노이', 4, 'vn', 'bowl_with_spoon', 'a1', '하롱베이 배'), CARD(),
-  C('인도', '뉴델리', 5, 'in', 'tiger', 'a1', '타지마할'), C('튀르키예', '앙카라', 5, 'tr', 'teacup_without_handle', 'a1', '아야 소피아'), C('이집트', '카이로', 6, 'eg', 'sun', 'af', '피라미드'),
+  C('인도네시아', '자카르타', 5, 'id', 'coconut', 'a1', '보로부두르 사원'), C('인도', '뉴델리', 5, 'in', 'tiger', 'a1', '타지마할'),
+  C('이집트', '카이로', 6, 'eg', 'sun', 'af', '피라미드'), C('모로코', '라바트', 6, 'ma', 'tangerine', 'af', '하산 탑'),
   { type: 'island', name: '무인도', img: 'palm_tree', sub: '쉬어 가요' },
-  C('케냐', '나이로비', 6, 'ke', 'giraffe', 'af', '사파리 공원'), C('그리스', '아테네', 7, 'gr', 'dove', 'e1', '파르테논 신전'), C('스페인', '마드리드', 7, 'es', 'guitar', 'e1', '가우디 성당'),
-  C('이탈리아', '로마', 8, 'it', 'pizza', 'e1', '콜로세움'), C('브라질', '브라질리아', 8, 'br', 'parrot', 'am', '예수상'), C('멕시코', '멕시코시티', 9, 'mx', 'cactus', 'am', '마야 피라미드'),
+  C('케냐', '나이로비', 7, 'ke', 'giraffe', 'af', '사파리 공원'), C('튀르키예', '앙카라', 7, 'tr', 'teacup_without_handle', 'e1', '아야 소피아'), C('그리스', '아테네', 7, 'gr', 'dove', 'e1', '파르테논 신전'),
+  C('스페인', '마드리드', 8, 'es', 'guitar', 'e1', '가우디 성당'), C('이탈리아', '로마', 8, 'it', 'pizza', 'e1', '콜로세움'),
+  C('브라질', '브라질리아', 9, 'br', 'parrot', 'am1', '예수상'), C('아르헨티나', '부에노스아이레스', 9, 'ar', 'cow', 'am1', '오벨리스코'),
   { type: 'fund', name: '기부함', img: 'money_bag', sub: '' },
-  C('캐나다', '오타와', 9, 'ca', 'maple_leaf', 'am', 'CN 타워'), C('미국', '워싱턴 D.C.', 10, 'us', 'hamburger', 'am', '자유의 여신상'), CARD(),
-  C('호주', '캔버라', 10, 'au', 'tropical_fish', 'oc', '오페라 하우스'), C('뉴질랜드', '웰링턴', 10, 'nz', 'kiwi_fruit', 'oc', '스카이 타워'), C('독일', '베를린', 11, 'de', 'pretzel', 'e2', '브란덴부르크 문'),
+  C('멕시코', '멕시코시티', 9, 'mx', 'cactus', 'am1', '마야 피라미드'), CARD(),
+  C('캐나다', '오타와', 10, 'ca', 'maple_leaf', 'am2', 'CN 타워'), C('미국', '워싱턴 D.C.', 10, 'us', 'hamburger', 'am2', '자유의 여신상'),
+  C('호주', '캔버라', 11, 'au', 'tropical_fish', 'oc', '오페라 하우스'), C('뉴질랜드', '웰링턴', 11, 'nz', 'kiwi_fruit', 'oc', '스카이 타워'), C('네덜란드', '암스테르담', 11, 'nl', 'tulip', 'e2', '풍차 마을'),
   { type: 'plane', name: '풍선 여행', img: 'balloon', sub: '가고 싶은 곳으로' },
-  C('영국', '런던', 11, 'gb', 'teapot', 'e2', '빅벤'), C('프랑스', '파리', 12, 'fr', 'croissant', 'e2', '에펠탑'), { type: 'donate', name: '기부하기', img: 'red_heart', sub: `${DONATE}코인 넣기` },
-  C('중국', '베이징', 12, 'cn', 'chopsticks', 'a2', '만리장성'), C('일본', '도쿄', 13, 'jp', 'cherry_blossom', 'a2', '후지산'), C('대한민국', '서울', 14, 'kr', 'kite', 'a2', '경복궁'),
+  C('독일', '베를린', 12, 'de', 'pretzel', 'e2', '브란덴부르크 문'), C('영국', '런던', 12, 'gb', 'teapot', 'e2', '빅벤'), C('프랑스', '파리', 12, 'fr', 'croissant', 'e2', '에펠탑'),
+  { type: 'donate', name: '기부하기', img: 'red_heart', sub: `${DONATE}코인 넣기` },
+  C('중국', '베이징', 13, 'cn', 'chopsticks', 'a2', '만리장성'), C('일본', '도쿄', 13, 'jp', 'cherry_blossom', 'a2', '후지산'), C('대한민국', '서울', 14, 'kr', 'kite', 'a2', '경복궁'),
 ];
 SQ.forEach((s, i) => {
-  s.i = i; s.side = Math.floor(i / 7);
+  s.i = i; s.side = Math.floor(i / 8);
   if (s.type === 'city') { s.build = BUILD[s.side]; s.lmCost = s.build * LMK; s.tolls = TOLLK.map(k => Math.max(1, Math.round(s.price * k))); }
 });
 const CITIES = SQ.filter(s => s.type === 'city');
 CITIES.forEach(s => { s.mates = CITIES.filter(t => t.set === s.set); });
-const cellRC = i => i <= 7 ? [7, 7 - i] : i <= 14 ? [14 - i, 0] : i <= 21 ? [0, i - 14] : [i - 21, 7];
+const cellRC = i => i <= 8 ? [8, 8 - i] : i <= 16 ? [16 - i, 0] : i <= 24 ? [0, i - 16] : [i - 24, 8];
 
 const ANIMALS = [['rabbit', '토끼'], ['dog', '강아지'], ['cat', '고양이'], ['fox', '여우'], ['tiger', '호랑이'], ['penguin', '펭귄'], ['pig', '돼지'], ['lion', '사자']];
 const PCOL = ['#ff4f6d', '#2f86f6', '#1fb36b', '#ff9a1a'];
@@ -172,9 +180,9 @@ function buildBoard() {
     d.style.gridRow = r + 1; d.style.gridColumn = c + 1;
     if (s.type === 'city') {
       d.style.setProperty('--band', SETS[s.set].col);
-      d.innerHTML = `<div class="band"></div>${flag(s.flag)}<div class="nm">${s.name}</div><div class="pr">${coin()}${s.price}</div>`;
+      d.innerHTML = `<div class="band"></div>${flag(s.flag)}<div class="nm${s.name.length >= 5 ? ' long' : ''}">${s.name}</div><div class="pr">${coin()}${s.price}</div>`;
     } else {
-      d.classList.add('sp'); if (s.i % 7 === 0) d.classList.add('corner');
+      d.classList.add('sp'); if (s.i % 8 === 0) d.classList.add('corner');
       d.innerHTML = `<img src="${IMG(s.img)}" alt=""><div class="nm">${s.name}</div>${s.sub != null ? `<div class="sub">${s.sub}</div>` : ''}`;
     }
     d.addEventListener('click', () => onSquare(s.i));
@@ -255,20 +263,20 @@ const render = () => { renderSquares(); renderPlayers(); };
 /* ---------- 말 위치 ---------- */
 const OFF = [[-0.21, -0.02], [0.21, -0.02], [-0.21, 0.27], [0.21, 0.27]];
 function posXY(i, slot) {
-  const S = $('#board').clientWidth, c = S / 8, [r, col] = cellRC(i), ps = c * 0.44;
+  const S = $('#board').clientWidth, c = S / 9, [r, col] = cellRC(i), ps = c * 0.44;
   return [(col + 0.5 + OFF[slot][0]) * c - ps / 2, (r + 0.5 + OFF[slot][1]) * c - ps / 2];
 }
 const T = ([x, y], lift = 0, sc = 1) => `translate(${x}px, ${y - lift}px) scale(${sc})`;
 function placeAll() { if (!G) return; for (const p of G.players) if (PEL[p.idx] && PEL[p.idx].pawn) PEL[p.idx].pawn.style.transform = T(posXY(p.pos, p.idx)); }
 async function hop(p, from, to) {
-  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 8;
+  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 9;
   e.classList.add('me');
   const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   if (!AUTO) await e.animate([{ transform: T(a) }, { transform: T(mid, c * 0.38, 1.12) }, { transform: T(b) }], { duration: 230, easing: 'ease-in-out' }).finished.catch(() => {});
   e.style.transform = T(b); e.classList.remove('me');
 }
 async function flyAnim(p, from, to) {
-  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 8;
+  const e = PEL[p.idx].pawn, a = posXY(from, p.idx), b = posXY(to, p.idx), c = $('#board').clientWidth / 9;
   e.classList.add('me'); SFX.whoosh();
   const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   if (!AUTO) await e.animate([{ transform: T(a) }, { transform: T(mid, c * 1.4, 1.7) }, { transform: T(b) }], { duration: 1100, easing: 'ease-in-out' }).finished.catch(() => {});

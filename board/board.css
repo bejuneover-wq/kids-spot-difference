@@ -6,14 +6,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 body { background: radial-gradient(circle at 30% 15%, #d4f1ff, #8fd0f7 55%, #5aa9e6); }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 img { -webkit-user-drag: none; pointer-events: none; }
-:root { --S: 600px; --u: 6px; --c: calc(var(--S) / 8); --ink: #1d1b4b; }
+:root { --S: 600px; --u: 6px; --c: calc(var(--S) / 9); --ink: #1d1b4b; }
 
 #app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 1.2); }
 #app.port { flex-direction: column; }
 
 /* ---------- 판 ---------- */
 #board { position: relative; flex: none; width: var(--S); height: var(--S); display: grid;
-  grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
   background: #fff3cf; border: calc(var(--u) * .6) solid var(--ink); border-radius: calc(var(--u) * 2.2);
   box-shadow: 0 calc(var(--u) * 1) 0 var(--ink); overflow: clip; }
 .sq { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow: hidden;
@@ -48,7 +48,7 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .flag { display: block; border-radius: calc(var(--u) * .35); box-shadow: 0 0 0 calc(var(--u) * .15) #1d1b4b55, 0 calc(var(--u) * .25) 0 #1d1b4b30; }
 
 /* ---------- 가운데 ---------- */
-#center { grid-area: 2 / 2 / 8 / 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6);
+#center { grid-area: 2 / 2 / 9 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6);
   background: radial-gradient(circle at 50% 40%, #fffbe9, #ffeeb5); border: calc(var(--u) * .12) solid #1d1b4b40; padding: calc(var(--u) * 2); }
 #turn { display: flex; align-items: center; gap: calc(var(--u) * 1.2); font-size: calc(var(--u) * 3.6); padding: calc(var(--u) * .6) calc(var(--u) * 2.4) calc(var(--u) * .6) calc(var(--u) * .8);
   border-radius: 999px; background: var(--pc, #fff); color: #fff; text-shadow: 0 2px 0 #0004; border: calc(var(--u) * .4) solid var(--ink); }
@@ -240,3 +240,9 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .nb .hint { color: #6b6690; font-size: 2.6vmin; margin-top: 1vmin; }
 .nb .row { display: flex; gap: 2.4vmin; justify-content: center; margin-top: 2.4vmin; }
 .nb .btn { font-size: 4.2vmin; border-width: .5vmin; border-radius: 2.4vmin; padding: 1.2vmin 4vmin; }
+
+/* 9×9 판: 칸이 작아져서 긴 이름과 표시를 조금 줄여요 */
+.sq .nm.long { font-size: calc(var(--u) * 1.5); letter-spacing: -.03em; }
+.sq .x2 { font-size: calc(var(--u) * 1.25); padding: 1% 4%; left: 1%; bottom: 1%; border-width: calc(var(--u) * .15); }
+.sq .ow { width: 25%; }
+.sq .flag { width: 54%; }

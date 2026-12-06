@@ -426,7 +426,7 @@ function rollDice() {
 }
 async function doRoll() {
   if (!rollResolve) return;
-  const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac();
+  const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac(); hideRisk();
   if (!$('#modal').hidden) { $('#modal').hidden = true; $('#modal').innerHTML = ''; } // 나라 정보 창이 열려 있으면 닫기
   const f = window.__wt.force && window.__wt.force.shift();
   const v = f || [1 + rnd(6), 1 + rnd(6)];
@@ -661,6 +661,33 @@ async function planeFlow(p) {
   await land(p);
 }
 
+/* ---------- 주사위 미리 보기: 후반에 위험한 칸이 생기면 2~12가 어디로 가는지 보여줘요 ---------- */
+const WAYS = n => 6 - Math.abs(7 - n); // 주사위 두 개로 n이 나오는 경우 (36가지 중)
+function riskOf(p, n) {
+  const to = (p.pos + n) % NSQ, s = SQ[to], pass = to < p.pos, money = p.money + (pass ? salaryNow() : 0);
+  if (s.type === 'city') {
+    const o = G.own[s.i];
+    if (o == null) return { to, c: 'g', t: '빈 땅' };
+    if (o === p.idx) return { to, c: 'g', t: '내 땅' };
+    const toll = tollOf(s);
+    if (p.pass > 0 && toll * 2 >= money) return { to, c: 'y', t: `${toll}`, pass: true };
+    return { to, c: toll * 2 >= money ? 'r' : 'y', t: `${toll}` };
+  }
+  const T = { start: '월급!', card: '카드', island: '무인도', fund: G.fund ? `+${G.fund}` : '기부함', donate: `-${DONATE}`, plane: '풍선' };
+  return { to, c: s.type === 'island' ? 'y' : 'g', t: pass && s.type !== 'start' ? '월급!' : T[s.type] };
+}
+function showRisk(p) {
+  hideRisk(); if (AUTO) return;
+  const rs = []; for (let n = 2; n <= 12; n++) rs.push({ n, ...riskOf(p, n) });
+  if (!rs.some(r => r.c === 'r')) return; // 위험한 칸이 없으면 안 보여요
+  const bad = rs.filter(r => r.c === 'r').reduce((t, r) => t + WAYS(r.n), 0), good = 36 - bad;
+  $('#risk').innerHTML = `<div class="rk-h">주사위 미리 보기 <small>점이 많을수록 잘 나와요</small></div><div class="rk">${rs.map(r =>
+    `<div class="rc ${r.c}"><b>${r.n}</b><i>${'●'.repeat(WAYS(r.n))}</i><span>${r.pass ? `<img src="${IMG('sparkles')}" alt="">` : ''}${r.t}</span></div>`).join('')}</div>
+    <div class="rk-f"><span class="g">안전 ${good}</span> · <span class="r">조심 ${bad}</span> <small>(36가지 중${bad ? `, ${Math.max(1, Math.round(36 / bad))}번 굴리면 1번쯤 조심` : ''})</small></div>`;
+  for (const r of rs) if (r.c === 'r') SQ[r.to].el.classList.add('risk');
+}
+function hideRisk() { const e = $('#risk'); if (e) e.innerHTML = ''; SQ.forEach(s => s.el && s.el.classList.remove('risk')); }
+
 /* ---------- 차례 ---------- */
 async function turn(p) {
   for (;;) {
@@ -669,7 +696,9 @@ async function turn(p) {
     else setMsg(`${p.name} 차례! 주사위를 굴려요`, true);
     if (G.finalLeft != null) $('#msg').innerHTML += `<br><b style="color:#e8336d">마지막 바퀴! ${G.finalLeft === 1 ? '이번이 마지막 차례예요' : `${G.finalLeft}번 남았어요`}</b>`;
     lastBtn();
+    if (G.dbl === 0 && p.island === 0) showRisk(p); // 첫 굴림 전에만, 위험한 숫자가 있을 때만
     const [a, b] = await rollDice(), dbl = a === b, n = a + b;
+    hideRisk();
     if (p.island > 0) {
       if (dbl) { p.island = 0; SFX.win(); setMsg('더블! 무인도 탈출!', true); await wait(1000); await move(p, n); await land(p); return; }
       p.island--;

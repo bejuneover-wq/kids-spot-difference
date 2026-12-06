@@ -1,6 +1,8 @@
 /* 다섯 줄 잇기 — 그림 카드를 내고 칩을 놓아 같은 색 다섯 개를 한 줄로 (2~4명, 4명이면 2대2)
    한 기기로도, 방 코드로 여러 기기(판은 태블릿, 카드는 각자 폰)로도 놀 수 있어요. 방장 기기가 게임을 진행해요. */
 'use strict';
+// 보드게임 모음(games/)에서 들어왔으면 처음 화면 버튼은 모음으로 돌아가요
+const HUB = () => { try { return sessionStorage.getItem('hub') ? '../games/' : '../'; } catch (e) { return '../'; } };
 
 const Q = new URLSearchParams(location.search);
 const AUTO = Q.has('auto');
@@ -236,7 +238,7 @@ function buildBoard() {
     d.onclick = () => onCell(i);
     b.append(d);
   }
-  $('#bHome').onclick = () => { if (!G || G.over || confirm('게임을 그만하고 처음 화면으로 갈까요?')) location.href = '../'; };
+  $('#bHome').onclick = () => { if (!G || G.over || confirm('게임을 그만하고 처음 화면으로 갈까요?')) location.href = HUB(); };
   $('#bRules').onclick = () => showRules();
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); soundIcon(); };
   soundIcon();
@@ -595,7 +597,7 @@ function home() {
   $('#mk').onclick = () => { ac(); SFX.click(); hostLobby(); };
   $('#jn').onclick = () => { ac(); SFX.click(); joinScreen(); };
   $('#rl').onclick = () => showRules(home);
-  $('#hHome').onclick = () => { location.href = '../'; };
+  $('#hHome').onclick = () => { location.href = HUB(); };
 }
 function showRules(back) {
   const sc = $('#screen'), prev = sc.hidden ? null : sc.innerHTML;

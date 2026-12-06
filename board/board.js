@@ -1,4 +1,6 @@
 'use strict';
+// 보드게임 모음(games/)에서 들어왔으면 처음 화면 버튼은 모음으로 돌아가요
+const HUB = () => { try { return sessionStorage.getItem('hub') ? '../games/' : '../'; } catch (e) { return '../'; } };
 /* 지구 한 바퀴 — 나라 땅을 사고 통행료를 받는 세계 수도 여행 놀이 (7살, 태블릿 하나로 번갈아 하기)
    ?auto 를 붙이면 컴퓨터가 혼자 빠르게 끝까지 해 본다(시험용). */
 
@@ -182,7 +184,7 @@ function buildBoard() {
   const die = () => [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[n].includes(k) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
   $('#d1').innerHTML = die(); $('#d2').innerHTML = die();
   $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
-  $('#bHome').onclick = () => { save(); location.href = '../'; };
+  $('#bHome').onclick = () => { save(); location.href = HUB(); };
   $('#bRules').onclick = () => showRules();
   $('#bLast').onclick = lastRound;
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); if (!SET.sound) try { speechSynthesis.cancel(); } catch (e) {} soundIcon(); };
@@ -646,7 +648,7 @@ function gameOver(loser) {
       <span class="who">${q.name}<small>돈 ${q.money} + 나라 ${owned(q).length}개 ${owned(q).reduce((t, s) => t + invested(s), 0)}</small></span><span class="tot">${coin()} ${assets(q)}</span></div>`).join('')}</div>
     <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn no" id="home">처음 화면</button></div></div>`;
   $('#again').onclick = () => { SFX.click(); showSetup(); };
-  $('#home').onclick = () => { location.href = '../'; };
+  $('#home').onclick = () => { location.href = HUB(); };
   return new Promise(() => {}); // 이 게임의 차례 진행은 여기서 멈춘다
 }
 // 시험용: 은행에서 나온 돈 − 들어간 돈 = 지금 모두의 돈 − 처음 돈
@@ -699,7 +701,7 @@ function showSetup() {
   $('#go').onclick = () => { goFull(); SFX.buy(); startGame(newGame(picks, NAMES)); };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
-  $('#sHome').onclick = () => { location.href = '../'; };
+  $('#sHome').onclick = () => { location.href = HUB(); };
 }
 function showRules(fromSetup) {
   const sc = $('#screen'), prev = sc.hidden ? null : sc.innerHTML;

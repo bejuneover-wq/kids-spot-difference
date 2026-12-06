@@ -1,5 +1,7 @@
 /* 무지개 사다리 — 1부터 100까지, 사다리는 올라가고 미끄럼틀은 내려가요 (2~4명) */
 'use strict';
+// 보드게임 모음(games/)에서 들어왔으면 처음 화면 버튼은 모음으로 돌아가요
+const HUB = () => { try { return sessionStorage.getItem('hub') ? '../games/' : '../'; } catch (e) { return '../'; } };
 
 const Q = new URLSearchParams(location.search);
 const AUTO = Q.has('auto');
@@ -124,7 +126,7 @@ function buildBoard() {
   $('#art').innerHTML = Object.entries(SLIDES).map(([a, b]) => slideSVG(+a, b, SLCOL[k++ % SLCOL.length])).join('') + Object.entries(LADDERS).map(([a, b]) => ladderSVG(+a, b)).join('');
   $('#d1').innerHTML = $('#d2').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
   $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
-  $('#bHome').onclick = () => { save(); location.href = '../'; };
+  $('#bHome').onclick = () => { save(); location.href = HUB(); };
   $('#bRules').onclick = () => showRules();
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); if (!SET.sound) try { speechSynthesis.cancel(); } catch (e) {} soundIcon(); };
   soundIcon();
@@ -409,7 +411,7 @@ function gameOver() {
       <span class="who">${q.name}</span><span class="at">${q.pos === GOAL ? '도착!' : q.pos + '번 칸'}</span></div>`).join('')}</div>
     <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn no" id="home">처음 화면</button></div></div>`;
   $('#again').onclick = () => { SFX.click(); showSetup(); };
-  $('#home').onclick = () => { location.href = '../'; };
+  $('#home').onclick = () => { location.href = HUB(); };
   return new Promise(() => {});
 }
 
@@ -470,7 +472,7 @@ function showSetup() {
   $('#go').onclick = () => { goFull(); SFX.up(); startGame(newGame(picks, NAMES, exact)); };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
-  $('#sHome').onclick = () => { location.href = '../'; };
+  $('#sHome').onclick = () => { location.href = HUB(); };
   refresh();
 }
 function showRules(fromSetup) {

@@ -459,7 +459,7 @@ function renderLobby() {
   sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
     <h2>함께 할 친구 모으기</h2>
     ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url}</div>` : `<div class="sub">${HOST.status || ''}</div>`}
-    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? k % 2 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? '이 기기 · 비밀 그림' : '폰으로 접속'}</div></div>`).join('')}
+    <div class="seats">${HOST.seats.map((s, k) => `<div class="seat" style="--tc:${TCOL[HOST.seats.length === 4 ? k % 2 : k]}"><button class="del" data-k="${k}">✕</button><img src="${IMG(s.animal)}" alt="">${s.name}<div class="kind">${s.kind === 'ai' ? '컴퓨터' : s.kind === 'local' ? (s.secret ? '이 기기 · 비밀 그림' : '이 기기 · 방장') : '폰으로 접속'}</div></div>`).join('')}
       ${HOST.seats.length < 4 ? `<div class="seat empty">빈자리</div>` : ''}</div>
     ${HOST.seats.length === 3 && HOST.need === 5 ? `<div class="sub">3명은 서로 막느라 판이 꽉 차기 쉬워요. <b>쉬움(네 개)</b>을 켜면 더 재밌어요</div>` : ''}
     ${HOST.seats.length === 4 ? `<div class="sub">4명이면 <b style="color:${TCOL[0]}">빨강 팀</b>(1·3번)과 <b style="color:${TCOL[1]}">파랑 팀</b>(2·4번)으로 나눠요</div>` : ''}
@@ -474,11 +474,12 @@ function renderLobby() {
     SFX.click(); sendLobby(); renderLobby();
   });
   const back = () => { HOST.picking = false; renderLobby(); };
-  $('#addLocal').onclick = () => { HOST.picking = true; pickAnimal(HOST.seats.map(s => s.animal), (a, name) => secretPick(name, a, secret => {
-    HOST.picking = false;
-    if (HOST.seats.length < 4 && !HOST.seats.some(s => s.animal === a)) HOST.seats.push({ kind: 'local', name, animal: a, secret });
-    sendLobby(); renderLobby();
-  }, back), back); };
+  // 이 기기 첫 친구(방장)는 비밀 그림 없이 카드가 바로 보여요. 두 번째부터는 태블릿을 같이 쓰니 비밀 그림으로 가려요
+  const addSeat = (a, name, secret) => { HOST.picking = false; if (HOST.seats.length < 4 && !HOST.seats.some(s => s.animal === a)) HOST.seats.push({ kind: 'local', name, animal: a, secret, host: !secret }); sendLobby(); renderLobby(); };
+  $('#addLocal').onclick = () => { HOST.picking = true; pickAnimal(HOST.seats.map(s => s.animal), (a, name) => {
+    if (!HOST.seats.some(s => s.kind === 'local')) return addSeat(a, name, null);
+    secretPick(name, a, secret => addSeat(a, name, secret), back);
+  }, back); };
   $('#addAI').onclick = () => { if (!free.length) return; const a = free[rnd(free.length)][0]; HOST.seats.push({ kind: 'ai', name: animalName(a), animal: a }); SFX.join(); sendLobby(); renderLobby(); };
   sc.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => { HOST.pics = b.dataset.pics; localStorage.setItem('five-pics', HOST.pics); usePics(HOST.pics); SFX.click(); say(PICSETS[HOST.pics].name); renderLobby(); });
   sc.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { HOST.ai = b.dataset.ai; localStorage.setItem('five-ai', HOST.ai); SFX.click(); renderLobby(); });
@@ -594,7 +595,10 @@ function onClientData(d) {
     const me = d.seats[d.you];
     sc.innerHTML = `<div class="panel wait"><img src="${IMG(me.animal)}" alt=""><h2>${me.name}, 들어왔어요!</h2><p class="sub">방장이 <b>시작</b>을 누르면 내 카드가 나와요 ${d.need === 4 ? '(쉬움: 네 개 잇기)' : ''}</p>
       <div class="seats">${d.seats.map(s => `<div class="seat"><img src="${IMG(s.animal)}" alt="">${s.name}</div>`).join('')}</div>
-      <div class="row"><button class="btn no" id="chg">동물 바꾸기</button></div></div>`;
+      ${howTo(d.need)}
+      <div class="row"><button class="btn" id="hear">🔊 규칙 듣기</button><button class="btn no" id="chg">동물 바꾸기</button></div></div>`;
+    $('#hear').onclick = () => { ac(); say(howToSay(d.need)); };
+    if (!CLIENT.told) { CLIENT.told = true; setTimeout(() => say(`${me.name}, 들어왔어요! ` + howToSay(d.need)), 400); }
     $('#chg').onclick = () => pickAnimal(d.seats.filter((s, k) => k !== d.you).map(s => s.animal), (a, name) => CLIENT.conn.send({ t: 'seat', cid: CID, animal: a, name }), () => onClientData(d));
     return;
   }
@@ -604,6 +608,16 @@ function onClientData(d) {
     render(d.v);
   }
 }
+
+/* ---------- 짧은 규칙 (방에 들어오면 보여주고 읽어줘요) ---------- */
+const HOWTO = need => [
+  ['red_apple', '내 차례가 되면 <b>카드 한 장</b>을 골라요'],
+  ['glowing_star', '판에서 <b>같은 그림</b> 칸을 눌러 칩을 놓아요 (같은 그림은 두 군데!)'],
+  ['rainbow', '<b>무지개</b> 카드는 빈칸 아무 데나, <b>요술봉</b>은 친구 칩 하나를 없애요'],
+  ['trophy', `내 칩 <b>${need}개</b>를 한 줄로 먼저 이으면 이겨요! 귀퉁이 별 칸은 모두의 칩이에요`],
+];
+const howTo = need => `<div class="howto"><b class="ht">이렇게 놀아요</b>${HOWTO(need).map(([im, t], k) => `<div class="hs"><span class="hn">${k + 1}</span><img src="${IMG(im)}" alt=""><span>${t}</span></div>`).join('')}</div>`;
+const howToSay = need => HOWTO(need).map(([, t]) => t.replace(/<[^>]+>/g, '')).join('. ');
 
 /* ---------- 끝 ---------- */
 function showOver(v) {

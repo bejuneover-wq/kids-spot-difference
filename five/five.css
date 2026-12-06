@@ -148,3 +148,17 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .pk { display: inline-flex; align-items: center; gap: .8vmin; font-size: 3vmin; background: #f5f2ff; border: .45vmin solid var(--ink); border-radius: 2vmin; padding: .6vmin 1.8vmin .6vmin 1vmin; box-shadow: 0 .5vmin 0 var(--ink); }
 .pk img { height: 5vmin; }
 .pk.on { background: #ffe066; box-shadow: 0 0 0 .6vmin #ff9a1a, 0 .5vmin 0 var(--ink); }
+
+/* 방에 들어오면 보이는 짧은 규칙 */
+.howto { text-align: left; background: #fff8de; border: .45vmin solid var(--ink); border-radius: 2.4vmin; padding: 1.6vmin 2.4vmin; margin: 1.6vmin auto 0; max-width: 92vmin; }
+.howto .ht { display: block; text-align: center; font-weight: normal; color: #e8336d; font-size: 1.1em; margin-bottom: .6vmin; }
+.howto .hs { display: flex; align-items: center; gap: 1.6vmin; margin: 1vmin 0; font-size: 3.2vmin; line-height: 1.3; }
+.howto .hs img { width: 8vmin; flex: none; }
+.howto .hn { flex: none; width: 5vmin; height: 5vmin; border-radius: 50%; background: #ff9a1a; color: #fff; display: grid; place-items: center; font-size: 2.8vmin; border: .35vmin solid var(--ink); }
+.howto b { color: #e8336d; font-weight: normal; }
+@media (max-aspect-ratio: 1/1) {
+  .howto .hs { font-size: 4.4vmin; }
+  .howto .hs img { width: 10vmin; }
+  .howto .hn { width: 6.4vmin; height: 6.4vmin; font-size: 3.6vmin; }
+  .wait .sub, .wait h2 { font-size: 5vmin; }
+}

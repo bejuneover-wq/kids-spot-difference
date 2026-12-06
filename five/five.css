@@ -209,3 +209,11 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .tnote { font-size: 2.8vmin; color: #5a5480; margin-top: 1vmin; }
 .tnote b { color: #e8336d; font-weight: normal; }
 @media (max-aspect-ratio: 1/1) { .tm { font-size: 4.4vmin; } .tm img { width: 8vmin; } .tcol .tt { font-size: 4.6vmin; } .tnote { font-size: 3.8vmin; } }
+
+/* 친구들이 마지막으로 둔 칸 */
+.c.mv { outline: calc(var(--u) * .55) solid var(--mc); outline-offset: calc(var(--u) * -.1); z-index: 2; }
+.c.mvrm { outline-style: dashed; }
+.c.mvnow { animation: mvnow 0.9s ease-in-out infinite alternate; z-index: 3; }
+@keyframes mvnow { to { outline-offset: calc(var(--u) * .4); } }
+.mvb { position: absolute; left: -12%; top: -12%; width: 46%; height: 46%; border-radius: 50%; background: #fff; border: calc(var(--u) * .3) solid var(--mc); z-index: 4; display: grid; place-items: center; pointer-events: none; }
+.mvb img { width: 80%; height: 80%; object-fit: contain; }

@@ -1,7 +1,7 @@
 // 오프라인 실행용.
 // 인터넷이 되면 항상 서버의 최신 파일을 먼저 쓰고(받는 대로 저장), 안 되거나 느리면 저장해 둔 파일을 쓴다.
 // 그림이나 코드를 바꾸면 V 숫자를 올린다.
-const V = 'sdp-v28';
+const V = 'sdp-v29';
 const fresh = u => new Request(u, { cache: 'reload' }); // 브라우저 캐시를 건너뛰고 서버에서 새로 받기
 const SHELL = ['./', 'index.html', 'js/game.js', 'data/rounds.json', 'data/hidden.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js',

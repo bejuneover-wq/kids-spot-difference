@@ -166,6 +166,7 @@ function play(si, hi, cell) {
   s.hand.splice(hi, 1); G.disc.push(card);
   if (card === R) { G.last = { cell, kind: 'rm', by: si, card, was: G.chip[cell] }; G.chip[cell] = null; }
   else { G.chip[cell] = { t: s.team, a: s.animal }; G.last = { cell, kind: 'put', by: si, card }; }
+  G.moves = G.moves || {}; G.moves[si] = { cell, kind: G.last.kind }; // 친구마다 마지막으로 둔 칸
   const c = draw(); if (c != null) s.hand.push(c);
   G.seq++; G.turns++;
   if (card !== R) { const line = findLine(G.chip, cell, s.team, G.need); if (line) { G.over = true; G.win = line; G.winner = s.team; return true; } }
@@ -245,7 +246,7 @@ function viewFor(me) {
   return {
     chip: G.chip, pics: G.pics, deckN: G.deck.length, top: G.disc.length ? G.disc[G.disc.length - 1] : null, cur: G.cur, need: G.need, over: G.over, full: !!G.full, tieChips: !!G.tieChips, win: G.win, winner: G.winner, last: G.last, seq: G.seq, note: G.note,
     seats: G.seats.map(s => ({ name: s.name, animal: s.animal, kind: s.kind, team: s.team, n: s.hand.length, off: s.kind === 'remote' && !(HOST && HOST.conns.get(s.cid)) })),
-    me, hand: me >= 0 ? G.seats[me].hand.slice() : null,
+    me, hand: me >= 0 ? G.seats[me].hand.slice() : null, moves: G.moves || {},
   };
 }
 
@@ -298,7 +299,16 @@ function render(v) {
     d.classList.toggle('rm', SEL >= 0 && v.hand[SEL] === R);
     d.classList.toggle('dim', SEL >= 0 && !ok.includes(i) && !ch);
     d.classList.toggle('last', !!(v.last && v.last.cell === i && v.last.kind === 'put'));
+    d.classList.remove('mv', 'mvrm', 'mvnow'); const ob = d.querySelector('.mvb'); if (ob) ob.remove();
     d.classList.toggle('win', !!(v.win && v.win.includes(i)));
+  }
+  // 친구들이 마지막으로 둔 칸: 그 친구 팀 색 테두리 + 동물 표시 (방금 둔 칸은 반짝)
+  for (const [k, m] of Object.entries(v.moves || {})) {
+    if (+k === v.me || !v.seats[k]) continue;
+    const d = cells[m.cell], sk = v.seats[k];
+    d.classList.add('mv'); if (m.kind === 'rm') d.classList.add('mvrm'); if (v.last && v.last.by === +k) d.classList.add('mvnow');
+    d.style.setProperty('--mc', TCOL[sk.team]);
+    d.append(el('div', 'mvb', `<img src="${IMG(sk.animal)}" alt="">`));
   }
   if (fresh && v.last && v.last.kind === 'rm') { const d = cells[v.last.cell]; d.classList.remove('gone'); void d.offsetWidth; d.classList.add('gone'); }
   // 나를 중심으로 둘러앉기: 내 다음 차례부터 왼쪽 → 위 → 오른쪽 (나는 아래, 내 카드)

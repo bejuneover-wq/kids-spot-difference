@@ -228,6 +228,7 @@ const setDone = s => G.own[s.i] != null && s.mates.every(t => G.own[t.i] === G.o
 /* ---------- 세계 뉴스 ---------- */
 const NEWS_ROUNDS = 2;
 const NEWS_CHANCE = 0.2;
+const BUILD_DISCOUNT_NEWS = { img: 'hammer', t: '건축비 50% 할인', d: '모두의 집과 랜드마크 건축비 반값', build: 0.5 };
 const NEWS = [
   { img: 'sports_medal', s: '올림픽', t: '올림픽이 열려요!', d: '유럽 나라 통행료 2배', sets: ['e1', 'e2'], k: 2 },
   { img: 'soccer_ball', s: '월드컵', t: '월드컵이 열려요!', d: '아메리카 나라 통행료 2배', sets: ['am1', 'am2'], k: 2 },
@@ -236,7 +237,7 @@ const NEWS = [
   { img: 'umbrella', s: '태풍', t: '태풍이 왔어요', d: '아시아 나라 통행료 반값', sets: ['a1', 'a2', 'a3'], k: 0.5 },
   { img: 'snowflake', s: '눈보라', t: '눈보라가 쳐요', d: '유럽 나라 통행료 반값', sets: ['e1', 'e2'], k: 0.5 },
   { img: 'balloon', t: '여행 붐!', d: '출발 칸을 지나면 월급 2배', pay: 2 },
-  { img: 'hammer', t: '집 짓기 할인!', d: '집과 랜드마크 값 반값', build: 0.5 },
+  BUILD_DISCOUNT_NEWS,
 ];
 const newsNow = () => (G && G.news != null ? NEWS[G.news] : null);
 const newsK = (s, n) => n?.sets?.includes(s.set) ? n.k : 1;
@@ -595,15 +596,26 @@ async function crossStart(p, stopped) {
   if (first || stopped) await startEvent(p);
   if (first || (!newsNow() && Math.random() < NEWS_CHANCE)) await newNews();
 }
-async function newNews() {
-  G.news = rnd(NEWS.length);
-  G.newsExpires = G.turns + G.players.filter(p => !p.bankrupt).length * NEWS_ROUNDS + 1;
-  const n = newsNow(); renderNews(); SFX.card(); say(`세계 뉴스! ${n.t} ${n.d}`);
-  await ask(`<div class="head"><img src="${IMG('world_map')}" alt=""><img src="${IMG(n.img)}" alt=""></div><h2>세계 뉴스: ${n.t}</h2><p>${n.d}<br><small>앞으로 ${G.newsExpires - G.turns - 1}차례 동안 계속돼요</small></p>`, [{ label: '알겠어요!', value: 1, cls: 'go' }]);
+async function newNews(index = rnd(NEWS.length), announce = true) {
+  G.news = index;
+  const n = newsNow();
+  const turns = G.players.filter(p => !p.bankrupt).length * NEWS_ROUNDS;
+  const startsNow = n === BUILD_DISCOUNT_NEWS;
+  G.newsExpires = G.turns + turns + (startsNow ? 0 : 1);
+  renderNews();
+  if (announce) {
+    SFX.card(); say(`세계 뉴스! ${n.t} ${n.d}`);
+    const timing = startsNow ? '이번 차례를 포함해' : '앞으로';
+    await ask(`<div class="head"><img src="${IMG('world_map')}" alt=""><img src="${IMG(n.img)}" alt=""></div><h2>세계 뉴스: ${n.t}</h2><p>${n.d}<br><small>${timing} ${turns}차례 동안 계속돼요</small></p>`, [{ label: '알겠어요!', value: 1, cls: 'go' }]);
+  }
   render();
 }
 function renderNews() {
   const n = newsNow(), e = $('#news'); if (!e) return;
+  if (n === BUILD_DISCOUNT_NEWS) {
+    e.innerHTML = `<img src="${IMG(n.img)}" alt=""><span><b>${n.t}</b> · 남은 차례 ${G.newsExpires - G.turns}</span>`;
+    return;
+  }
   e.innerHTML = n ? `<img src="${IMG(n.img)}" alt=""><span><b>${n.t}</b> ${n.d} · ${G.newsExpires - G.turns}차례</span>` : '';
 }
 async function flyTo(p, to, passStart = true) {
@@ -730,19 +742,18 @@ async function cityFlow(p, s) {
   if (o === p.idx) {
     const L = G.lvl[s.i];
     if (L >= 4) { setMsg(`${s.name}에는 ${jo(s.lm, '이', '가')} 우뚝 서 있어요!`, true); return wait(1300); }
-    const lmk = L === 3, discount = lmk ? 0 : p.buildDiscount || 0;
-    const cost = Math.max(0, buildCost(lmk ? s.lmCost : s.build) - discount), can = p.money >= cost;
+    const lmk = L === 3, regularCost = lmk ? s.lmCost : s.build;
+    const cost = buildCost(regularCost), can = p.money >= cost;
     say(lmk ? `내 나라 ${s.name}! 랜드마크 ${jo(s.lm, '을', '를')} 세울까요? ${cost}코인이에요` : `내 나라 ${s.name}! 집을 지을까요? ${cost}코인이에요`);
     const v = await ask(`<div class="head">${flagW(s)}${lmk ? `<img src="${IMG('crown')}" alt="">` : ''}<h2>내 나라 ${s.name}!</h2></div>
       <p>${lmk ? `집이 3채 다 있어요! 랜드마크 <b style="color:#e8336d">${s.lm}</b>을(를) 세우면` : '집을 지으면'} 통행료가 <b>${s.tolls[L]}</b> → <b style="color:#e8336d">${s.tolls[L + 1]}</b>코인이 돼요</p>
       ${tollRow(s, L + 1)}
-      ${discount ? `<p>건축 쿠폰 · ${discount}코인 할인</p>` : ''}
+      ${cost < regularCost ? `<p>건축비 할인 · ${regularCost} → <b>${cost}코인</b></p>` : ''}
       ${can ? mathHTML(p.money, cost, lmk ? '랜드마크 값' : '집 값') : `<p class="warn">돈이 모자라서 ${lmk ? '랜드마크를 못 세워요' : '집을 못 지어요'}</p>`}`,
       can ? [{ label: `${lmk ? '랜드마크 세우기' : '집 짓기'} ${coin()}${cost}`, value: 1, cls: 'go' }, { label: '다음에', value: 0, cls: 'no' }] : [{ label: '알겠어요', value: 0, cls: 'no' }],
       bs => (bs.length > 1 && Math.random() < 0.85 ? 1 : 0));
     if (!v) return;
     await transfer(p, null, cost);
-    if (discount) p.buildDiscount = 0;
     G.lvl[s.i]++; render(); SFX.build();
     if (lmk) p.lm = (p.lm || 0) + 1;
     if (lmk) { SFX.win(); setMsg(`${s.name}에 ${jo(s.lm, '이', '가')} 생겼어요! 이제 통행료는 ${s.tolls[4]}코인`, true); return wait(1900); }
@@ -774,10 +785,11 @@ async function cityFlow(p, s) {
 /* ---------- 깜짝 카드 ---------- */
 const others = p => G.players.filter(q => q !== p && !q.bankrupt);
 const grantPass = p => { p.pass = (p.pass || 0) + 1; render(); };
-const grantBuildDiscount = p => {
-  p.buildDiscount = Math.max(p.buildDiscount || 0, 2);
-  setMsg('건축 쿠폰! 다음에 집을 지을 때 2코인 할인을 받아요.', true);
-  return wait(900);
+const BUILD_DISCOUNT_EVENT = {
+  t: BUILD_DISCOUNT_NEWS.t,
+  d: `이번 차례부터 모두가 ${NEWS_ROUNDS}차례씩 플레이하는 동안 집과 랜드마크 건축비가 반값이에요.`,
+  img: BUILD_DISCOUNT_NEWS.img,
+  f: () => newNews(NEWS.indexOf(BUILD_DISCOUNT_NEWS), false),
 };
 async function freeHouse(p) {
   const eligible = i => G.own[i] === p.idx && G.lvl[i] < 3;
@@ -802,7 +814,7 @@ async function chooseTravelGift(p) {
 }
 const START_EVENTS = [
   { t: '여행 장려금', d: '은행에서 3코인을 받아요.', img: 'money_bag', f: p => transfer(null, p, 3) },
-  { t: '건축 쿠폰', d: '다음에 집을 지을 때 2코인 할인! 쿠폰은 한 장까지 보관해요.', img: 'hammer', f: grantBuildDiscount },
+  BUILD_DISCOUNT_EVENT,
   { t: '출발 선물', d: '3코인과 통행료 면제권 중 하나를 골라요.', img: 'wrapped_gift', f: chooseTravelGift },
   { t: '무료로 집 한 채!', d: '원하는 내 나라에 집을 한 채 지어요. 집을 지을 곳이 없으면 3코인을 받아요.', img: 'house', f: freeHouse },
   { t: '여권 도장 상', d: '이번 판에 모은 도장 수만큼, 최대 5코인을 받아요. 도장이 없어도 1코인을 받아요.', img: 'notebook_with_decorative_cover', f: p => transfer(null, p, Math.min(5, Math.max(1, p.stamps.length))) },
@@ -881,7 +893,7 @@ const CARDS = [
   { t: '여권 도장 상', d: '이번 판 도장 하나마다 1코인씩, 최대 5코인을 받아요.', img: 'notebook_with_decorative_cover', f: p => transfer(null, p, Math.min(5, p.stamps.length)) },
   { t: '임대 수입', d: '내 나라 하나마다 1코인씩, 최대 5코인을 받아요.', img: 'coin', f: p => transfer(null, p, Math.min(5, owned(p).length)) },
   { t: '무료로 집 한 채!', d: '집을 더 지을 수 있는 내 나라를 골라요. 지을 곳이 없으면 3코인을 받아요.', img: 'house', f: freeHouse },
-  { t: '건축 쿠폰', d: '다음에 집을 지을 때 2코인 할인! 쿠폰은 한 장까지 보관해요.', img: 'hammer', f: grantBuildDiscount },
+  BUILD_DISCOUNT_EVENT,
   { t: '여행 선물을 골라요!', d: '3코인과 통행료 면제권 중 하나를 골라요.', img: 'wrapped_gift', f: chooseTravelGift },
   { t: '지름길 발견!', d: '앞으로 두 칸 가고 도착한 칸의 효과를 받아요.', img: 'rocket', f: async p => { await move(p, 2); await land(p); } },
   { t: '새 도장 찾아가기', d: '가장 가까운 방문하지 않은 지역으로 갑니다. 원치 않으시면 2코인을 내세요.', img: 'notebook_with_decorative_cover', choose: choosePassportTrip },
@@ -1056,7 +1068,10 @@ function startGame(g) {
   clearTurnToast($('#passportToast'));
   clearTurnToast($('#riskToast'));
   clearRiskHighlight();
-  for (const p of g.players) { p.stamps = p.stamps || []; p.setStamp = p.setStamp || []; p.tollIn = p.tollIn || 0; p.lm = p.lm || 0; }
+  for (const p of g.players) {
+    p.stamps = p.stamps || []; p.setStamp = p.setStamp || []; p.tollIn = p.tollIn || 0; p.lm = p.lm || 0;
+    delete p.buildDiscount;
+  }
   g.earn = g.earn || SQ.map(() => 0); if (g.news === undefined) g.news = null;
   G = g; $('#screen').hidden = true;
   buildPlayers(); layout(); render(); renderNews();

@@ -1,13 +1,13 @@
 {
   "name": "나나자매 놀이터",
   "short_name": "나나자매",
-  "description": "틀린 그림, 숨은 그림, 지구 한 바퀴, 사다리 게임, 다섯 줄 만들기",
+  "description": "지구 한 바퀴, 사다리 타기, 다섯 줄 잇기와 그림 찾기",
   "id": "../games/",
-  "start_url": "../games/",
+  "start_url": "../",
   "scope": "../",
   "display": "fullscreen",
-  "background_color": "#9fdcff",
-  "theme_color": "#7cc8f5",
+  "background_color": "#fff4e7",
+  "theme_color": "#fff4e7",
   "lang": "ko",
   "icons": [
     { "src": "../img/fluent/game_die.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }

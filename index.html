@@ -1,37 +1,68 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffcf3f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff4e7">
 <meta name="mobile-web-app-capable" content="yes">
-<title>틀린 그림 찾기</title>
+<title>나나자매 놀이터</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="img/fluent/ribbon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<style>
-html,body{margin:0;height:100%;background:#ffcf3f;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-#game{position:fixed;inset:0}
-canvas{display:block;touch-action:none}
-#boot{position:fixed;inset:0;display:grid;place-items:center;font:28px Jua,sans-serif;color:#1d1b4b}
-</style>
+<link rel="stylesheet" href="games/playground.css">
+<script>
+const pictureMode = new URLSearchParams(location.search).get('go');
+if (['easy', 'normal', 'hidden'].includes(pictureMode)) {
+  location.replace('pictures.html?go=' + pictureMode);
+}
+</script>
 </head>
 <body>
-<div id="boot">불러오는 중…</div>
-<div id="game"></div>
-<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-<script src="js/game.js"></script>
+<main class="playground">
+  <header class="welcome">
+    <div class="welcome-copy">
+      <img class="ribbon" src="img/fluent/ribbon.png" alt="">
+      <h1>나나자매 <span>놀이터</span></h1>
+      <p>오늘은 뭐 하고 놀까?</p>
+    </div>
+    <div class="mascots" aria-hidden="true">
+      <img class="cloud" src="img/fluent/cloud.png" alt="">
+      <img class="sparkles" src="img/fluent/sparkles.png" alt="">
+      <img class="bunny" src="img/fluent/rabbit.png" alt="">
+      <img class="bear" src="img/fluent/teddy_bear.png" alt="">
+      <img class="blossom" src="img/fluent/cherry_blossom.png" alt="">
+    </div>
+  </header>
+  <nav class="games" aria-label="주요 게임">
+    <a class="game world" href="board/">
+      <div class="art" aria-hidden="true"><img src="img/fluent/world_map.png" alt=""><img src="img/fluent/balloon.png" alt=""></div>
+      <div class="description"><h2>지구 한 바퀴</h2><p>주사위를 굴려 세계 여행!</p></div>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="game ladder" href="ladder/">
+      <div class="art" aria-hidden="true"><img src="img/fluent/rainbow.png" alt=""><img src="img/fluent/cloud.png" alt=""></div>
+      <div class="description"><h2>사다리 타기</h2><p>사다리를 타고 100까지!</p></div>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="game five" href="five/">
+      <div class="art" aria-hidden="true"><img src="img/fluent/glowing_star.png" alt=""><img src="img/fluent/game_die.png" alt=""></div>
+      <div class="description"><h2>다섯 줄 잇기</h2><p>그림 카드로 칩을 한 줄에!</p></div>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </nav>
+  <section class="picture-games" aria-labelledby="picture-heading">
+    <h2 id="picture-heading">그림 찾기</h2>
+    <nav aria-labelledby="picture-heading">
+      <a href="pictures.html?go=easy"><img src="img/fluent/baby_chick.png" alt=""><span>틀린 그림 <small>5살</small></span></a>
+      <a href="pictures.html?go=normal"><img src="img/fluent/hatching_chick.png" alt=""><span>틀린 그림 <small>7살</small></span></a>
+      <a href="pictures.html?go=hidden"><img src="img/fluent/flashlight.png" alt=""><span>숨은 그림</span></a>
+    </nav>
+  </section>
+</main>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  // 새 버전이 설치되면 한 번 자동으로 새로고침 (처음 설치 때는 하지 않음)
-  const had = !!navigator.serviceWorker.controller;
-  let done = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
-  // 앱을 껐다 켜지 않고 다시 화면으로 돌아왔을 때도 새 버전 확인
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
 }
 </script>
 </body>

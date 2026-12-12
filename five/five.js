@@ -1,8 +1,7 @@
 /* 다섯 줄 잇기 — 그림 카드를 내고 칩을 놓아 같은 색 다섯 개를 한 줄로 (2~4명, 4명이면 2대2)
    한 기기로도, 방 코드로 여러 기기(판은 태블릿, 카드는 각자 폰)로도 놀 수 있어요. 방장 기기가 게임을 진행해요. */
 'use strict';
-// 보드게임 모음(games/)에서 들어왔으면 처음 화면 버튼은 모음으로 돌아가요
-const HUB = () => { try { return sessionStorage.getItem('hub') ? '../games/' : '../'; } catch (e) { return '../'; } };
+const HUB = '../';
 
 const Q = new URLSearchParams(location.search);
 const AUTO = Q.has('auto');
@@ -304,7 +303,7 @@ function buildBoard() {
     d.onclick = () => onCell(i);
     b.append(d);
   }
-  $('#bHome').onclick = () => { if (!G || G.over || confirm('게임을 그만하고 처음 화면으로 갈까요?')) location.href = HUB(); };
+  $('#bHome').onclick = () => { if (!G || G.over || confirm('게임을 그만하고 처음 화면으로 갈까요?')) location.href = HUB; };
   $('#bRules').onclick = () => showRules();
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); soundIcon(); };
   soundIcon();
@@ -605,6 +604,7 @@ function renderLobby() {
   const sc = $('#screen'); sc.className = ''; sc.hidden = false;
   const url = HOST.code ? `${location.origin}${location.pathname}?room=${HOST.code}` : '';
   const free = ANIMALS.filter(a => !HOST.seats.some(s => s.animal === a[0]));
+  const solo = HOST.seats.length === 1 && HOST.seats[0].kind !== 'ai' ? HOST.seats[0] : null;
   sc.innerHTML = `<div class="panel"><button class="ib x" id="lHome"><img src="${IMG('house')}" alt=""></button>
     <h2>함께 할 친구 모으기</h2>
     ${HOST.code ? `<div>폰에서 <b>다섯 줄 잇기 → 방 들어가기</b>를 누르고 이 숫자를 넣어요</div><div class="code">${HOST.code}</div><div class="link">${url} <span class="wl">📺 TV로 구경: <b>${location.origin}${location.pathname.replace(/five\/.*$/, '')}tv</b> (방 숫자는 이 태블릿에서 늘 같아요)</span></div>` : `<div class="sub">${HOST.status || ''}</div>`}
@@ -618,7 +618,7 @@ function renderLobby() {
     ${HOST.seats.some(s => s.kind === 'ai') ? `<div class="row picks"><span>컴퓨터 친구</span>${[['baby', '아기', 'baby_bottle'], ['normal', '보통', 'robot'], ['smart', '똑똑이', 'crown']].map(([k, n, im]) => `<button class="pk ${HOST.ai === k ? 'on' : ''}" data-ai="${k}"><img src="${IMG(im)}" alt="">${n}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="opt ${HOST.need === 4 ? 'on' : ''}" id="easy"><span class="sw"></span>쉬움: <b>네 개</b>만 이어도 이겨요</button></div>
     ${loadGame() ? `<div class="row"><button class="btn" id="resume" style="background:#ff9a1a">↩ 하던 판 이어 하기</button></div>` : ''}
-    <div class="row"><button class="btn go" id="start" ${HOST.seats.length < 2 || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length === 3 ? '1:1:1 시작!' : HOST.seats.length === 2 ? '1:1 시작!' : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
+    <div class="row"><button class="btn go" id="start" ${(!solo && HOST.seats.length < 2) || !teamsOk(HOST.seats) ? 'disabled' : ''}>${HOST.seats.length === 4 ? '2대2 팀전 시작!' : HOST.seats.length === 3 ? '1:1:1 시작!' : HOST.seats.length === 2 ? '1:1 시작!' : '시작!'}</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
   sc.querySelectorAll('.del').forEach(b => b.onclick = () => {
     const s = HOST.seats[+b.dataset.k]; HOST.seats.splice(+b.dataset.k, 1);
     if (s.kind === 'remote') { const c = HOST.conns.get(s.cid); if (c) try { c.send(lobbyMsg(s.cid)); } catch (e) {} }
@@ -636,7 +636,14 @@ function renderLobby() {
   sc.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => { HOST.pics = b.dataset.pics; localStorage.setItem('five-pics', HOST.pics); usePics(HOST.pics); SFX.click(); say(PICSETS[HOST.pics].name); renderLobby(); });
   sc.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { HOST.ai = b.dataset.ai; localStorage.setItem('five-ai', HOST.ai); SFX.click(); renderLobby(); });
   $('#easy').onclick = () => { HOST.need = HOST.need === 4 ? 5 : 4; localStorage.setItem('five-easy', HOST.need === 4 ? '1' : '0'); SFX.click(); sendLobby(); renderLobby(); };
-  $('#start').onclick = () => { ac(); SFX.join(); goFull(); localStorage.removeItem(FSAVE); hostStart(); };
+  $('#start').onclick = async () => {
+    if (solo) {
+      if (!(await confirmSolo()) || HOST.seats.length !== 1 || HOST.seats[0] !== solo) return;
+      const animal = free[rnd(free.length)][0];
+      HOST.seats.push({ kind: 'ai', name: '컴퓨터', animal, tm: freeTeam() });
+    }
+    ac(); SFX.join(); goFull(); localStorage.removeItem(FSAVE); hostStart();
+  };
   if ($('#resume')) $('#resume').onclick = () => { const d = loadGame(); if (!d) return renderLobby(); ac(); SFX.join(); goFull(); resumeGame(d); };
   if ($('#hofb')) $('#hofb').onclick = () => { SFX.click(); showHof(renderLobby); };
   $('#rl').onclick = () => showRules(renderLobby);
@@ -968,7 +975,7 @@ function home() {
   $('#mk').onclick = () => { ac(); SFX.click(); hostLobby(); };
   $('#jn').onclick = () => { ac(); SFX.click(); joinScreen(); };
   $('#rl').onclick = () => showRules(home);
-  $('#hHome').onclick = () => { location.href = HUB(); };
+  $('#hHome').onclick = () => { location.href = HUB; };
 }
 function showRules(back) {
   const sc = $('#screen'), prev = sc.hidden ? null : sc.innerHTML;

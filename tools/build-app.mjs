@@ -30,13 +30,12 @@ function patch(rel, fn) {
 }
 const noSW = s => s.replace(/'serviceWorker' in navigator/g, "false && 'serviceWorker' in navigator");
 
-for (const dir of ['board', 'five', 'games', 'ladder']) {
+for (const dir of ['board', 'five', 'ladder']) {
   patch(`${dir}/index.html`, s => noSW(s.replace(FONT, '<link rel="stylesheet" href="../vendor/jua/index.css">')));
 }
-patch('index.html', s => noSW(s.replace(FONT, '<link rel="stylesheet" href="vendor/jua/index.css">')
-  .replace('https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js', 'vendor/phaser.min.js')
-  // 앱을 켜면 게임 모음 화면부터
-  .replace('<head>', '<head>\n<script>if(!sessionStorage.appStarted){sessionStorage.appStarted=1;location.replace(\'games/\')}</script>')));
+patch('index.html', s => noSW(s.replace(FONT, '<link rel="stylesheet" href="vendor/jua/index.css">')));
+patch('pictures.html', s => noSW(s.replace(FONT, '<link rel="stylesheet" href="vendor/jua/index.css">')
+  .replace('https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js', 'vendor/phaser.min.js')));
 patch('five/five.js', s => s.replace("'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'", "'../vendor/peerjs.min.js'"));
 // 앱에는 웹 주소가 없으니 대기실의 주소·TV 주소 안내는 숨겨요 (방 숫자로 들어가기·구경하기는 그대로)
 fs.appendFileSync(path.join(out, 'five/five.css'), '\n.link { display: none !important; }\n');

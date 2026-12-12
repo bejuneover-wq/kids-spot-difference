@@ -1,13 +1,13 @@
 'use strict';
 /* 틀린 그림 찾기 — Phaser 3
-   화면: boot(그림 불러오기) → title(나이 고르기) → map(그림 고르기) → play
+   화면: boot(그림 불러오기) → map(그림 고르기) → play
    그림과 정답 위치는 data/rounds.json 에만 있다. AI 그림으로 바꿀 때는 그 파일만 고친다. */
 (() => {
 const C = { bg: 0xffcf3f, bg2: 0xffd95e, ink: 0x1d1b4b, card: 0xfffdf3, teal: 0x0f8f84, red: 0xff4a2a, purple: 0x7b3fd1, soft: 0xfff1b8, star: 0xffc400, grey: 0xd8cfae, white: 0xffffff };
 const HEX = n => '#' + n.toString(16).padStart(6, '0');
 const FONT = '"Jua", "Gowun Dodum", sans-serif';
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
-// 놀이터(games/)에서 바로 들어올 때: ?go=easy(5살) / normal(7살) / hidden(숨은 그림)
+// 놀이터에서 바로 들어올 때: ?go=easy(5살) / normal(7살) / hidden(숨은 그림)
 const GO = (/[?&]go=(easy|normal|hidden)/.exec(location.search) || [])[1] || '';
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let PACKS = [], ROUNDS = [], HSETS = [], PUZZLES = [];
@@ -210,60 +210,7 @@ class Boot extends Phaser.Scene {
     const el = document.getElementById('boot'); if (el) el.remove();
     if (GO === 'hidden') this.scene.start('map', { hidden: true });
     else if (GO) { save.mode = GO; persist(); this.scene.start('map'); }
-    else this.scene.start('title');
-  }
-}
-
-/* ---------- title ---------- */
-class Title extends Base {
-  constructor() { super('title'); }
-  build() {
-    const { width: W, height: H } = this.scale, u = U(this), land = W > H * 1.15, gap = 24 * u;
-    this.sunburst();
-    const r0 = ROUNDS[0], d0 = r0.diffs.find(d => d.easy) || r0.diffs[0];
-    // 그림: 두 장의 액자, 오른쪽 그림에 빨간 동그라미
-    const pw = land ? Math.min(W * 0.24, (H - 160 * u) * 0.6 / 0.75) : Math.min(W * 0.38, H * 0.2 / 0.75);
-    const ph = pw * 0.75;
-    const cx = land ? W * 0.3 : W / 2, cy = land ? H * 0.5 : H * 0.42;
-    const pics = [[-pw * 0.55, -ph * 0.28, -5, 'a'], [pw * 0.55 - pw * 0.0, ph * 0.28, 4, 'b']];
-    for (const [dx, dy, ang, side] of pics) {
-      const c = this.add.container(cx + dx, cy + dy).setAngle(ang);
-      const g = this.add.graphics();
-      g.fillStyle(C.ink, 1).fillRoundedRect(-pw / 2 + 10 * u, -ph / 2 + 10 * u, pw, ph, 18 * u);
-      g.fillStyle(C.card, 1).fillRoundedRect(-pw / 2 - 8 * u, -ph / 2 - 8 * u, pw + 16 * u, ph + 16 * u, 22 * u);
-      g.lineStyle(5 * u, C.ink, 1).strokeRoundedRect(-pw / 2 - 8 * u, -ph / 2 - 8 * u, pw + 16 * u, ph + 16 * u, 22 * u);
-      const img = this.add.image(0, 0, r0.id + '_' + side); img.setScale(pw / img.width, ph / img.height);
-      c.add([g, img]);
-      if (side === 'b') {
-        const m = this.add.graphics(), k = pw / r0.w;
-        m.lineStyle(7 * u, C.white, 0.9).strokeCircle(-pw / 2 + d0.x * k, -ph / 2 + d0.y * k, d0.r * k + 6 * u);
-        m.lineStyle(5 * u, C.red, 1).strokeCircle(-pw / 2 + d0.x * k, -ph / 2 + d0.y * k, d0.r * k + 6 * u);
-        c.add(m);
-      }
-    }
-    // 글자와 버튼
-    const tx = land ? W * 0.74 : W / 2;
-    const ts = Math.min(land ? W * 0.075 : W * 0.12, 92 * u);
-    const ty = land ? H * 0.2 : Math.max(H * 0.1, gap + 76 * u + ts * 0.6); // 세로 화면: 오른쪽 위 버튼과 겹치지 않게
-    const hid = HSETS.length > 0, hcount = HSETS.reduce((t, s) => t + s.puzzles.length, 0);
-    txt(this, tx, ty, hid ? '그림 찾기 놀이' : '틀린 그림 찾기', ts);
-    txt(this, tx, ty + ts * 0.85, hid ? '틀린 그림 · 숨은 그림' : '두 그림에서 다른 곳을 콕!', ts * 0.36);
-    const bw = Math.min(land ? W * 0.4 : W * 0.8, 460 * u), bh = Math.min(hid ? 92 * u : 118 * u, H * (hid ? 0.105 : 0.14)), g2 = gap * (hid ? 0.7 : 1);
-    const by = land ? H * (hid ? 0.42 : 0.53) : H * (hid ? 0.625 : 0.7);
-    const go = mode => { save.mode = mode; persist(); this.goFull(); say(mode === 'easy' ? '다섯 살 모드! 어디로 가 볼까?' : '일곱 살 모드! 어디로 가 볼까?'); this.scene.start('map'); };
-    button(this, tx, by, bw, bh, hid ? '틀린 그림 · 5살' : '5살 · 쉬워요', { fill: C.teal, sub: '잘 보이는 다른 곳 3개', onClick: () => go('easy') });
-    button(this, tx, by + bh + g2, bw, bh, hid ? '틀린 그림 · 7살' : '7살 · 도전!', { fill: C.red, sub: '작은 것까지 모두 찾기', onClick: () => go('normal') });
-    if (hid) button(this, tx, by + (bh + g2) * 2, bw, bh, '숨은 그림 · 7살', { fill: C.purple, sub: `그림 ${hcount}장, 숨은 물건 찾기`, onClick: () => { this.goFull(); say('숨은 그림 찾기! 어디로 가 볼까?'); this.scene.start('map', { hidden: true }); } });
-    if (hid) button(this, tx, by + (bh + g2) * 3, bw, bh, '지구 한 바퀴', { fill: 0x2f86f6, sub: '나라 사고 통행료 받는 보드게임', onClick: () => { hush(); location.href = 'board/'; } });
-    const sb = 76 * u;
-    this.soundBtn(W - gap - sb / 2, gap + sb / 2, sb);
-    if (this.scale.fullscreen.available) button(this, W - gap * 2 - sb * 1.5, gap + sb / 2, sb, sb, '', { fill: C.card, icon: ICON.full(C.ink), onClick: () => this.scale.toggleFullscreen() });
-  }
-  goFull() {
-    // 태블릿에서는 첫 터치 때 전체 화면 + 가로로
-    if (this.scale.isFullscreen || !this.scale.fullscreen.available) return;
-    if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
-    try { this.scale.startFullscreen(); screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+    else this.scene.start('map');
   }
 }
 
@@ -276,10 +223,15 @@ class MapS extends Base {
     this.sunburst(0.6);
     const list = this.hidden ? PUZZLES : ROUNDS, key = this.hidden ? 'hidden' : save.mode;
     const tabs = this.hidden ? HSETS : PACKS, cur = this.hidden ? save.hset : save.pack, multi = tabs.length > 1, top = (multi ? 172 : 104) * u;
-    button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); if (GO) location.href = 'games/'; else this.scene.start('title'); } });
+    button(this, gap + 40 * u, gap + 38 * u, 80 * u, 72 * u, '', { fill: C.card, icon: ICON.home(C.ink), onClick: () => { hush(); location.href = './'; } });
     const total = list.reduce((t, r) => t + (save.stars[key][r.id] || 0), 0);
     txt(this, W / 2, gap + 38 * u, this.hidden ? '숨은 그림 찾기' : '어디로 가 볼까?', Math.min(48 * u, W * 0.07));
     this.soundBtn(W - gap - 38 * u, gap + 38 * u, 76 * u);
+    if (this.scale.fullscreen.available) {
+      button(this, W - gap - 38 * u, gap + 116 * u, 66 * u, 66 * u, '', {
+        fill: C.card, icon: ICON.full(C.ink), onClick: () => this.scale.toggleFullscreen(),
+      });
+    }
     const tag = (this.hidden ? `그림마다 물건 ${list[0].items.length}개` : save.mode === 'easy' ? '5살 모드' : '7살 모드') + `  ·  별 ${total} / ${list.length * 3}`;
     txt(this, W / 2, gap + 86 * u, tag, 22 * u);
     // 그림 묶음 고르기
@@ -583,7 +535,7 @@ function start() {
     type: Phaser.AUTO, parent: 'game', backgroundColor: HEX(C.bg),
     scale: { mode: Phaser.Scale.NONE, width: Math.round(innerWidth * DPR), height: Math.round(innerHeight * DPR), zoom: 1 / DPR },
     input: { activePointers: 3 },
-    scene: [Boot, Title, MapS, Play, HPlay],
+    scene: [Boot, MapS, Play, HPlay],
   });
   let t = 0;
   const fit = () => { const w = Math.round(innerWidth * DPR), h = Math.round(innerHeight * DPR); if (w !== game.scale.width || h !== game.scale.height) game.scale.resize(w, h); };

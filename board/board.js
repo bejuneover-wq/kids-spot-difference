@@ -1,6 +1,5 @@
 'use strict';
-// 보드게임 모음(games/)에서 들어왔으면 처음 화면 버튼은 모음으로 돌아가요
-const HUB = () => { try { return sessionStorage.getItem('hub') ? '../games/' : '../'; } catch (e) { return '../'; } };
+const HUB = '../';
 /* 지구 한 바퀴 — 나라 땅을 사고 통행료를 받는 세계 수도 여행 놀이 (7살, 태블릿 하나로 번갈아 하기)
    ?auto 를 붙이면 컴퓨터가 혼자 빠르게 끝까지 해 본다(시험용). */
 
@@ -19,7 +18,7 @@ const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >=
 const coin = (h = '') => `<img src="${IMG('coin')}" alt="" ${h}>`;
 
 /* ---------- 규칙 숫자 ---------- */
-const START_MONEY = +(Q.get('start') || 50), SALARY = 10, DONATE = 5, SAVE = 'wt-save-v3';
+const START_MONEY = +(Q.get('start') || 50), SALARY = 15, DONATE = 5, SAVE = 'wt-save-v3';
 const TOLLK = (Q.get('tk') || '0.6,2.5,5.5,9,14').split(',').map(Number); // 통행료 = 나라 값 × (땅, 집1, 집2, 집3, 랜드마크)
 const BUILD = (Q.get('bc') || '3,4,5,6').split(',').map(Number);      // 집 1채 값 (판의 네 줄)
 const LMK = +(Q.get('lm') || 2);    // 랜드마크 값 = 집 값 × LMK
@@ -74,12 +73,13 @@ const flag = k => `<svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="no
 /* ---------- 판 32칸 (9×9): 출발에서 왼쪽으로, 시계 방향 ---------- */
 // 대륙 묶음: 같은 색 나라를 모두 가지면 통행료 2배
 const SETS = {
-  a1: { name: '아시아 ①', col: '#ff8fab' }, af: { name: '아프리카', col: '#ffb347' }, e1: { name: '유럽 ①', col: '#5ec8f2' }, am1: { name: '아메리카 ①', col: '#7bd389' },
-  am2: { name: '아메리카 ②', col: '#2ec4b6' }, oc: { name: '오세아니아', col: '#c39bff' }, e2: { name: '유럽 ②', col: '#5b7cff' }, a2: { name: '아시아 ②', col: '#ff5d5d' },
+  a1: { name: '아시아 ①', col: '#ff8fab' }, af: { name: '아프리카', col: '#ffb347' }, e1: { name: '유럽 ①', col: '#5ec8f2' }, e2: { name: '유럽 ②', col: '#5b7cff' },
+  am1: { name: '아메리카 ①', col: '#7bd389' }, am2: { name: '아메리카 ②', col: '#2ec4b6' }, oc: { name: '오세아니아', col: '#c39bff' }, a2: { name: '아시아 ②', col: '#ff5d5d' },
 };
 const C = (name, cap, price, fl, sym, set, lm) => ({ type: 'city', name, cap, price, flag: fl, sym, set, lm });
 const CARD = () => ({ type: 'card', name: '깜짝 카드', img: 'wrapped_gift' });
-const SQ = [
+// 이전 칸 번호는 이어 하기와 나라별 건설 비용에 쓰여요.
+const LEGACY_SQUARES = [
   { type: 'start', name: '출발', img: 'world_map', sub: `월급 +${SALARY}` },
   C('태국', '방콕', 4, 'th', 'elephant', 'a1', '방콕 왕궁'), C('베트남', '하노이', 4, 'vn', 'bowl_with_spoon', 'a1', '하롱베이 배'), CARD(),
   C('인도네시아', '자카르타', 5, 'id', 'coconut', 'a1', '보로부두르 사원'), C('인도', '뉴델리', 5, 'in', 'tiger', 'a1', '타지마할'),
@@ -96,10 +96,15 @@ const SQ = [
   C('독일', '베를린', 12, 'de', 'pretzel', 'e2', '브란덴부르크 문'), C('영국', '런던', 12, 'gb', 'teapot', 'e2', '빅벤'), C('프랑스', '파리', 12, 'fr', 'croissant', 'e2', '에펠탑'),
   { type: 'donate', name: '기부하기', img: 'red_heart', sub: `${DONATE}코인 넣기` },
   C('중국', '베이징', 13, 'cn', 'chopsticks', 'a2', '만리장성'), C('일본', '도쿄', 13, 'jp', 'cherry_blossom', 'a2', '후지산'), C('대한민국', '서울', 14, 'kr', 'kite', 'a2', '경복궁'),
-];
+].map((s, i) => ({ ...s, oldIndex: i }));
+const continentOrder = Object.keys(SETS);
+const routeCities = LEGACY_SQUARES.filter(s => s.type === 'city')
+  .sort((a, b) => continentOrder.indexOf(a.set) - continentOrder.indexOf(b.set));
+const SQ = LEGACY_SQUARES.map(s => s.type === 'city' ? routeCities.shift() : s);
+const NEW_INDEX = LEGACY_SQUARES.map(s => SQ.indexOf(s));
 SQ.forEach((s, i) => {
-  s.i = i; s.side = Math.floor(i / 8);
-  if (s.type === 'city') { s.build = BUILD[s.side]; s.lmCost = s.build * LMK; s.tolls = TOLLK.map(k => Math.max(1, Math.round(s.price * k))); }
+  s.i = i;
+  if (s.type === 'city') { s.build = BUILD[Math.floor(s.oldIndex / 8)]; s.lmCost = s.build * LMK; s.tolls = TOLLK.map(k => Math.max(1, Math.round(s.price * k))); }
 });
 const CITIES = SQ.filter(s => s.type === 'city');
 CITIES.forEach(s => { s.mates = CITIES.filter(t => t.set === s.set); });
@@ -149,14 +154,30 @@ const animalName = a => ANIMALS.find(x => x[0] === a)[1];
 const newGame = (picks, names = {}) => ({
   players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], money: START_MONEY, pos: 0, island: 0, pass: 0, bankrupt: false, stamps: [], setStamp: [], tollIn: 0, lm: 0 })),
   own: SQ.map(() => null), lvl: SQ.map(() => 0), fund: 0, deck: [], cur: 0, dbl: 0, turns: 0, over: false, bankIn: 0, bankOut: 0, fest: null,
-  earn: SQ.map(() => 0), news: rnd(NEWS.length),
+  earn: SQ.map(() => 0), routeVersion: 1, news: null, newsExpires: null, firstLapDone: false,
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const loadSaved = () => { if (NOSAVE) return null; try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); return g && !g.over && g.players ? g : null; } catch (e) { return null; } };
+function updateSavedRoute(g) {
+  if (g.routeVersion === 1) return;
+  for (const p of g.players) {
+    p.pos = NEW_INDEX[p.pos];
+    p.stamps = (p.stamps || []).map(i => NEW_INDEX[i]);
+  }
+  g.own = SQ.map(s => g.own[s.oldIndex]);
+  g.lvl = SQ.map(s => g.lvl[s.oldIndex]);
+  g.earn = SQ.map(s => g.earn?.[s.oldIndex] || 0);
+  g.fest = g.fest == null ? null : NEW_INDEX[g.fest];
+  g.firstLapDone = g.news != null;
+  g.newsExpires = g.news == null ? null : g.turns + g.players.filter(p => !p.bankrupt).length * NEWS_ROUNDS;
+  g.routeVersion = 1;
+}
 const owned = p => CITIES.filter(s => G.own[s.i] === p.idx);
 const invested = s => s.price + s.build * Math.min(G.lvl[s.i], 3) + (G.lvl[s.i] >= 4 ? s.lmCost : 0);
 const setDone = s => G.own[s.i] != null && s.mates.every(t => G.own[t.i] === G.own[s.i]);
-/* ---------- 세계 뉴스: 누가 출발 칸을 지날 때마다 바뀌어요 ---------- */
+/* ---------- 세계 뉴스 ---------- */
+const NEWS_ROUNDS = 2;
+const NEWS_CHANCE = 0.2;
 const NEWS = [
   { img: 'sports_medal', s: '올림픽', t: '올림픽이 열려요!', d: '유럽 나라 통행료 2배', sets: ['e1', 'e2'], k: 2 },
   { img: 'soccer_ball', s: '월드컵', t: '월드컵이 열려요!', d: '아메리카 나라 통행료 2배', sets: ['am1', 'am2'], k: 2 },
@@ -168,14 +189,14 @@ const NEWS = [
   { img: 'hammer', t: '집 짓기 할인!', d: '집과 랜드마크 값 반값', build: 0.5 },
 ];
 const newsNow = () => (G && G.news != null ? NEWS[G.news] : null);
-const newsK = s => { const n = newsNow(); return n && n.sets && n.sets.includes(s.set) ? n.k : 1; };
+const newsK = (s, n) => n?.sets?.includes(s.set) ? n.k : 1;
 const salaryNow = () => SALARY * ((newsNow() || {}).pay || 1);
 const buildCost = c => Math.ceil(c * ((newsNow() || {}).build || 1));
 // 통행료 = 기본 × (대륙 완성·축제·뉴스 2배 중 하나만, 겹쳐도 2배) → 뉴스 반값이면 반으로(올림)
-function tollInfo(s) {
-  const base = s.tolls[G.lvl[s.i]], sd = setDone(s), fe = G.fest === s.i, nk = newsK(s);
+function tollInfo(s, news = newsNow()) {
+  const base = s.tolls[G.lvl[s.i]], sd = setDone(s), fe = G.fest === s.i, nk = newsK(s, news);
   const up = sd || fe || nk > 1 ? 2 : 1, half = nk < 1, toll = half ? Math.ceil(base * up / 2) : base * up;
-  const why = [sd ? `${SETS[s.set].name} 완성` : '', fe ? '축제' : '', nk > 1 ? newsNow().s : ''].filter(Boolean);
+  const why = [sd ? `${SETS[s.set].name} 완성` : '', fe ? '축제' : '', nk > 1 ? news.s : ''].filter(Boolean);
   return { base, up, half, toll, why };
 }
 const tollOf = s => tollInfo(s).toll;
@@ -214,8 +235,9 @@ function buildBoard() {
   }
   const die = () => [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[n].includes(k) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
   $('#d1').innerHTML = die(); $('#d2').innerHTML = die();
-  $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
-  $('#bHome').onclick = () => { save(); location.href = HUB(); };
+  const rollFromPlayer = () => { if (!$('#roll').disabled) doRoll(); };
+  $('#roll').onclick = rollFromPlayer; $('#dice').onclick = rollFromPlayer;
+  $('#bHome').onclick = () => { save(); location.href = HUB; };
   $('#bRules').onclick = () => showRules();
   $('#bLast').onclick = lastRound;
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); if (!SET.sound) try { speechSynthesis.cancel(); } catch (e) {} soundIcon(); };
@@ -277,11 +299,21 @@ function renderPlayers() {
       `<span class="tag pp"><img src="${IMG('notebook_with_decorative_cover')}" alt="">${p.stamps.length}/${CITIES.length}</span>`;
   }
 }
+const cashAnimations = new WeakMap();
 function countTo(e, from, to) {
-  if (from === to || AUTO) { e.textContent = to; return; }
+  if (AUTO) { e.textContent = to; return; }
+  if (from === to && cashAnimations.has(e)) return;
+  if (from === to) { e.textContent = to; return; }
+  if (cashAnimations.has(e)) from = +e.textContent;
   const t0 = performance.now(), dur = 600;
-  const f = t => { const k = Math.min(1, (t - t0) / dur); e.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); };
-  requestAnimationFrame(f);
+  const frame = t => {
+    const k = Math.min(1, (t - t0) / dur);
+    e.textContent = Math.round(from + (to - from) * k);
+    if (k < 1) cashAnimations.set(e, requestAnimationFrame(frame));
+    else cashAnimations.delete(e);
+  };
+  cancelAnimationFrame(cashAnimations.get(e));
+  cashAnimations.set(e, requestAnimationFrame(frame));
 }
 const render = () => { renderSquares(); renderPlayers(); };
 
@@ -345,7 +377,9 @@ async function transfer(from, to, amt) {
   flyCoins(from, to, amt); SFX.coin();
   if (from && from !== 'fund') floatTxt(from, -amt);
   if (to && to !== 'fund') floatTxt(to, amt);
-  await wait(500); render(); await wait(400);
+  render();
+  // 친구끼리 코인을 주고받을 때는 이동 효과가 다음 차례를 막지 않아요.
+  if (!from || !to || from === 'fund' || to === 'fund') await wait(500);
 }
 async function pay(p, to, amt) {
   if (p.bankrupt || (to && to !== 'fund' && to.bankrupt)) return; // 파산한 친구는 내지도 받지도 않아요
@@ -372,7 +406,7 @@ async function raise(p, amt) {
   const total = p.money + owned(p).reduce((t, s) => t + sellVal(s), 0);
   if (total < amt) {
     say(`${jo(p.name, '이', '가')} 파산했어요`);
-    await ask(`<div class="head"><img src="${IMG(p.animal)}" alt=""><h2>파산이에요…</h2></div><p><b>${amt}</b>코인을 내야 하는데<br>나라를 모두 팔아도 <b>${total}</b>코인밖에 안 돼요.</p>`, [{ label: '알겠어요', value: 1, cls: 'no' }]);
+    await ask(`<div class="head"><img src="${IMG(p.animal)}" alt=""><h2>파산이에요…</h2></div><p><b>${amt}</b>코인을 내야 하는데<br>나라를 모두 팔아도 <b>${total}</b>코인밖에 안 돼요.</p>`, [{ label: '알겠어요', value: 1, cls: 'no' }], null, !!p.ai);
     return false;
   }
   while (p.money < amt) {
@@ -380,7 +414,7 @@ async function raise(p, amt) {
     say(`돈이 모자라요. 팔 나라를 골라요`);
     const v = await ask(`<h2>돈이 모자라요!</h2><p><b>${amt}</b>코인을 내야 하는데 <b>${p.money}</b>코인밖에 없어요.<br>은행에 팔 나라를 골라요 <small>(산 돈의 반을 받아요)</small></p>`,
       list.map(s => ({ label: `${flag(s.flag)}<span>${s.name}</span><b>+${sellVal(s)}</b>`, value: s.i, cls: 'sell' })),
-      bs => bs.reduce((a, b) => (sellVal(SQ[a.value]) <= sellVal(SQ[b.value]) ? a : b)).value);
+      bs => bs.reduce((a, b) => (sellVal(SQ[a.value]) <= sellVal(SQ[b.value]) ? a : b)).value, !!p.ai);
     const s = SQ[v], val = sellVal(s);
     unown(v);
     setMsg(`${jo(s.name, '을', '를')} 은행에 팔고 ${val}코인을 받았어요`);
@@ -390,7 +424,11 @@ async function raise(p, amt) {
 }
 
 /* ---------- 고르기 창 ---------- */
-function ask(html, buttons, autoPick) {
+const computerTurn = () => !!G?.players[G.cur]?.ai;
+function ask(html, buttons, autoPick, computer = computerTurn()) {
+  if (!AUTO && computer) {
+    return wait(650).then(() => autoPick ? autoPick(buttons) : buttons.find(b => !b.disabled).value);
+  }
   return new Promise(res => {
     const m = $('#modal');
     m.innerHTML = `<div class="card">${html}<div class="btns"></div></div>`;
@@ -411,7 +449,6 @@ function setTurn(p) {
   const t = $('#turn'); t.classList.remove('none');
   t.style.setProperty('--pc', p.color);
   $('#tav').src = IMG(p.animal); $('#tname').textContent = `${p.name} 차례`;
-  renderPlayers();
 }
 
 /* ---------- 주사위 ---------- */
@@ -421,16 +458,17 @@ const ROT = [[0, 0], [0, 0]];
 let rollResolve = null;
 function rollDice() {
   return new Promise(res => {
-    rollResolve = res; $('#roll').disabled = false; $('#sum').innerHTML = '';
-    if (AUTO) setTimeout(doRoll, 1);
+    const computer = computerTurn();
+    rollResolve = res; $('#roll').disabled = computer; $('#sum').innerHTML = '';
+    if (AUTO || computer) setTimeout(() => { if (rollResolve === res) doRoll(); }, AUTO ? 1 : 700);
   });
 }
 async function doRoll() {
   if (!rollResolve) return;
-  const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac(); hideRisk();
+  const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac(); hideRisk(); hidePassportGuide();
   if (!$('#modal').hidden) { $('#modal').hidden = true; $('#modal').innerHTML = ''; } // 나라 정보 창이 열려 있으면 닫기
-  const f = window.__wt.force && window.__wt.force.shift();
-  const v = f || [1 + rnd(6), 1 + rnd(6)];
+  const forcedRoll = AUTO ? window.__wt?.force?.shift() : null;
+  const v = forcedRoll || [1 + rnd(6), 1 + rnd(6)];
   SFX.roll();
   [$('#d1'), $('#d2')].forEach((d, k) => {
     const [fx, fy] = FACE[v[k]], R = ROT[k];
@@ -438,20 +476,24 @@ async function doRoll() {
     ROT[k] = [nx, ny];
     d.style.transition = AUTO ? 'none' : '';
     d.style.transform = `rotateX(-20deg) rotateY(28deg) rotateX(${nx}deg) rotateY(${ny}deg)`;
-    if (!AUTO) d.parentNode.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-45%) rotate(' + (k ? 12 : -12) + 'deg)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-12%)' }, { transform: 'translateY(0)' }], { duration: 950, easing: 'ease-out' });
+    if (!AUTO) d.parentNode.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-45%) rotate(' + (k ? 12 : -12) + 'deg)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-12%)' }, { transform: 'translateY(0)' }], { duration: 650, easing: 'ease-out' });
   });
-  await wait(1100);
+  await wait(700);
   $('#sum').innerHTML = `${v[0]} + ${v[1]} = <b>${v[0] + v[1]}</b>${v[0] === v[1] ? ' &nbsp;더블!' : ''}`;
   say(`${v[0] + v[1]}${v[0] === v[1] ? ', 더블!' : ''}`);
-  await wait(500);
+  await wait(150);
   res(v);
 }
 
 /* ---------- 칸 고르기 (풍선 여행) ---------- */
 let pickResolve = null;
 function pickSquare(ok, autoPref) {
+  const list = SQ.filter(s => ok(s.i)), pref = autoPref ? list.filter(s => autoPref(s.i)) : [];
+  if (computerTurn() && !AUTO) {
+    const choices = pref.length ? pref : list;
+    return wait(650).then(() => choices[rnd(choices.length)].i);
+  }
   return new Promise(res => {
-    const list = SQ.filter(s => ok(s.i)), pref = autoPref ? list.filter(s => autoPref(s.i)) : [];
     list.forEach(s => s.el.classList.add('pick'));
     pickResolve = i => { if (!ok(i)) return; list.forEach(s => s.el.classList.remove('pick')); pickResolve = null; SFX.click(); res(i); };
     if (AUTO) { const l = pref.length ? pref : list; setTimeout(() => pickResolve(l[rnd(l.length)].i), 1); }
@@ -460,7 +502,7 @@ function pickSquare(ok, autoPref) {
 const onSquare = i => { if (pickResolve) pickResolve(i); else if (G && SQ[i].type === 'city') peek(SQ[i]); };
 // 게임 중에 나라 칸을 누르면 정보만 잠깐 보여 준다 (주사위 기다릴 때만)
 function peek(s) {
-  if (!rollResolve || !$('#modal').hidden) return;
+  if (computerTurn() || !rollResolve || !$('#modal').hidden) return;
   const o = G.own[s.i];
   say(`${s.name}의 수도는 ${s.cap}`);
   ask(cityCard(s, o == null ? -1 : G.lvl[s.i]) + `<p>${o == null ? '아직 주인이 없어요' : `${G.players[o].name}의 나라예요 (${lvlTxt(G.lvl[s.i])}) · 지금 통행료 <b>${tollOf(s)}</b>코인`}</p>`, [{ label: '닫기', value: 0, cls: 'no' }]);
@@ -479,17 +521,20 @@ async function move(p, n) {
 async function salary(p) {
   const m = salaryNow();
   setMsg(`출발을 지나서 월급 ${m}코인!${m > SALARY ? ' (여행 붐 2배)' : ''}`, true); await transfer(null, p, m);
-  await newNews();
+  const trigger = !G.firstLapDone || (!newsNow() && Math.random() < NEWS_CHANCE);
+  G.firstLapDone = true;
+  if (trigger) await newNews();
 }
 async function newNews() {
-  let k = rnd(NEWS.length); if (k === G.news) k = (k + 1) % NEWS.length;
-  G.news = k; const n = NEWS[k]; renderNews(); SFX.card(); say(`세계 뉴스! ${n.t} ${n.d}`);
-  await ask(`<div class="head"><img src="${IMG('world_map')}" alt=""><img src="${IMG(n.img)}" alt=""></div><h2>세계 뉴스: ${n.t}</h2><p>${n.d}<br><small>다음에 누가 출발 칸을 지날 때까지 계속돼요</small></p>`, [{ label: '알겠어요!', value: 1, cls: 'go' }]);
+  G.news = rnd(NEWS.length);
+  G.newsExpires = G.turns + G.players.filter(p => !p.bankrupt).length * NEWS_ROUNDS + 1;
+  const n = newsNow(); renderNews(); SFX.card(); say(`세계 뉴스! ${n.t} ${n.d}`);
+  await ask(`<div class="head"><img src="${IMG('world_map')}" alt=""><img src="${IMG(n.img)}" alt=""></div><h2>세계 뉴스: ${n.t}</h2><p>${n.d}<br><small>앞으로 ${G.newsExpires - G.turns - 1}차례 동안 계속돼요</small></p>`, [{ label: '알겠어요!', value: 1, cls: 'go' }]);
   render();
 }
 function renderNews() {
   const n = newsNow(), e = $('#news'); if (!e) return;
-  e.innerHTML = n ? `<img src="${IMG(n.img)}" alt=""><span><b>${n.t}</b> ${n.d}</span>` : '';
+  e.innerHTML = n ? `<img src="${IMG(n.img)}" alt=""><span><b>${n.t}</b> ${n.d} · ${G.newsExpires - G.turns}차례</span>` : '';
 }
 async function flyTo(p, to, passStart = true) {
   const from = p.pos; await flyAnim(p, from, to); p.pos = to; flash(SQ[to]);
@@ -532,6 +577,7 @@ function addLife(name, country) {
   return true;
 }
 const STAMP_BONUS = 10;
+const missingStamps = (p, s) => s.mates.filter(t => !p.stamps.includes(t.i)).length;
 const stampHTML = (s, cls = '') => `<span class="stamp ${cls}" data-i="${s.i}" style="--sc:${SETS[s.set].col};--rot:${(s.i * 37) % 30 - 15}deg"><img src="${IMG(s.sym)}" alt=""><small>${s.name}</small></span>`;
 async function stamp(p, s) {
   if (p.stamps.includes(s.i)) return;
@@ -540,7 +586,7 @@ async function stamp(p, s) {
   setMsg(`<img src="${IMG('notebook_with_decorative_cover')}" alt="" style="height:1.2em;vertical-align:-.25em"> 여권 도장 쾅! ${s.name} (${p.stamps.length}/${CITIES.length})${first ? ' <small>평생 첫 도장!</small>' : ''}`);
   // 게임 중엔 짧게만 알려요. 큰 도장은 여권에서 도장을 누를 때만 보여요
   SFX.stamp(); render(); await wait(500);
-  if (!p.setStamp.includes(s.set) && s.mates.every(t => p.stamps.includes(t.i))) {
+  if (!p.setStamp.includes(s.set) && missingStamps(p, s) === 0) {
     p.setStamp.push(s.set); SFX.win();
     setMsg(`${SETS[s.set].name} 여권 완성! 여행 상 <b>${STAMP_BONUS}코인</b>`, true);
     await transfer(null, p, STAMP_BONUS);
@@ -553,7 +599,7 @@ function bigStamp(s, first) {
   document.body.append(w); SFX.stamp(); say(`${s.name}. 수도는 ${s.cap}. ${FACTS[s.name] || ''}`);
 }
 function passport(p) {
-  if (!rollResolve || !$('#modal').hidden) return;
+  if (computerTurn() || !rollResolve || !$('#modal').hidden) return;
   const life = (loadLife()[p.name] || []).length;
   say(`${p.name}의 여권. 이번 여행 도장 ${p.stamps.length}개`);
   ask(`<h2><img src="${IMG(p.animal)}" alt="" style="height:1.2em;vertical-align:-.25em"> ${p.name}의 여권 <small>이번 여행 ${p.stamps.length}/${CITIES.length}${life ? ` · 평생 ${life}/${CITIES.length}` : ''}</small></h2>
@@ -670,7 +716,7 @@ async function festival(p) {
   const mine = owned(p);
   if (!mine.length) { setMsg('아직 내 나라가 없어서 축제를 못 열어요', true); return wait(1500); }
   setMsg('축제를 열 내 나라를 눌러요!<br><small>대륙을 다 모은 나라는 이미 2배라서, 다른 나라가 좋아요</small>', true);
-  const i = await pickSquare(k => G.own[k] === p.idx, AUTO ? k => !setDone(SQ[k]) : null);
+  const i = await pickSquare(k => G.own[k] === p.idx, k => !setDone(SQ[k]));
   G.fest = i; render(); SFX.win();
   setMsg(`${SQ[i].name}에서 축제가 열려요! 통행료 ${FESTX}배!<br><small>다른 친구가 축제를 열면 옮겨 가요</small>`, true);
   return wait(1800);
@@ -685,50 +731,96 @@ async function quiz(p) {
 }
 
 async function planeFlow(p) {
-  setMsg('풍선 여행! 가고 싶은 칸을 눌러요', true);
-  const t = await pickSquare(i => i !== PLANE);
+  setMsg(p.ai ? '풍선 여행! 컴퓨터가 갈 곳을 골라요' : '풍선 여행! 가고 싶은 칸을 눌러요', true);
+  if (!p.ai) showPassportGuide(p, CITIES.map(s => ({ s })));
+  const t = await pickSquare(i => i !== PLANE, p.ai ? i => SQ[i].type === 'city'
+    && (G.own[i] === p.idx || (G.own[i] == null && p.money >= SQ[i].price)) : null);
+  hidePassportGuide();
   await flyTo(p, t);
   await land(p);
 }
 
-/* ---------- 주사위 미리 보기: 후반에 위험한 칸이 생기면 2~12가 어디로 가는지 보여줘요 ---------- */
+/* ---------- 주사위 미리 보기와 여권 길잡이 ---------- */
 const WAYS = n => 6 - Math.abs(7 - n); // 주사위 두 개로 n이 나오는 경우 (36가지 중)
-function riskOf(p, n) {
-  const to = (p.pos + n) % NSQ, s = SQ[to], pass = to < p.pos, money = p.money + (pass ? salaryNow() : 0);
+function riskOf(p, s) {
   if (s.type === 'city') {
     const o = G.own[s.i];
-    if (o == null) return { to, c: 'g', t: '빈 땅' };
-    if (o === p.idx) return { to, c: 'g', t: '내 땅' };
-    const toll = tollOf(s);
-    if (p.pass > 0 && toll * 2 >= money) return { to, c: 'y', t: `${toll}`, pass: true };
-    return { to, c: toll * 2 >= money ? 'r' : 'y', t: `${toll}` };
+    if (o == null) return { c: 'g', t: '빈 땅' };
+    if (o === p.idx) return { c: 'g', t: '내 땅' };
+    const news = newsNow();
+    const possible = s.i < p.pos && !news ? (G.firstLapDone ? [null, ...NEWS] : NEWS) : [news];
+    const tolls = possible.map(event => tollInfo(s, event).toll);
+    const low = Math.min(...tolls), high = Math.max(...tolls);
+    const c = high >= 25 ? 'r' : high >= 10 ? 'y' : 'g';
+    return { c, t: low === high ? `${high}코인` : `최대 ${high}`, low, high, pass: p.pass > 0, toll: true };
   }
-  const T = { start: '월급!', card: '카드', island: '무인도', fund: G.fund ? `+${G.fund}` : '기부함', donate: `-${DONATE}`, plane: '풍선' };
-  return { to, c: s.type === 'island' ? 'y' : 'g', t: pass && s.type !== 'start' ? '월급!' : T[s.type] };
+  const effects = { start: `+${salaryNow()}`, fund: G.fund ? `+${G.fund}` : '', donate: `-${DONATE}` };
+  return { c: 'g', t: effects[s.type] || '' };
 }
-function showRisk(p) {
-  hideRisk(); if (AUTO) return;
-  const rs = []; for (let n = 2; n <= 12; n++) rs.push({ n, ...riskOf(p, n) });
-  if (!rs.some(r => r.c === 'r')) return; // 위험한 칸이 없으면 안 보여요
-  const bad = rs.filter(r => r.c === 'r').reduce((t, r) => t + WAYS(r.n), 0), good = 36 - bad;
-  $('#risk').innerHTML = `<div class="rk-h">주사위 미리 보기 <small>점이 많을수록 잘 나와요</small></div><div class="rk">${rs.map(r =>
-    `<div class="rc ${r.c}"><b>${r.n}</b><i>${'●'.repeat(WAYS(r.n))}</i><span>${r.pass ? `<img src="${IMG('sparkles')}" alt="">` : ''}${r.t}</span></div>`).join('')}</div>
-    <div class="rk-f"><span class="g">안전 ${good}</span> · <span class="r">조심 ${bad}</span> <small>(36가지 중${bad ? `, ${Math.max(1, Math.round(36 / bad))}번 굴리면 1번쯤 조심` : ''})</small></div>`;
-  for (const r of rs) if (r.c === 'r') SQ[r.to].el.classList.add('risk');
+function showRisk(p, destinations) {
+  const rs = destinations.map(r => ({ ...r, ...(r.ways ? riskOf(p, r.s) : { c: 'g', t: '' }) }));
+  if (!rs.some(r => r.toll)) return;
+  const danger = rs.filter(r => r.c === 'r').sort((a, b) => b.ways - a.ways || b.high - a.high);
+  const summary = danger.slice(0, 2).map(r =>
+    `<span><b>${r.n}</b> → ${r.s.name} ${r.low < r.high ? '최대 ' : ''}${r.high}코인</span>`
+  ).join('');
+  $('#risk').innerHTML = `<div class="rk-h"><b>${summary ? '통행료 조심' : '주사위별 도착지'}</b>${summary}${danger.length > 2 ? `<small>외 ${danger.length - 2}곳</small>` : ''}</div>
+    <div class="rk">${rs.map(r => {
+      const name = r.ways ? r.s.name : '무인도';
+      const ways = r.ways || 1; // 합 2, 12는 더블밖에 없어 무인도로 가는 경우가 한 가지예요.
+      const toll = r.toll ? ` · 통행료 ${r.low === r.high ? r.high : `${r.low}~${r.high}`}코인` : '';
+      const label = `${r.n} · ${name}${toll} · 36가지 중 ${ways}가지${r.pass ? ' · 면제권 사용 가능' : ''}`;
+      return `<div class="rc ${r.c}" role="group" aria-label="${label}" title="${label}">
+        <b>${r.n}</b><span class="rk-place">${name}</span><span class="rk-cost">${r.t}</span>
+        <i aria-hidden="true" style="--ways:${ways}"></i>${r.pass ? `<img src="${IMG('sparkles')}" alt="">` : ''}
+      </div>`;
+    }).join('')}</div>
+    <div class="rk-f"><span class="y">주의 10~24</span> · <span class="r">위험 25코인 이상</span> · <span>막대가 길수록 잘 나와요</span></div>`;
+  for (const r of rs) if (r.c === 'r') r.s.el.classList.add('risk');
 }
 function hideRisk() { const e = $('#risk'); if (e) e.innerHTML = ''; SQ.forEach(s => s.el && s.el.classList.remove('risk')); }
+
+function showPassportGuide(p, destinations) {
+  if (AUTO) return;
+  const targets = destinations
+    .filter(({ s, ways }) => ways !== 0 && s.type === 'city' && !p.stamps.includes(s.i))
+    .map(r => ({ ...r, left: missingStamps(p, r.s) }))
+    .sort((a, b) => a.left - b.left || (b.ways ?? 0) - (a.ways ?? 0));
+  const guide = $('#passportGuide');
+  guide.innerHTML = '';
+  if (!targets.length) return;
+  const benefits = targets.slice(0, 2).map(({ s, n, left }) => {
+    const reward = left === 1 ? `+${STAMP_BONUS}코인` : `도장 ${s.mates.length - left + 1}/${s.mates.length}`;
+    return `<li class="${left === 1 ? 'reward' : ''}">${flag(s.flag)}<span>${s.name}${n ? ` · 합 ${n}` : ''}</span><b>${reward}</b></li>`;
+  }).join('');
+  guide.innerHTML = `<div><img src="${IMG('notebook_with_decorative_cover')}" alt=""> 여권 추천 <small>완성 +${STAMP_BONUS}코인</small></div><ul>${benefits}</ul>`;
+  for (const { s, left } of targets) s.el.classList.add(left === 1 ? 'passport-reward' : 'passport-stop');
+}
+function hidePassportGuide() {
+  $('#passportGuide').innerHTML = '';
+  for (const s of CITIES) s.el.classList.remove('passport-reward', 'passport-stop');
+}
 
 /* ---------- 차례 ---------- */
 async function turn(p) {
   for (;;) {
     render(); setTurn(p); save();
     if (p.island > 0) setMsg(`${jo(p.name, '은', '는')} 무인도에 있어요.<br>더블이 나오면 나갈 수 있어요!`, true);
-    else setMsg(`${p.name} 차례! 주사위를 굴려요`, true);
+    else if (G.dbl > 0) setMsg('더블! 한 번 더 굴려요!', true);
+    else setMsg(p.ai ? '컴퓨터가 주사위를 굴려요!' : `${p.name} 차례! 주사위를 굴려요`, true);
     if (G.finalLeft != null) $('#msg').innerHTML += `<br><b style="color:#e8336d">마지막 바퀴! ${G.finalLeft === 1 ? '이번이 마지막 차례예요' : `${G.finalLeft}번 남았어요`}</b>`;
     lastBtn();
-    if (G.dbl === 0 && p.island === 0) showRisk(p); // 첫 굴림 전에만, 위험한 숫자가 있을 때만
+    if (!AUTO && !p.ai && p.island === 0) {
+      const destinations = Array.from({ length: 11 }, (_, i) => {
+        const n = i + 2, s = SQ[(p.pos + n) % NSQ];
+        // 두 번 연속 더블 뒤에는 같은 눈 한 쌍이 나와도 이 칸에 도착하지 않아요.
+        const ways = WAYS(n) - (G.dbl === 2 && n % 2 === 0 ? 1 : 0);
+        return { n, s, ways };
+      });
+      showRisk(p, destinations);
+      showPassportGuide(p, destinations);
+    }
     const [a, b] = await rollDice(), dbl = a === b, n = a + b;
-    hideRisk();
     if (p.island > 0) {
       if (dbl) { p.island = 0; SFX.win(); setMsg('더블! 무인도 탈출!', true); await wait(1000); await move(p, n); await land(p); return; }
       p.island--;
@@ -738,13 +830,16 @@ async function turn(p) {
     if (dbl && ++G.dbl >= 3) { SFX.bad(); setMsg('더블 세 번! 무인도로 가요', true); await wait(900); await flyTo(p, ISL, false); p.island = 3; render(); await wait(1000); return; }
     await move(p, n);
     await land(p);
-    if (!dbl || p.island > 0 || p.bankrupt) return;
-    setMsg('더블! 한 번 더 굴려요!', true); await wait(1100);
+    if (G.over || !dbl || p.island > 0 || p.bankrupt) return;
   }
 }
 async function loop() {
   const g = G;
   while (!g.over && G === g) {
+    if (G.newsExpires != null && G.turns >= G.newsExpires) {
+      G.news = null; G.newsExpires = null;
+    }
+    renderNews();
     if (!G.players[G.cur].bankrupt) await turn(G.players[G.cur]);
     if (g.over || G !== g) return;
     G.dbl = 0; G.turns++;
@@ -754,6 +849,7 @@ async function loop() {
   }
 }
 function startGame(g) {
+  updateSavedRoute(g);
   for (const p of g.players) { p.stamps = p.stamps || []; p.setStamp = p.setStamp || []; p.tollIn = p.tollIn || 0; p.lm = p.lm || 0; }
   g.earn = g.earn || SQ.map(() => 0); if (g.news === undefined) g.news = null;
   G = g; $('#screen').hidden = true;
@@ -763,9 +859,9 @@ function startGame(g) {
 }
 
 /* ---------- 마지막 바퀴: 지금 차례부터 모두 한 번씩 더 하고 끝 ---------- */
-function lastBtn() { const b = $('#bLast'); b.hidden = !G || G.over; b.disabled = !!(G && G.finalLeft != null); b.textContent = G && G.finalLeft != null ? '마지막 바퀴 중' : '마지막 바퀴'; }
+function lastBtn() { const b = $('#bLast'); b.hidden = !G || G.over; b.disabled = computerTurn() || !!(G && G.finalLeft != null); b.textContent = G && G.finalLeft != null ? '마지막 바퀴 중' : '마지막 바퀴'; }
 async function lastRound() {
-  if (!G || G.over || G.finalLeft != null || !$('#modal').hidden || !rollResolve) return; // 주사위 기다릴 때만
+  if (!G || G.over || computerTurn() || G.finalLeft != null || !$('#modal').hidden || !rollResolve) return; // 사람의 주사위를 기다릴 때만
   const v = await ask(`<div class="head"><img src="${IMG('hourglass_done')}" alt=""><h2>마지막 바퀴로 할까요?</h2></div>
     <p>지금 차례부터 <b>모두 한 번씩만</b> 더 하고 끝나요.<br>끝나면 돈과 나라를 더해서 1등을 정해요.</p>`,
     [{ label: '네, 마지막 바퀴!', value: 1, cls: 'go' }, { label: '계속할래요', value: 0, cls: 'no' }]);
@@ -797,13 +893,13 @@ function gameOver(loser) {
     <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn" id="hof"><img src="${IMG('trophy')}" alt="">명예의 전당</button><button class="btn no" id="home">처음 화면</button></div></div>`;
   $('#again').onclick = () => { SFX.click(); showSetup(); };
   $('#hof').onclick = () => { SFX.click(); const prev = sc.innerHTML; showHof(() => { sc.innerHTML = prev; gameOverButtons(); }); };
-  $('#home').onclick = () => { location.href = HUB(); };
+  $('#home').onclick = () => { location.href = HUB; };
   return new Promise(() => {}); // 이 게임의 차례 진행은 여기서 멈춘다
 }
 function gameOverButtons() {
   const sc = $('#screen');
   $('#again').onclick = () => { SFX.click(); showSetup(); };
-  $('#home').onclick = () => { location.href = HUB(); };
+  $('#home').onclick = () => { location.href = HUB; };
   $('#hof').onclick = () => { SFX.click(); const prev = sc.innerHTML; showHof(() => { sc.innerHTML = prev; gameOverButtons(); }); };
 }
 /* ---------- 이번 게임 기록, 명예의 전당 ---------- */
@@ -867,7 +963,7 @@ function showSetup() {
   sc.innerHTML = `<div class="panel"><button class="ib x" id="sHome"><img src="${IMG('house')}" alt=""></button>
     <h1><img src="${IMG('world_map')}" alt=""> 지구 한 바퀴</h1>
     <p class="sub">나라를 사고 통행료를 받는 세계 수도 여행</p>
-    <div>함께 할 친구를 골라요 <small>(2~4명, 누른 순서대로 해요 · 고른 친구를 누르면 이름을 써요)</small></div>
+    <div>내 동물과 함께 할 친구를 골라요 <small>(혼자 또는 2~4명 · 고른 동물을 누르면 이름을 써요)</small></div>
     <div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt=""><span class="lab">${n}</span></button>`).join('')}</div>
     <div class="row">${saved ? `<button class="btn" id="cont">이어 하기</button>` : ''}<button class="btn go" id="go" disabled>시작!</button><button class="btn no" id="rl">규칙 보기</button><button class="btn" id="hofb"><img src="${IMG('trophy')}" alt="">명예의 전당</button></div></div>`;
   const refresh = () => {
@@ -878,7 +974,7 @@ function showSetup() {
       if (k >= 0) b.append(el('span', 'no', String(k + 1)));
       b.querySelector('.lab').textContent = (k >= 0 && NAMES[b.dataset.k]) || animalName(b.dataset.k);
     });
-    $('#go').disabled = picks.length < 2;
+    $('#go').disabled = picks.length === 0;
   };
   sc.querySelectorAll('.an').forEach(b => b.onclick = () => {
     ac(); const a = b.dataset.k;
@@ -886,11 +982,18 @@ function showSetup() {
     SFX.click(); refresh();
     nameBox(a, keep => { if (!keep) picks.splice(picks.indexOf(a), 1); else if (NAMES[a]) say(NAMES[a]); refresh(); });
   });
-  $('#go').onclick = () => { goFull(); SFX.buy(); startGame(newGame(picks, NAMES)); };
+  $('#go').onclick = async () => {
+    const solo = picks.length === 1;
+    if (solo && !(await confirmSolo())) return;
+    const opponent = solo ? ANIMALS.find(([animal]) => !picks.includes(animal))[0] : null;
+    const game = newGame(solo ? [...picks, opponent] : picks, NAMES);
+    if (solo) Object.assign(game.players[1], { ai: true, name: '컴퓨터' });
+    goFull(); SFX.buy(); startGame(game);
+  };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
   $('#hofb').onclick = () => { SFX.click(); showHof(showSetup); };
-  $('#sHome').onclick = () => { location.href = HUB(); };
+  $('#sHome').onclick = () => { location.href = HUB; };
 }
 function showRules(fromSetup) {
   const sc = $('#screen'), prev = sc.hidden ? null : sc.innerHTML;
@@ -902,8 +1005,8 @@ function showRules(fromSetup) {
     <li>내 나라에 다시 오면 <b>집</b>을 지어요(3채까지). 집이 3채면 <b>랜드마크</b>(에펠탑, 경복궁…)를 세워요. 통행료가 아주 커져요.</li>
     <li>같은 색 나라는 한 <b>대륙</b>이에요. 한 대륙을 다 모으면 그 나라들 통행료가 <b>${SETX}배</b>!</li>
     <li>친구 나라에 서면 친구에게 <b>통행료</b>를 내요. <b>면제권</b>이 있으면 쓸지 말지 골라요.</li>
-    <li>처음 가 본 나라에 서면 <b>여권 도장</b>을 찍어요. 한 대륙 도장을 다 모으면 <b>${STAMP_BONUS}코인</b>! 친구 이름표를 누르면 여권을 볼 수 있어요.</li>
-    <li>누가 출발 칸을 지날 때마다 <b>세계 뉴스</b>가 바뀌어요. 올림픽이면 유럽 통행료 2배, 태풍이면 아시아 통행료 반값처럼 판이 달라져요.</li>
+    <li>처음 가 본 나라에 서면 <b>여권 도장</b>을 찍어요. 한 대륙 도장을 다 모으면 <b>${STAMP_BONUS}코인</b>! 보라색 테두리는 새 도장, 금색 테두리는 바로 보상을 받는 곳이에요. 친구 이름표를 누르면 여권을 볼 수 있어요.</li>
+    <li>가장 먼저 출발 칸을 한 바퀴 돌아오면 <b>세계 뉴스</b>가 열려요. 모두가 두 차례씩 플레이할 동안 효과가 이어져요. 뉴스가 끝난 뒤 출발 칸을 지날 때마다 <b>${NEWS_CHANCE * 100}%</b> 확률로 새 뉴스가 열려요.</li>
     <li>출발 칸을 지나가면 <b>월급 ${SALARY}코인</b>을 받아요. 처음엔 모두 ${START_MONEY}코인으로 시작해요.</li>
     <li>무인도: 더블이 나오면 바로 나가고, 아니면 세 번째 차례에 나가요.</li>
     <li>기부하기 칸에서 넣은 돈은 <b>기부함</b> 칸에 서는 사람이 모두 가져가요.</li>
@@ -925,7 +1028,7 @@ function autoNext() {
   const n = 2 + (STATS.length % 3);
   startGame(newGame(ANIMALS.slice(0, n).map(a => a[0])));
 }
-window.__wt = { get G() { return G; }, STATS, force: [], SQ, CARDS, startGame, newGame, checkMoney };
+if (AUTO) window.__wt = { get G() { return G; }, STATS, force: [], SQ, CARDS, startGame, newGame, checkMoney };
 
 buildBoard();
 layout();

@@ -1,7 +1,6 @@
 /* 무지개 사다리 — 1부터 100까지, 사다리는 올라가고 미끄럼틀은 내려가요 (2~4명) */
 'use strict';
-// 보드게임 모음(games/)에서 들어왔으면 처음 화면 버튼은 모음으로 돌아가요
-const HUB = () => { try { return sessionStorage.getItem('hub') ? '../games/' : '../'; } catch (e) { return '../'; } };
+const HUB = '../';
 
 const Q = new URLSearchParams(location.search);
 const AUTO = Q.has('auto');
@@ -142,8 +141,9 @@ function drawBoard() {
 function buildBoard() {
   drawBoard();
   $('#d1').innerHTML = $('#d2').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`).join('');
-  $('#roll').onclick = doRoll; $('#dice').onclick = doRoll;
-  $('#bHome').onclick = () => { save(); location.href = HUB(); };
+  const rollFromPlayer = () => { if (!$('#roll').disabled) doRoll(); };
+  $('#roll').onclick = rollFromPlayer; $('#dice').onclick = rollFromPlayer;
+  $('#bHome').onclick = () => { save(); location.href = HUB; };
   $('#bRules').onclick = () => showRules();
   $('#bSound').onclick = () => { SET.sound = !SET.sound; localStorage.setItem('wt-set', JSON.stringify(SET)); if (!SET.sound) try { speechSynthesis.cancel(); } catch (e) {} soundIcon(); };
   soundIcon();
@@ -210,6 +210,9 @@ function popNum(n, cls = '') {
 
 /* ---------- 고르기 창 ---------- */
 function ask(html, buttons, autoPick) {
+  if (!AUTO && G?.players[G.cur]?.ai) {
+    return wait(600).then(() => autoPick ?? buttons[0].value);
+  }
   return new Promise(res => {
     const m = $('#modal');
     m.innerHTML = `<div class="card">${html}<div class="row"></div></div>`;
@@ -233,8 +236,12 @@ const FACE = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 2: 
 const ROT = [[0, 0], [0, 0]];
 let rollResolve = null;
 function rollDice() {
-  const p = G.players[G.cur];
-  return new Promise(res => { rollResolve = res; $('#roll').disabled = false; if (AUTO) setTimeout(doRoll, 1); });
+  const computer = G.players[G.cur].ai;
+  return new Promise(res => {
+    rollResolve = res;
+    $('#roll').disabled = !!computer;
+    if (AUTO || computer) setTimeout(() => { if (rollResolve === res) doRoll(); }, AUTO ? 1 : 700);
+  });
 }
 // 주사위 두 개, 같은 숫자(더블)면 한 번 더
 async function doRoll() {
@@ -343,7 +350,7 @@ async function move(p, r) {
 
 async function turn(p) {
   setTurn(p);
-  setMsg(`${p.name} 차례! 주사위를 굴려요`);
+  setMsg(p.ai ? '컴퓨터가 주사위를 굴려요!' : `${p.name} 차례! 주사위를 굴려요`);
   if (!AUTO) say(`${p.name} 차례`);
   for (;;) {
     const r = await rollDice();
@@ -403,7 +410,7 @@ function gameOver() {
       <span class="who">${q.name}</span><span class="at">${q.pos === GOAL ? '도착!' : q.pos + '번 칸'}</span></div>`).join('')}</div>
     <div class="row"><button class="btn go" id="again">다시 하기</button><button class="btn no" id="home">처음 화면</button></div></div>`;
   $('#again').onclick = () => { SFX.click(); showSetup(); };
-  $('#home').onclick = () => { location.href = HUB(); };
+  $('#home').onclick = () => { location.href = HUB; };
   return new Promise(() => {});
 }
 
@@ -433,7 +440,7 @@ function showSetup() {
   sc.innerHTML = `<div class="panel"><button class="ib x" id="sHome"><img src="${IMG('house')}" alt=""></button>
     <h1><img src="${IMG('rainbow')}" alt=""> 무지개 사다리</h1>
     <p class="sub">1부터 100까지! 사다리는 쑥 올라가고, 미끄럼틀은 쭉 내려가요</p>
-    <div>함께 할 친구를 골라요 <small>(2~4명, 누른 순서대로 해요 · 고른 친구를 누르면 이름을 써요)</small></div>
+    <div>내 동물과 함께 할 친구를 골라요 <small>(혼자 또는 2~4명 · 고른 동물을 누르면 이름을 써요)</small></div>
     <div class="animals">${ANIMALS.map(([k, n]) => `<button class="an" data-k="${k}"><img src="${IMG(k)}" alt=""><span class="lab">${n}</span></button>`).join('')}</div>
     <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="th ${k === theme ? 'on' : ''}" data-k="${k}" style="background:${t.bg}"><img src="${IMG(t.icon)}" alt=""><span>${t.name}</span><small>${t.up} · ${t.down}</small></button>`).join('')}</div>
     <button class="opt ${exact ? 'on' : ''}" id="exact"><span class="sw"></span>100에 딱 맞춰 들어가기 <small>(넘치면 뒤로 · 더 오래 걸려요)</small></button>
@@ -446,7 +453,7 @@ function showSetup() {
       if (k >= 0) b.append(el('span', 'no', String(k + 1)));
       b.querySelector('.lab').textContent = (k >= 0 && NAMES[b.dataset.k]) || animalName(b.dataset.k);
     });
-    $('#go').disabled = picks.length < 2;
+    $('#go').disabled = picks.length === 0;
   };
   sc.querySelectorAll('.an').forEach(b => b.onclick = () => {
     ac(); const a = b.dataset.k;
@@ -456,10 +463,17 @@ function showSetup() {
   });
   $('#exact').onclick = () => { exact = !exact; localStorage.setItem('ld-exact', exact ? '1' : '0'); $('#exact').classList.toggle('on', exact); SFX.click(); };
   sc.querySelectorAll('.th').forEach(b => b.onclick = () => { theme = b.dataset.k; localStorage.setItem('ld-theme', theme); SFX.click(); say(THEMES[theme].name); sc.querySelectorAll('.th').forEach(x => x.classList.toggle('on', x === b)); useTheme(theme); drawBoard(); });
-  $('#go').onclick = () => { goFull(); SFX.up(); startGame(newGame(picks, NAMES, exact, theme)); };
+  $('#go').onclick = async () => {
+    const solo = picks.length === 1;
+    if (solo && !(await confirmSolo())) return;
+    const opponent = solo ? ANIMALS.find(([animal]) => !picks.includes(animal))[0] : null;
+    const game = newGame(solo ? [...picks, opponent] : picks, NAMES, exact, theme);
+    if (solo) Object.assign(game.players[1], { ai: true, name: '컴퓨터' });
+    goFull(); SFX.up(); startGame(game);
+  };
   if (saved) $('#cont').onclick = () => { goFull(); SFX.click(); startGame(saved); };
   $('#rl').onclick = () => showRules(true);
-  $('#sHome').onclick = () => { location.href = HUB(); };
+  $('#sHome').onclick = () => { location.href = HUB; };
   refresh();
 }
 function showRules(fromSetup) {

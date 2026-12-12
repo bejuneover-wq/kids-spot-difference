@@ -1,0 +1,30 @@
+.solo-dialog {
+  width: min(92vw, 390px);
+  box-sizing: border-box;
+  padding: 20px 22px 24px;
+  border: 3px solid #fff;
+  border-radius: 27px;
+  background: #fff1f5;
+  color: #432940;
+  box-shadow: 0 13px 40px #40263f57;
+  text-align: center;
+  font: 18px Jua, system-ui, sans-serif;
+}
+.solo-dialog::backdrop { background: #41264088; }
+.solo-dialog img { width: 62px; }
+.solo-dialog h2 { margin: 4px 0; font-size: clamp(23px, 6vw, 29px); font-weight: 400; }
+.solo-dialog p { margin: 5px 0 16px; }
+.solo-dialog form { display: flex; justify-content: center; gap: 9px; }
+.solo-dialog button {
+  appearance: none;
+  min-width: 94px;
+  min-height: 46px;
+  border: 1px solid #c695b2;
+  border-radius: 14px;
+  color: #432940;
+  background: white;
+  cursor: pointer;
+  font: inherit;
+}
+.solo-dialog button[value="yes"] { background: #a62b5e; color: white; border-color: #a62b5e; }
+.solo-dialog button:focus-visible { outline: 3px solid #804168; outline-offset: 2px; }

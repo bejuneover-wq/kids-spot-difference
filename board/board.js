@@ -73,14 +73,19 @@ const flag = k => `<svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="no
 /* ---------- 판 32칸 (9×9): 출발에서 왼쪽으로, 시계 방향 ---------- */
 // 대륙 묶음: 같은 색 나라를 모두 가지면 통행료 2배
 const SETS = {
-  a1: { name: '아시아 ①', col: '#ff8fab' }, af: { name: '아프리카', col: '#ffb347' }, e1: { name: '유럽 ①', col: '#5ec8f2' }, e2: { name: '유럽 ②', col: '#5b7cff' },
-  am1: { name: '아메리카 ①', col: '#7bd389' }, am2: { name: '아메리카 ②', col: '#2ec4b6' }, oc: { name: '오세아니아', col: '#c39bff' }, a2: { name: '아시아 ②', col: '#ff5d5d' },
+  a1: { name: '아시아 ①', col: '#ff8fab' },
+  a2: { name: '아시아 ②', col: '#ef7864' },
+  a3: { name: '아시아 ③', col: '#f4d25c' },
+  af: { name: '아프리카', col: '#ffb347' },
+  e1: { name: '유럽 ①', col: '#5ec8f2' }, e2: { name: '유럽 ②', col: '#5b7cff' },
+  oc: { name: '오세아니아', col: '#c39bff' },
+  am1: { name: '아메리카 ①', col: '#7bd389' }, am2: { name: '아메리카 ②', col: '#2ec4b6' },
 };
 const C = (name, cap, price, fl, sym, set, lm) => ({ type: 'city', name, cap, price, flag: fl, sym, set, lm });
 const CARD = () => ({ type: 'card', name: '깜짝 카드', img: 'wrapped_gift' });
 // 이전 칸 번호는 이어 하기와 나라별 건설 비용에 쓰여요.
 const LEGACY_SQUARES = [
-  { type: 'start', name: '출발', img: 'world_map', sub: `월급 +${SALARY}` },
+  { type: 'start', name: '출발', img: 'world_map', sub: `월급 +${SALARY} · 이벤트` },
   C('태국', '방콕', 4, 'th', 'elephant', 'a1', '방콕 왕궁'), C('베트남', '하노이', 4, 'vn', 'bowl_with_spoon', 'a1', '하롱베이 배'), CARD(),
   C('인도네시아', '자카르타', 5, 'id', 'coconut', 'a1', '보로부두르 사원'), C('인도', '뉴델리', 5, 'in', 'tiger', 'a1', '타지마할'),
   C('이집트', '카이로', 6, 'eg', 'sun', 'af', '피라미드'), C('모로코', '라바트', 6, 'ma', 'tangerine', 'af', '하산 탑'),
@@ -97,13 +102,26 @@ const LEGACY_SQUARES = [
   { type: 'donate', name: '기부하기', img: 'red_heart', sub: `${DONATE}코인 넣기` },
   C('중국', '베이징', 13, 'cn', 'chopsticks', 'a2', '만리장성'), C('일본', '도쿄', 13, 'jp', 'cherry_blossom', 'a2', '후지산'), C('대한민국', '서울', 14, 'kr', 'kite', 'a2', '경복궁'),
 ].map((s, i) => ({ ...s, oldIndex: i }));
-const continentOrder = Object.keys(SETS);
-const routeCities = LEGACY_SQUARES.filter(s => s.type === 'city')
-  .sort((a, b) => continentOrder.indexOf(a.set) - continentOrder.indexOf(b.set));
-const SQ = LEGACY_SQUARES.map(s => s.type === 'city' ? routeCities.shift() : s);
-const NEW_INDEX = LEGACY_SQUARES.map(s => SQ.indexOf(s));
-SQ.forEach((s, i) => {
-  s.i = i;
+const previousSetOrder = ['a1', 'af', 'e1', 'e2', 'am1', 'am2', 'oc', 'a2'];
+const previousCities = LEGACY_SQUARES.filter(s => s.type === 'city')
+  .sort((a, b) => previousSetOrder.indexOf(a.set) - previousSetOrder.indexOf(b.set));
+const previousRoute = LEGACY_SQUARES.map(s => s.type === 'city' ? previousCities.shift() : s);
+const ROUTE_VERSION = 3;
+const route = [
+  0, 2, 29, 3, 1, 4, 5, null,
+  8, 6, 7, 9, 20, 11, 13, 12,
+  16, 27, 25, 23, 19, 18, 21, 22,
+  24, 15, 14, null, 17, 28, 30, 31,
+];
+const SQ = route.map((oldIndex, i) => oldIndex == null ? { ...CARD(), i } : { ...LEGACY_SQUARES[oldIndex], i });
+for (const s of SQ) {
+  if ([30, 31].includes(s.oldIndex)) s.set = 'a1';
+  else if ([2, 29].includes(s.oldIndex)) s.set = 'a3';
+  else if (s.set === 'a1') s.set = 'a2';
+  if (s.oldIndex === 29) s.price = 6;
+}
+const currentByOldIndex = new Map(SQ.filter(s => s.oldIndex != null).map(s => [s.oldIndex, s.i]));
+SQ.forEach(s => {
   if (s.type === 'city') { s.build = BUILD[Math.floor(s.oldIndex / 8)]; s.lmCost = s.build * LMK; s.tolls = TOLLK.map(k => Math.max(1, Math.round(s.price * k))); }
 });
 const CITIES = SQ.filter(s => s.type === 'city');
@@ -134,6 +152,7 @@ const SFX = {
   build: () => [392, 523, 659].forEach((f, k) => tone(f, 0.12, 'square', 0.06, k * 0.08)),
   bad: () => [392, 330, 262].forEach((f, k) => tone(f, 0.2, 'sawtooth', 0.05, k * 0.14)),
   stamp: () => { tone(90, 0.22, 'square', 0.18); tone(140, 0.12, 'sine', 0.14, 0.02); tone(1600, 0.05, 'triangle', 0.05, 0.04); },
+  hint: () => { tone(660, 0.11, 'sine', 0.1); tone(1047, 0.18, 'sine', 0.09, 0.08); },
   win: () => [523, 659, 784, 659, 784, 1047].forEach((f, k) => tone(f, 0.18, 'triangle', 0.1, k * 0.11)),
   card: () => tone(400, 0.35, 'sine', 0.1, 0, 1200),
   whoosh: () => tone(300, 0.5, 'sine', 0.08, 0, 900),
@@ -154,23 +173,54 @@ const animalName = a => ANIMALS.find(x => x[0] === a)[1];
 const newGame = (picks, names = {}) => ({
   players: picks.map((a, k) => ({ idx: k, animal: a, name: (names[a] || '').trim() || animalName(a), color: PCOL[k], money: START_MONEY, pos: 0, island: 0, pass: 0, bankrupt: false, stamps: [], setStamp: [], tollIn: 0, lm: 0 })),
   own: SQ.map(() => null), lvl: SQ.map(() => 0), fund: 0, deck: [], cur: 0, dbl: 0, turns: 0, over: false, bankIn: 0, bankOut: 0, fest: null,
-  earn: SQ.map(() => 0), routeVersion: 1, news: null, newsExpires: null, firstLapDone: false,
+  earn: SQ.map(() => 0), routeVersion: ROUTE_VERSION, news: null, newsExpires: null, firstLapDone: false, startDeck: [],
 });
 const save = () => { if (!NOSAVE && G && !G.over) try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const loadSaved = () => { if (NOSAVE) return null; try { const g = JSON.parse(localStorage.getItem(SAVE) || 'null'); return g && !g.over && g.players ? g : null; } catch (e) { return null; } };
 function updateSavedRoute(g) {
-  if (g.routeVersion === 1) return;
+  if (g.routeVersion === ROUTE_VERSION) return;
+  const splitOnly = g.routeVersion === 2;
+  if (!splitOnly) remapSavedBoard(g);
   for (const p of g.players) {
-    p.pos = NEW_INDEX[p.pos];
-    p.stamps = (p.stamps || []).map(i => NEW_INDEX[i]);
+    p.stamps ??= [];
+    p.setStamp ??= [];
+    const paidOldAsia = splitOnly && p.setStamp.includes('a2');
+    for (const key of Object.keys(SETS)) {
+      if (p.setStamp.includes(key) || !CITIES.filter(s => s.set === key).every(s => p.stamps.includes(s.i))) continue;
+      p.setStamp.push(key);
+      // 이미 보상받은 지역에 포함됐던 중국·베트남 도장은 다시 지급하지 않아요.
+      if (!p.bankrupt && !(paidOldAsia && key === 'a3')) {
+        p.money += STAMP_BONUS;
+        g.bankOut = (g.bankOut || 0) + STAMP_BONUS;
+      }
+    }
   }
-  g.own = SQ.map(s => g.own[s.oldIndex]);
-  g.lvl = SQ.map(s => g.lvl[s.oldIndex]);
-  g.earn = SQ.map(s => g.earn?.[s.oldIndex] || 0);
-  g.fest = g.fest == null ? null : NEW_INDEX[g.fest];
-  g.firstLapDone = g.news != null;
-  g.newsExpires = g.news == null ? null : g.turns + g.players.filter(p => !p.bankrupt).length * NEWS_ROUNDS;
-  g.routeVersion = 1;
+  g.routeVersion = ROUTE_VERSION;
+}
+function remapSavedBoard(g) {
+  const from = g.routeVersion === 1 ? previousRoute : LEGACY_SQUARES;
+  const fromByOldIndex = new Map(from.map((s, i) => [s.oldIndex, i]));
+  const remap = i => currentByOldIndex.get(from[i]?.oldIndex);
+  const relocate = { 10: 12, 26: 20 };
+  for (const p of g.players) {
+    p.pos = remap(p.pos) ?? relocate[from[p.pos]?.oldIndex] ?? 0;
+    p.stamps = (p.stamps || []).map(remap).filter(i => i != null);
+    p.setStamp = (p.setStamp || []).map(set => set === 'a1' ? 'a2' : set === 'a2' ? 'a1' : set);
+  }
+  for (const oldIndex of [10, 26]) {
+    const i = fromByOldIndex.get(oldIndex), owner = g.players[g.own[i]];
+    if (!owner || owner.bankrupt) continue;
+    const level = g.lvl[i] || 0, build = BUILD[Math.floor(oldIndex / 8)];
+    const refund = LEGACY_SQUARES[oldIndex].price + build * (Math.min(3, level) + (level >= 4 ? LMK : 0));
+    owner.money += refund;
+    g.bankOut = (g.bankOut || 0) + refund;
+  }
+  g.own = SQ.map(s => g.own[fromByOldIndex.get(s.oldIndex)] ?? null);
+  g.lvl = SQ.map(s => g.lvl[fromByOldIndex.get(s.oldIndex)] || 0);
+  g.earn = SQ.map(s => g.earn?.[fromByOldIndex.get(s.oldIndex)] || 0);
+  g.fest = g.fest == null ? null : remap(g.fest) ?? null;
+  g.firstLapDone ??= g.news != null;
+  if (g.news != null) g.newsExpires ??= g.turns + g.players.filter(p => !p.bankrupt).length * NEWS_ROUNDS;
 }
 const owned = p => CITIES.filter(s => G.own[s.i] === p.idx);
 const invested = s => s.price + s.build * Math.min(G.lvl[s.i], 3) + (G.lvl[s.i] >= 4 ? s.lmCost : 0);
@@ -181,9 +231,9 @@ const NEWS_CHANCE = 0.2;
 const NEWS = [
   { img: 'sports_medal', s: '올림픽', t: '올림픽이 열려요!', d: '유럽 나라 통행료 2배', sets: ['e1', 'e2'], k: 2 },
   { img: 'soccer_ball', s: '월드컵', t: '월드컵이 열려요!', d: '아메리카 나라 통행료 2배', sets: ['am1', 'am2'], k: 2 },
-  { img: 'cherry_blossom', s: '벚꽃 축제', t: '벚꽃 축제!', d: '아시아 ② 나라 통행료 2배', sets: ['a2'], k: 2 },
+  { img: 'cherry_blossom', s: '벚꽃 축제', t: '벚꽃 축제!', d: '아시아 ① 나라 통행료 2배', sets: ['a1'], k: 2 },
   { img: 'giraffe', s: '사파리 여행 철', t: '사파리 여행 철!', d: '아프리카·오세아니아 통행료 2배', sets: ['af', 'oc'], k: 2 },
-  { img: 'umbrella', s: '태풍', t: '태풍이 왔어요', d: '아시아 나라 통행료 반값', sets: ['a1', 'a2'], k: 0.5 },
+  { img: 'umbrella', s: '태풍', t: '태풍이 왔어요', d: '아시아 나라 통행료 반값', sets: ['a1', 'a2', 'a3'], k: 0.5 },
   { img: 'snowflake', s: '눈보라', t: '눈보라가 쳐요', d: '유럽 나라 통행료 반값', sets: ['e1', 'e2'], k: 0.5 },
   { img: 'balloon', t: '여행 붐!', d: '출발 칸을 지나면 월급 2배', pay: 2 },
   { img: 'hammer', t: '집 짓기 할인!', d: '집과 랜드마크 값 반값', build: 0.5 },
@@ -202,7 +252,8 @@ function tollInfo(s, news = newsNow()) {
 const tollOf = s => tollInfo(s).toll;
 const lvlTxt = L => (L >= 4 ? '랜드마크' : L ? `집 ${L}채` : '땅만');
 const unown = i => { G.own[i] = null; G.lvl[i] = 0; if (G.fest === i) G.fest = null; };
-const sellVal = s => Math.max(1, Math.floor(invested(s) / 2));
+const SELL_PERCENT = 65;
+const sellVal = s => Math.max(1, Math.ceil(invested(s) * SELL_PERCENT / 100));
 const assets = p => p.money + owned(p).reduce((t, s) => t + invested(s), 0);
 
 /* ---------- 화면 크기 ---------- */
@@ -224,7 +275,8 @@ function buildBoard() {
     d.style.gridRow = r + 1; d.style.gridColumn = c + 1;
     if (s.type === 'city') {
       d.style.setProperty('--band', SETS[s.set].col);
-      d.innerHTML = `<div class="band"></div>${flag(s.flag)}<div class="nm${s.name.length >= 5 ? ' long' : ''}">${s.name}</div><div class="pr">${coin()}${s.price}</div>`;
+      d.innerHTML = `<div class="band"></div>${flag(s.flag)}<div class="nm${s.name.length >= 5 ? ' long' : ''}">${s.name}</div>
+        <div class="pr" title="가격 ${s.price}코인">${coin()}<span class="note banknote-stack" aria-hidden="true"></span><span class="pr-amount">${s.price}</span></div>`;
     } else {
       d.classList.add('sp'); if (s.i % 8 === 0) d.classList.add('corner');
       d.innerHTML = `<img src="${IMG(s.img)}" alt=""><div class="nm">${s.name}</div>${s.sub != null ? `<div class="sub">${s.sub}</div>` : ''}`;
@@ -248,6 +300,9 @@ const soundIcon = () => { $('#bSound').innerHTML = SET.sound ? '소리 켬' : '�
 function renderSquares() {
   for (const s of CITIES) {
     const o = G.own[s.i], d = s.el, band = d.querySelector('.band');
+    const price = d.querySelector('.pr'), sold = o != null, amount = sold ? tollOf(s) : s.price;
+    price.querySelector('.pr-amount').textContent = amount;
+    price.title = `${sold ? '통행료' : '가격'} ${amount}코인`;
     d.classList.toggle('owned', o != null);
     d.querySelectorAll('.ow,.x2,.fest').forEach(e => e.remove());
     if (o == null) { band.innerHTML = ''; continue; }
@@ -401,7 +456,7 @@ async function bankrupt(p) {
   if (!v) return gameOver(p);
   setMsg(`${p.name} 없이 계속해요!`, true); await wait(900);
 }
-// 돈이 모자라면 나라를 은행에 반값에 판다. 다 팔아도 모자라면 false(파산)
+// 나라를 은행에 팔거나 바로 파산을 선택할 수 있어요.
 async function raise(p, amt) {
   const total = p.money + owned(p).reduce((t, s) => t + sellVal(s), 0);
   if (total < amt) {
@@ -411,10 +466,14 @@ async function raise(p, amt) {
   }
   while (p.money < amt) {
     const list = owned(p);
-    say(`돈이 모자라요. 팔 나라를 골라요`);
-    const v = await ask(`<h2>돈이 모자라요!</h2><p><b>${amt}</b>코인을 내야 하는데 <b>${p.money}</b>코인밖에 없어요.<br>은행에 팔 나라를 골라요 <small>(산 돈의 반을 받아요)</small></p>`,
-      list.map(s => ({ label: `${flag(s.flag)}<span>${s.name}</span><b>+${sellVal(s)}</b>`, value: s.i, cls: 'sell' })),
-      bs => bs.reduce((a, b) => (sellVal(SQ[a.value]) <= sellVal(SQ[b.value]) ? a : b)).value, !!p.ai);
+    say('돈이 모자라요. 팔 나라를 고르거나 파산할 수 있어요.');
+    const v = await ask(`<h2>돈이 모자라요!</h2><p><b>${amt}</b>코인을 내야 하는데 <b>${p.money}</b>코인밖에 없어요.<br>
+      은행에 팔 나라를 골라요. <small>나라와 건물 정가 합계의 ${SELL_PERCENT}%를 받아요. 소수점은 올려요.</small></p>
+      <p><small>파산하면 남은 나라를 은행에 돌려주고 이번 판에서 나가요.</small></p>`,
+      [...list.map(s => ({ label: `${flag(s.flag)}<span>${s.name}</span><b>+${sellVal(s)}</b>`, value: s.i, cls: 'sell' })),
+        { label: '파산하기', value: null, cls: 'no' }],
+      () => list.reduce((a, b) => (sellVal(a) <= sellVal(b) ? a : b)).i, !!p.ai);
+    if (v === null) return false;
     const s = SQ[v], val = sellVal(s);
     unown(v);
     setMsg(`${jo(s.name, '을', '를')} 은행에 팔고 ${val}코인을 받았어요`);
@@ -465,7 +524,7 @@ function rollDice() {
 }
 async function doRoll() {
   if (!rollResolve) return;
-  const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac(); hideRisk(); hidePassportGuide();
+  const res = rollResolve; rollResolve = null; $('#roll').disabled = true; ac(); clearRiskHighlight();
   if (!$('#modal').hidden) { $('#modal').hidden = true; $('#modal').innerHTML = ''; } // 나라 정보 창이 열려 있으면 닫기
   const forcedRoll = AUTO ? window.__wt?.force?.shift() : null;
   const v = forcedRoll || [1 + rnd(6), 1 + rnd(6)];
@@ -511,19 +570,30 @@ function peek(s) {
 /* ---------- 이동 ---------- */
 async function move(p, n) {
   const dir = n > 0 ? 1 : -1;
-  for (let k = 0; k < Math.abs(n); k++) {
-    const from = p.pos; p.pos = (p.pos + dir + NSQ) % NSQ;
-    await hop(p, from, p.pos); SFX.step();
-    if (dir > 0 && p.pos === 0) await salary(p);
+  for (let step = 1; step <= Math.abs(n); step++) {
+    const to = (p.pos + dir + NSQ) % NSQ;
+    await hop(p, p.pos, to);
+    p.pos = to;
+    SFX.step();
+    if (to === 0) {
+      const stopped = step === Math.abs(n);
+      if (dir > 0) await crossStart(p, stopped);
+      else if (stopped) await startEvent(p);
+    }
   }
   flash(SQ[p.pos]); SFX.land();
 }
-async function salary(p) {
+async function paySalary(p, message = '출발 칸에서 월급') {
   const m = salaryNow();
-  setMsg(`출발을 지나서 월급 ${m}코인!${m > SALARY ? ' (여행 붐 2배)' : ''}`, true); await transfer(null, p, m);
-  const trigger = !G.firstLapDone || (!newsNow() && Math.random() < NEWS_CHANCE);
+  setMsg(`${message} ${m}코인!${m > SALARY ? ' (여행 붐 2배)' : ''}`, true);
+  await transfer(null, p, m);
+}
+async function crossStart(p, stopped) {
+  const first = !G.firstLapDone;
+  await paySalary(p);
   G.firstLapDone = true;
-  if (trigger) await newNews();
+  if (first || stopped) await startEvent(p);
+  if (first || (!newsNow() && Math.random() < NEWS_CHANCE)) await newNews();
 }
 async function newNews() {
   G.news = rnd(NEWS.length);
@@ -537,15 +607,25 @@ function renderNews() {
   e.innerHTML = n ? `<img src="${IMG(n.img)}" alt=""><span><b>${n.t}</b> ${n.d} · ${G.newsExpires - G.turns}차례</span>` : '';
 }
 async function flyTo(p, to, passStart = true) {
-  const from = p.pos; await flyAnim(p, from, to); p.pos = to; flash(SQ[to]);
-  if (passStart && to < from) await salary(p);
+  if (passStart && to < p.pos) {
+    await flyTo(p, 0, false);
+    await crossStart(p, to === 0);
+  }
+  if (p.pos === to) return;
+  await flyAnim(p, p.pos, to);
+  p.pos = to;
+  flash(SQ[to]);
 }
 
 /* ---------- 칸에 도착 ---------- */
 async function land(p) {
   const s = SQ[p.pos];
   if (s.type === 'city') { await stamp(p, s); if (G.over) return; return cityFlow(p, s); }
-  if (s.type === 'card') return cardFlow(p);
+  if (s.type === 'card') {
+    setMsg('깜짝 카드 칸에 도착했어요!');
+    await wait(350);
+    return cardFlow(p);
+  }
   if (s.type === 'island') { p.island = 3; render(); SFX.bad(); setMsg('무인도에 도착! 더블이 나오면 나갈 수 있어요', true); return wait(1600); }
   if (s.type === 'fund') {
     if (G.fund > 0) { setMsg(`기부함에 모인 ${G.fund}코인을 모두 받아요!`, true); SFX.win(); await wait(600); return transfer('fund', p, G.fund); }
@@ -553,7 +633,6 @@ async function land(p) {
   }
   if (s.type === 'donate') { setMsg(`기부하기! 기부함에 ${DONATE}코인을 넣어요`, true); await wait(900); return pay(p, 'fund', DONATE); }
   if (s.type === 'plane') return planeFlow(p);
-  setMsg('출발 칸이에요!'); return wait(600);
 }
 
 /* ---------- 여권 도장: 처음 가 본 나라마다 쾅! 대륙 하나를 다 모으면 10코인 ---------- */
@@ -578,15 +657,18 @@ function addLife(name, country) {
 }
 const STAMP_BONUS = 10;
 const missingStamps = (p, s) => s.mates.filter(t => !p.stamps.includes(t.i)).length;
+const completesPassport = (p, s) => s.type === 'city' && !p.stamps.includes(s.i)
+  && !p.setStamp.includes(s.set) && missingStamps(p, s) === 1;
 const stampHTML = (s, cls = '') => `<span class="stamp ${cls}" data-i="${s.i}" style="--sc:${SETS[s.set].col};--rot:${(s.i * 37) % 30 - 15}deg"><img src="${IMG(s.sym)}" alt=""><small>${s.name}</small></span>`;
 async function stamp(p, s) {
   if (p.stamps.includes(s.i)) return;
+  const complete = completesPassport(p, s);
   p.stamps.push(s.i); flash(s);
   const first = addLife(p.name, s.name);
   setMsg(`<img src="${IMG('notebook_with_decorative_cover')}" alt="" style="height:1.2em;vertical-align:-.25em"> 여권 도장 쾅! ${s.name} (${p.stamps.length}/${CITIES.length})${first ? ' <small>평생 첫 도장!</small>' : ''}`);
   // 게임 중엔 짧게만 알려요. 큰 도장은 여권에서 도장을 누를 때만 보여요
   SFX.stamp(); render(); await wait(500);
-  if (!p.setStamp.includes(s.set) && missingStamps(p, s) === 0) {
+  if (complete) {
     p.setStamp.push(s.set); SFX.win();
     setMsg(`${SETS[s.set].name} 여권 완성! 여행 상 <b>${STAMP_BONUS}코인</b>`, true);
     await transfer(null, p, STAMP_BONUS);
@@ -648,16 +730,19 @@ async function cityFlow(p, s) {
   if (o === p.idx) {
     const L = G.lvl[s.i];
     if (L >= 4) { setMsg(`${s.name}에는 ${jo(s.lm, '이', '가')} 우뚝 서 있어요!`, true); return wait(1300); }
-    const lmk = L === 3, cost = buildCost(lmk ? s.lmCost : s.build), can = p.money >= cost;
+    const lmk = L === 3, discount = lmk ? 0 : p.buildDiscount || 0;
+    const cost = Math.max(0, buildCost(lmk ? s.lmCost : s.build) - discount), can = p.money >= cost;
     say(lmk ? `내 나라 ${s.name}! 랜드마크 ${jo(s.lm, '을', '를')} 세울까요? ${cost}코인이에요` : `내 나라 ${s.name}! 집을 지을까요? ${cost}코인이에요`);
     const v = await ask(`<div class="head">${flagW(s)}${lmk ? `<img src="${IMG('crown')}" alt="">` : ''}<h2>내 나라 ${s.name}!</h2></div>
       <p>${lmk ? `집이 3채 다 있어요! 랜드마크 <b style="color:#e8336d">${s.lm}</b>을(를) 세우면` : '집을 지으면'} 통행료가 <b>${s.tolls[L]}</b> → <b style="color:#e8336d">${s.tolls[L + 1]}</b>코인이 돼요</p>
       ${tollRow(s, L + 1)}
+      ${discount ? `<p>건축 쿠폰 · ${discount}코인 할인</p>` : ''}
       ${can ? mathHTML(p.money, cost, lmk ? '랜드마크 값' : '집 값') : `<p class="warn">돈이 모자라서 ${lmk ? '랜드마크를 못 세워요' : '집을 못 지어요'}</p>`}`,
       can ? [{ label: `${lmk ? '랜드마크 세우기' : '집 짓기'} ${coin()}${cost}`, value: 1, cls: 'go' }, { label: '다음에', value: 0, cls: 'no' }] : [{ label: '알겠어요', value: 0, cls: 'no' }],
       bs => (bs.length > 1 && Math.random() < 0.85 ? 1 : 0));
     if (!v) return;
     await transfer(p, null, cost);
+    if (discount) p.buildDiscount = 0;
     G.lvl[s.i]++; render(); SFX.build();
     if (lmk) p.lm = (p.lm || 0) + 1;
     if (lmk) { SFX.win(); setMsg(`${s.name}에 ${jo(s.lm, '이', '가')} 생겼어요! 이제 통행료는 ${s.tolls[4]}코인`, true); return wait(1900); }
@@ -688,29 +773,139 @@ async function cityFlow(p, s) {
 
 /* ---------- 깜짝 카드 ---------- */
 const others = p => G.players.filter(q => q !== p && !q.bankrupt);
+const grantPass = p => { p.pass = (p.pass || 0) + 1; render(); };
+const grantBuildDiscount = p => {
+  p.buildDiscount = Math.max(p.buildDiscount || 0, 2);
+  setMsg('건축 쿠폰! 다음에 집을 지을 때 2코인 할인을 받아요.', true);
+  return wait(900);
+};
+async function freeHouse(p) {
+  const eligible = i => G.own[i] === p.idx && G.lvl[i] < 3;
+  if (!CITIES.some(s => eligible(s.i))) {
+    setMsg('집을 더 지을 수 있는 내 나라가 없어요. 대신 3코인을 받아요!', true);
+    return transfer(null, p, 3);
+  }
+  setMsg('무료로 집 한 채를 지을 내 나라를 골라요!', true);
+  const i = await pickSquare(eligible, k => setDone(SQ[k]));
+  G.lvl[i]++;
+  render(); SFX.build();
+  setMsg(`${SQ[i].name}에 집을 한 채 지었어요!`, true);
+  await wait(950);
+}
+async function chooseTravelGift(p) {
+  const pass = await ask('<h2>여행 선물을 골라요!</h2>', [
+    { label: '3코인 받기', value: false, cls: 'go' },
+    { label: '통행료 면제권 받기', value: true, cls: 'go' },
+  ], () => p.money >= 15 && !p.pass);
+  if (pass) grantPass(p);
+  else await transfer(null, p, 3);
+}
+const START_EVENTS = [
+  { t: '여행 장려금', d: '은행에서 3코인을 받아요.', img: 'money_bag', f: p => transfer(null, p, 3) },
+  { t: '건축 쿠폰', d: '다음에 집을 지을 때 2코인 할인! 쿠폰은 한 장까지 보관해요.', img: 'hammer', f: grantBuildDiscount },
+  { t: '출발 선물', d: '3코인과 통행료 면제권 중 하나를 골라요.', img: 'wrapped_gift', f: chooseTravelGift },
+  { t: '무료로 집 한 채!', d: '원하는 내 나라에 집을 한 채 지어요. 집을 지을 곳이 없으면 3코인을 받아요.', img: 'house', f: freeHouse },
+  { t: '여권 도장 상', d: '이번 판에 모은 도장 수만큼, 최대 5코인을 받아요. 도장이 없어도 1코인을 받아요.', img: 'notebook_with_decorative_cover', f: p => transfer(null, p, Math.min(5, Math.max(1, p.stamps.length))) },
+  { t: '여행자 면제권', d: '통행료 면제권을 한 장 받아요.', img: 'sparkles', f: grantPass },
+];
+async function startEvent(p) {
+  if (!G.startDeck?.length) G.startDeck = shuffle(START_EVENTS.map((_, i) => i));
+  return resolveEvent(p, START_EVENTS[G.startDeck.pop()], '출발 이벤트');
+}
+function nextCity(p, qualifies) {
+  for (let steps = 1; steps < NSQ; steps++) {
+    const s = SQ[(p.pos + steps) % NSQ];
+    if (s.type === 'city' && qualifies(s)) return { s, steps };
+  }
+}
+async function visitNext(p, qualifies) {
+  const next = nextCity(p, qualifies);
+  if (next) {
+    await flyTo(p, next.s.i);
+    return land(p);
+  }
+  setMsg('조건에 맞는 나라가 없어요. 대신 여행비 2코인을 받아요!', true);
+  await transfer(null, p, 2);
+}
+async function choosePassportTrip(p, html) {
+  const next = nextCity(p, s => !p.stamps.includes(s.i));
+  if (!next) {
+    await ask(`${html}<p>모든 나라에 다녀왔어요! 대신 여행비 2코인을 받아요.</p>`,
+      [{ label: '좋아요!', value: true, cls: 'go' }]);
+    return transfer(null, p, 2);
+  }
+  const { s, steps } = next, skipFee = 2;
+  const canSkip = p.money >= skipFee;
+  const owner = G.own[s.i];
+  const toll = owner != null && owner !== p.idx ? tollOf(s) : 0;
+  say(`가장 가까운 미방문 지역은 ${s.name}, 앞으로 ${steps}칸이에요. 갈까요?`);
+  const go = await ask(`${html}<p>목적지 <b>${s.name}</b> · 앞으로 ${steps}칸</p>
+    ${toll ? `<p>현재 통행료 <b>${toll}코인</b></p>` : ''}
+    ${canSkip ? '' : '<p>2코인이 없어서 이동을 건너뛸 수 없어요.</p>'}`, [
+    { label: `${s.name} 가기`, value: true, cls: 'go' },
+    { label: '2코인 내고 건너뛰기', value: false, cls: 'no', disabled: !canSkip },
+  ], () => !canSkip || p.pass > 0 || toll <= skipFee + (completesPassport(p, s) ? STAMP_BONUS : 0));
+  if (!go) {
+    setMsg('여행을 건너뛰고 2코인을 냈어요.', true);
+    return transfer(p, null, skipFee);
+  }
+  await flyTo(p, s.i);
+  return land(p);
+}
+async function visitOwnCountry(p) {
+  if (!owned(p).length) {
+    setMsg('아직 내 나라가 없어요. 대신 여행비 2코인을 받아요!', true);
+    return transfer(null, p, 2);
+  }
+  setMsg('가고 싶은 내 나라를 골라요!', true);
+  const i = await pickSquare(k => G.own[k] === p.idx);
+  await flyTo(p, i);
+  return land(p);
+}
 const CARDS = [
   { t: '용돈을 받았어요!', d: '은행에서 5코인을 받아요', img: 'money_bag', f: p => transfer(null, p, 5) },
   { t: '생일 축하해요!', d: '친구들이 2코인씩 선물해요', img: 'birthday_cake', f: async p => { for (const q of others(p)) await pay(q, p, 2); } },
   { t: '맛있는 거 한턱!', d: '친구들에게 1코인씩 줘요', img: 'pizza', f: async p => { for (const q of others(p)) await pay(p, q, 1); } },
   { t: '감기에 걸렸어요', d: '약값 3코인을 은행에 내요', img: 'scarf', f: p => pay(p, null, 3) },
-  { t: '출발 칸으로!', d: '출발 칸으로 날아가서 월급을 받아요', img: 'world_map', f: async p => { await flyTo(p, 0); } },
+  { t: '출발 칸으로 가요!', d: '출발 칸에서 월급을 받고 출발 이벤트를 열어요.', img: 'world_map', f: p => flyTo(p, 0) },
   { t: '풍선 타러 가요!', d: '풍선 여행 칸으로 날아가요', img: 'balloon', f: async p => { await flyTo(p, PLANE); await land(p); } },
   { t: '배가 떠내려가요', d: '무인도로 가요 (월급은 없어요)', img: 'sailboat', f: async p => { await flyTo(p, ISL, false); p.island = 3; render(); await wait(800); } },
   { t: '뒤로 세 칸!', d: '뒤로 3칸 가요', img: 'snail', f: async p => { await move(p, -3); await land(p); } },
-  { t: '통행료 면제권', d: '면제권 1장을 받아요. 친구 나라에서 통행료를 낼 때 쓸지 골라요', img: 'sparkles', f: async p => { p.pass = (+p.pass || 0) + 1; render(); } },
+  { t: '통행료 면제권', d: '면제권 1장을 받아요. 친구 나라에서 통행료를 낼 때 쓸지 골라요', img: 'sparkles', f: grantPass },
   { t: '축제를 열어요!', d: '내 나라 하나를 골라요. 그 나라 통행료가 2배가 돼요', img: 'confetti_ball', f: p => festival(p) },
-  { t: '수도 퀴즈!', d: '맞히면 5코인을 받아요', img: 'light_bulb', f: p => quiz(p) },
+  { t: '국기 퀴즈!', d: '국기를 보고 나라를 맞히면 5코인을 받아요.', img: 'world_map', f: p => quiz(p, 'flag') },
   { t: '수도 퀴즈!', d: '맞히면 5코인을 받아요', img: 'light_bulb', f: p => quiz(p) },
   { t: '착한 기부', d: '기부함에 3코인을 넣어요', img: 'red_heart', f: p => pay(p, 'fund', 3) },
   { t: '집 고치는 날', d: '내 집 1채마다 1코인 (랜드마크는 2코인)', img: 'hammer', f: p => { const n = owned(p).reduce((t, s) => t + Math.min(G.lvl[s.i], 3) + (G.lvl[s.i] >= 4 ? 2 : 0), 0); return n ? pay(p, null, n) : (setMsg('고칠 집이 없어요! 휴~', true), wait(1200)); } },
   { t: '복권 당첨!', d: '은행에서 8코인을 받아요', img: 'party_popper', f: p => transfer(null, p, 8) },
+  { t: '여권 도장 상', d: '이번 판 도장 하나마다 1코인씩, 최대 5코인을 받아요.', img: 'notebook_with_decorative_cover', f: p => transfer(null, p, Math.min(5, p.stamps.length)) },
+  { t: '임대 수입', d: '내 나라 하나마다 1코인씩, 최대 5코인을 받아요.', img: 'coin', f: p => transfer(null, p, Math.min(5, owned(p).length)) },
+  { t: '무료로 집 한 채!', d: '집을 더 지을 수 있는 내 나라를 골라요. 지을 곳이 없으면 3코인을 받아요.', img: 'house', f: freeHouse },
+  { t: '건축 쿠폰', d: '다음에 집을 지을 때 2코인 할인! 쿠폰은 한 장까지 보관해요.', img: 'hammer', f: grantBuildDiscount },
+  { t: '여행 선물을 골라요!', d: '3코인과 통행료 면제권 중 하나를 골라요.', img: 'wrapped_gift', f: chooseTravelGift },
+  { t: '지름길 발견!', d: '앞으로 두 칸 가고 도착한 칸의 효과를 받아요.', img: 'rocket', f: async p => { await move(p, 2); await land(p); } },
+  { t: '새 도장 찾아가기', d: '가장 가까운 방문하지 않은 지역으로 갑니다. 원치 않으시면 2코인을 내세요.', img: 'notebook_with_decorative_cover', choose: choosePassportTrip },
+  { t: '빈 땅 찾아가기', d: '앞에 있는 첫 빈 땅으로 가요. 빈 땅이 없다면 2코인을 받아요.', img: 'world_map', f: p => visitNext(p, s => G.own[s.i] == null) },
+  { t: '내 나라로 여행!', d: '내 나라를 골라 갈 수 있어요. 내 나라가 없다면 2코인을 받아요.', img: 'sailboat', f: visitOwnCountry },
+  { t: '랜드마크 퀴즈!', d: '유명한 건물이 어느 나라에 있는지 맞히면 5코인을 받아요.', img: 'crown', f: p => quiz(p, 'landmark') },
+  { t: '짐 보관료', d: '은행에 짐 보관료 2코인을 내요.', img: 'wrapped_gift', f: p => pay(p, null, 2) },
+  { t: '우산을 잃어버렸어요', d: '면제권이 있으면 한 장 쓰고, 없으면 2코인을 내요.', img: 'umbrella', f: p => { if (p.pass) { p.pass--; render(); } else return pay(p, null, 2); } },
+  { t: '나라 관리비', d: '내 나라 하나마다 1코인씩, 최대 4코인을 내요.', img: 'notebook_with_decorative_cover', f: p => pay(p, null, Math.min(4, owned(p).length)) },
+  { t: '은행의 깜짝 기부', d: '은행이 기부함에 4코인을 넣어요.', img: 'red_heart', f: () => transfer(null, 'fund', 4) },
+  { t: '여행 경비 지원', d: '15코인 미만이면 6코인, 그 외에는 3코인을 받아요.', img: 'money_bag', f: p => transfer(null, p, p.money < 15 ? 6 : 3) },
 ];
+async function resolveEvent(p, c, category) {
+  const start = category === '출발 이벤트';
+  setMsg(`${category}: <b>${c.t}</b>`);
+  SFX.card(); say(`${c.t} ${c.d}`);
+  const html = `<div class="head"><img src="${IMG(c.img)}" alt=""></div><span class="event-kind${start ? ' start' : ''}">${category}</span><h2>${c.t}</h2><p>${c.d}</p>`;
+  if (c.choose) return c.choose(p, html);
+  await ask(html, [{ label: '좋아요!', value: 1, cls: 'go' }]);
+  await c.f(p);
+}
 async function cardFlow(p) {
   if (!G.deck.length) G.deck = shuffle(CARDS.map((_, i) => i));
-  const c = CARDS[G.deck.pop()];
-  SFX.card(); say(`${c.t} ${c.d}`);
-  await ask(`<div class="head"><img src="${IMG('wrapped_gift')}" alt=""><img src="${IMG(c.img)}" alt=""></div><h2>${c.t}</h2><p>${c.d}</p>`, [{ label: '좋아요!', value: 1, cls: 'go' }]);
-  await c.f(p);
+  return resolveEvent(p, CARDS[G.deck.pop()], '깜짝 카드');
 }
 async function festival(p) {
   const mine = owned(p);
@@ -721,84 +916,97 @@ async function festival(p) {
   setMsg(`${SQ[i].name}에서 축제가 열려요! 통행료 ${FESTX}배!<br><small>다른 친구가 축제를 열면 옮겨 가요</small>`, true);
   return wait(1800);
 }
-async function quiz(p) {
+async function quiz(p, type = 'capital') {
   const q = CITIES[rnd(CITIES.length)];
   const opts = shuffle([q, ...shuffle(CITIES.filter(s => s !== q)).slice(0, 2)]);
-  say(`${q.name}의 수도는 어디일까요?`);
-  const v = await ask(`<div class="big">${flag(q.flag)}</div><h2>${q.name}의 수도는 어디일까요?</h2>`, opts.map(o => ({ label: o.cap, value: o.i, cls: 'opt' })), bs => bs[rnd(bs.length)].value);
-  if (v === q.i) { SFX.win(); setMsg(`정답! ${q.name}의 수도는 ${q.cap}! 5코인!`, true); await transfer(null, p, 5); }
-  else { SFX.bad(); setMsg(`아쉬워요! ${q.name}의 수도는 ${jo(q.cap, '이에요', '예요')}`, true); await wait(2200); }
+  const question = type === 'landmark' ? `${q.lm}은 어느 나라에 있을까요?`
+    : type === 'flag' ? '어느 나라의 국기일까요?' : `${q.name}의 수도는 어디일까요?`;
+  const answer = type === 'capital' ? q.cap : q.name;
+  say(question);
+  const v = await ask(`${type === 'landmark' ? '' : `<div class="big">${flag(q.flag)}</div>`}<h2>${question}</h2>`,
+    opts.map(o => ({ label: type === 'capital' ? o.cap : o.name, value: o.i, cls: 'opt' })),
+    bs => bs[rnd(bs.length)].value);
+  if (v === q.i) { SFX.win(); setMsg(`정답! ${answer}! 5코인!`, true); await transfer(null, p, 5); }
+  else { SFX.bad(); setMsg(`아쉬워요! 정답은 ${jo(answer, '이에요', '예요')}`, true); await wait(2200); }
 }
 
 async function planeFlow(p) {
   setMsg(p.ai ? '풍선 여행! 컴퓨터가 갈 곳을 골라요' : '풍선 여행! 가고 싶은 칸을 눌러요', true);
-  if (!p.ai) showPassportGuide(p, CITIES.map(s => ({ s })));
   const t = await pickSquare(i => i !== PLANE, p.ai ? i => SQ[i].type === 'city'
     && (G.own[i] === p.idx || (G.own[i] == null && p.money >= SQ[i].price)) : null);
-  hidePassportGuide();
-  await flyTo(p, t);
+  const crossedStart = t < p.pos;
+  await flyTo(p, t, false);
+  if (crossedStart) await paySalary(p, '풍선 여행 월급');
   await land(p);
 }
 
-/* ---------- 주사위 미리 보기와 여권 길잡이 ---------- */
+/* ---------- 굴리기 전 안내 ---------- */
 const WAYS = n => 6 - Math.abs(7 - n); // 주사위 두 개로 n이 나오는 경우 (36가지 중)
-function riskOf(p, s) {
-  if (s.type === 'city') {
-    const o = G.own[s.i];
-    if (o == null) return { c: 'g', t: '빈 땅' };
-    if (o === p.idx) return { c: 'g', t: '내 땅' };
-    const news = newsNow();
-    const possible = s.i < p.pos && !news ? (G.firstLapDone ? [null, ...NEWS] : NEWS) : [news];
-    const tolls = possible.map(event => tollInfo(s, event).toll);
-    const low = Math.min(...tolls), high = Math.max(...tolls);
-    const c = high >= 25 ? 'r' : high >= 10 ? 'y' : 'g';
-    return { c, t: low === high ? `${high}코인` : `최대 ${high}`, low, high, pass: p.pass > 0, toll: true };
-  }
-  const effects = { start: `+${salaryNow()}`, fund: G.fund ? `+${G.fund}` : '', donate: `-${DONATE}` };
-  return { c: 'g', t: effects[s.type] || '' };
+function rollDestinations(p) {
+  return Array.from({ length: 11 }, (_, i) => {
+    const n = i + 2, double = n % 2 === 0 ? 1 : 0;
+    const ways = p.island > 1 ? double : WAYS(n) - (G.dbl === 2 ? double : 0);
+    return { n, s: SQ[(p.pos + n) % NSQ], ways };
+  });
 }
-function showRisk(p, destinations) {
-  const rs = destinations.map(r => ({ ...r, ...(r.ways ? riskOf(p, r.s) : { c: 'g', t: '' }) }));
-  if (!rs.some(r => r.toll)) return;
-  const danger = rs.filter(r => r.c === 'r').sort((a, b) => b.ways - a.ways || b.high - a.high);
-  const summary = danger.slice(0, 2).map(r =>
-    `<span><b>${r.n}</b> → ${r.s.name} ${r.low < r.high ? '최대 ' : ''}${r.high}코인</span>`
+function tollRange(p, s) {
+  const news = newsNow();
+  const possible = s.i < p.pos && !news ? (G.firstLapDone ? [null, ...NEWS] : NEWS) : [news];
+  const tolls = possible.map(event => tollInfo(s, event).toll);
+  return { low: Math.min(...tolls), high: Math.max(...tolls) };
+}
+function showRiskToast(p, destinations, delay = 0) {
+  const danger = destinations
+    .filter(({ s, ways }) => ways > 0 && s.type === 'city' && G.own[s.i] != null && G.own[s.i] !== p.idx)
+    .map(r => {
+      const toll = tollRange(p, r.s);
+      const balance = p.money + (r.s.i < p.pos ? salaryNow() : 0) + (completesPassport(p, r.s) ? STAMP_BONUS : 0);
+      return { ...r, ...toll, short: toll.high > balance };
+    })
+    .filter(r => r.high >= 25 || r.short)
+    .sort((a, b) => b.short - a.short || b.high - a.high || b.ways - a.ways)
+    .slice(0, 2);
+  if (!danger.length) return;
+  const places = danger.map(r =>
+    `<div class="toast-row"><span class="note banknote-stack" aria-hidden="true"></span>${rollToastNumber(r.n)}
+      <span><b>${r.s.name} 통행료</b><small>${r.low < r.high ? '최대 ' : ''}${r.high}코인</small></span>
+    </div>`
   ).join('');
-  $('#risk').innerHTML = `<div class="rk-h"><b>${summary ? '통행료 조심' : '주사위별 도착지'}</b>${summary}${danger.length > 2 ? `<small>외 ${danger.length - 2}곳</small>` : ''}</div>
-    <div class="rk">${rs.map(r => {
-      const name = r.ways ? r.s.name : '무인도';
-      const ways = r.ways || 1; // 합 2, 12는 더블밖에 없어 무인도로 가는 경우가 한 가지예요.
-      const toll = r.toll ? ` · 통행료 ${r.low === r.high ? r.high : `${r.low}~${r.high}`}코인` : '';
-      const label = `${r.n} · ${name}${toll} · 36가지 중 ${ways}가지${r.pass ? ' · 면제권 사용 가능' : ''}`;
-      return `<div class="rc ${r.c}" role="group" aria-label="${label}" title="${label}">
-        <b>${r.n}</b><span class="rk-place">${name}</span><span class="rk-cost">${r.t}</span>
-        <i aria-hidden="true" style="--ways:${ways}"></i>${r.pass ? `<img src="${IMG('sparkles')}" alt="">` : ''}
-      </div>`;
-    }).join('')}</div>
-    <div class="rk-f"><span class="y">주의 10~24</span> · <span class="r">위험 25코인 이상</span> · <span>막대가 길수록 잘 나와요</span></div>`;
-  for (const r of rs) if (r.c === 'r') r.s.el.classList.add('risk');
+  showTurnToast($('#riskToast'), p, `${places}${p.pass ? '<small class="toast-pass">면제권 사용 가능</small>' : ''}`, delay);
+  for (const r of danger) r.s.el.classList.add('risk');
 }
-function hideRisk() { const e = $('#risk'); if (e) e.innerHTML = ''; SQ.forEach(s => s.el && s.el.classList.remove('risk')); }
+function clearRiskHighlight() {
+  for (const s of CITIES) s.el?.classList.remove('risk');
+}
 
-function showPassportGuide(p, destinations) {
-  if (AUTO) return;
-  const targets = destinations
-    .filter(({ s, ways }) => ways !== 0 && s.type === 'city' && !p.stamps.includes(s.i))
-    .map(r => ({ ...r, left: missingStamps(p, r.s) }))
-    .sort((a, b) => a.left - b.left || (b.ways ?? 0) - (a.ways ?? 0));
-  const guide = $('#passportGuide');
-  guide.innerHTML = '';
-  if (!targets.length) return;
-  const benefits = targets.slice(0, 2).map(({ s, n, left }) => {
-    const reward = left === 1 ? `+${STAMP_BONUS}코인` : `도장 ${s.mates.length - left + 1}/${s.mates.length}`;
-    return `<li class="${left === 1 ? 'reward' : ''}">${flag(s.flag)}<span>${s.name}${n ? ` · 합 ${n}` : ''}</span><b>${reward}</b></li>`;
-  }).join('');
-  guide.innerHTML = `<div><img src="${IMG('notebook_with_decorative_cover')}" alt=""> 여권 추천 <small>완성 +${STAMP_BONUS}코인</small></div><ul>${benefits}</ul>`;
-  for (const { s, left } of targets) s.el.classList.add(left === 1 ? 'passport-reward' : 'passport-stop');
+const toastTimers = new WeakMap();
+function clearTurnToast(toast) {
+  clearTimeout(toastTimers.get(toast));
+  toastTimers.delete(toast);
+  toast.classList.remove('on');
+  toast.innerHTML = '';
 }
-function hidePassportGuide() {
-  $('#passportGuide').innerHTML = '';
-  for (const s of CITIES) s.el.classList.remove('passport-reward', 'passport-stop');
+function showTurnToast(toast, p, content, delay = 0) {
+  clearTurnToast(toast);
+  toast.style.setProperty('--pc', p.color);
+  toast.style.setProperty('--toast-delay', `${delay}ms`);
+  toast.innerHTML = `<div class="toast-body">${content}</div>`;
+  toast.classList.add('on');
+  toastTimers.set(toast, setTimeout(() => clearTurnToast(toast), 3000 + delay));
+}
+function rollToastNumber(n) {
+  return `<span class="toast-roll" role="group" aria-label="주사위 합계 ${n}"><strong aria-hidden="true">${n}</strong></span>`;
+}
+function showPassportToast(p, destinations) {
+  const target = destinations.filter(({ s, ways }) => ways > 0 && completesPassport(p, s))
+    .sort((a, b) => b.ways - a.ways || a.n - b.n)[0];
+  if (!target) return false;
+  const { n, s } = target;
+  showTurnToast($('#passportToast'), p, `<div class="toast-row"><img src="${IMG('notebook_with_decorative_cover')}" alt="">${rollToastNumber(n)}
+    <span><b>${SETS[s.set].name} 여권 완성</b><small>${s.name} 도장 · +${STAMP_BONUS}코인</small></span>
+  </div>`);
+  SFX.hint();
+  return true;
 }
 
 /* ---------- 차례 ---------- */
@@ -810,15 +1018,10 @@ async function turn(p) {
     else setMsg(p.ai ? '컴퓨터가 주사위를 굴려요!' : `${p.name} 차례! 주사위를 굴려요`, true);
     if (G.finalLeft != null) $('#msg').innerHTML += `<br><b style="color:#e8336d">마지막 바퀴! ${G.finalLeft === 1 ? '이번이 마지막 차례예요' : `${G.finalLeft}번 남았어요`}</b>`;
     lastBtn();
-    if (!AUTO && !p.ai && p.island === 0) {
-      const destinations = Array.from({ length: 11 }, (_, i) => {
-        const n = i + 2, s = SQ[(p.pos + n) % NSQ];
-        // 두 번 연속 더블 뒤에는 같은 눈 한 쌍이 나와도 이 칸에 도착하지 않아요.
-        const ways = WAYS(n) - (G.dbl === 2 && n % 2 === 0 ? 1 : 0);
-        return { n, s, ways };
-      });
-      showRisk(p, destinations);
-      showPassportGuide(p, destinations);
+    if (!AUTO && !p.ai) {
+      const destinations = rollDestinations(p);
+      const hasPassportToast = showPassportToast(p, destinations);
+      showRiskToast(p, destinations, hasPassportToast ? 130 : 0);
     }
     const [a, b] = await rollDice(), dbl = a === b, n = a + b;
     if (p.island > 0) {
@@ -850,6 +1053,9 @@ async function loop() {
 }
 function startGame(g) {
   updateSavedRoute(g);
+  clearTurnToast($('#passportToast'));
+  clearTurnToast($('#riskToast'));
+  clearRiskHighlight();
   for (const p of g.players) { p.stamps = p.stamps || []; p.setStamp = p.setStamp || []; p.tollIn = p.tollIn || 0; p.lm = p.lm || 0; }
   g.earn = g.earn || SQ.map(() => 0); if (g.news === undefined) g.news = null;
   G = g; $('#screen').hidden = true;
@@ -1003,15 +1209,15 @@ function showRules(fromSetup) {
     <li>두 주사위가 같으면 <b>더블</b>! 한 번 더 굴려요. 세 번 연속 더블이면 무인도로 가요.</li>
     <li>주인 없는 나라에 서면 그 나라를 <b>살 수 있어요</b>. 나라마다 수도를 배워요.</li>
     <li>내 나라에 다시 오면 <b>집</b>을 지어요(3채까지). 집이 3채면 <b>랜드마크</b>(에펠탑, 경복궁…)를 세워요. 통행료가 아주 커져요.</li>
-    <li>같은 색 나라는 한 <b>대륙</b>이에요. 한 대륙을 다 모으면 그 나라들 통행료가 <b>${SETX}배</b>!</li>
+    <li>같은 색 나라는 한 <b>지역 묶음</b>이에요. 같은 색을 모두 모으면 그 나라들 통행료가 <b>${SETX}배</b>!</li>
     <li>친구 나라에 서면 친구에게 <b>통행료</b>를 내요. <b>면제권</b>이 있으면 쓸지 말지 골라요.</li>
-    <li>처음 가 본 나라에 서면 <b>여권 도장</b>을 찍어요. 한 대륙 도장을 다 모으면 <b>${STAMP_BONUS}코인</b>! 보라색 테두리는 새 도장, 금색 테두리는 바로 보상을 받는 곳이에요. 친구 이름표를 누르면 여권을 볼 수 있어요.</li>
+    <li>처음 가 본 나라에 서면 <b>여권 도장</b>을 찍어요. 같은 색 나라의 도장을 다 모으면 <b>${STAMP_BONUS}코인</b>! 이번 주사위로 완성할 수 있으면 굴리기 전에 잠깐 알려줘요. 친구 이름표를 누르면 여권을 볼 수 있어요.</li>
     <li>가장 먼저 출발 칸을 한 바퀴 돌아오면 <b>세계 뉴스</b>가 열려요. 모두가 두 차례씩 플레이할 동안 효과가 이어져요. 뉴스가 끝난 뒤 출발 칸을 지날 때마다 <b>${NEWS_CHANCE * 100}%</b> 확률로 새 뉴스가 열려요.</li>
-    <li>출발 칸을 지나가면 <b>월급 ${SALARY}코인</b>을 받아요. 처음엔 모두 ${START_MONEY}코인으로 시작해요.</li>
+    <li>출발 칸을 지나가면 <b>월급 ${SALARY}코인</b>을 받아요. 이번 판에서 가장 먼저 출발을 지나거나 출발 칸에 정확히 도착하면 <b>출발 이벤트</b>가 열려요. 처음엔 모두 ${START_MONEY}코인으로 시작해요.</li>
     <li>무인도: 더블이 나오면 바로 나가고, 아니면 세 번째 차례에 나가요.</li>
     <li>기부하기 칸에서 넣은 돈은 <b>기부함</b> 칸에 서는 사람이 모두 가져가요.</li>
     <li>풍선 여행: 가고 싶은 칸을 눌러 날아가요. 깜짝 카드: 좋은 일도, 아쉬운 일도 생겨요. <b>축제</b> 카드를 뽑으면 내 나라 하나의 통행료가 2배!</li>
-    <li>돈이 모자라면 나라를 은행에 <b>반값</b>에 팔아요. 다 팔아도 모자라면 <b>파산</b>! 남은 친구들끼리 <b>계속할지, 끝낼지</b> 골라요. 끝나면 돈과 나라를 더해 순위를 정해요.</li>
+    <li>돈이 모자라면 나라를 은행에 팔거나 바로 <b>파산</b>할 수 있어요. 매각가는 <b>나라와 건물 정가 합계의 ${SELL_PERCENT}%</b>예요. 소수점은 올려요. 파산하면 남은 친구들끼리 계속할지 골라요.</li>
     <li>돈 그림: <span class="cash" style="font-size:1.1em"><span class="note h">100</span></span> 은 100코인, <span class="cash" style="font-size:1.1em"><span class="note">10</span></span> 은 10코인, ${coin('style="height:1.1em;vertical-align:-.2em"')} 은 1코인이에요.</li>
   </ol><div class="row"><button class="btn go" id="ok">알겠어요!</button></div></div>`;
   $('#ok').onclick = () => { SFX.click(); if (fromSetup) showSetup(); else if (prev && G && G.over) { sc.innerHTML = prev; } else sc.hidden = true; };

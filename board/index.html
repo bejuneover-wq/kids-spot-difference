@@ -19,12 +19,10 @@
     <div id="center">
       <div id="turnHeader">
         <div id="turn"><img id="tav" alt=""><span id="tname"></span></div>
-        <div id="passportGuide" aria-live="polite"></div>
       </div>
       <div id="dice"><div class="dwrap"><div class="die" id="d1"></div></div><div class="dwrap"><div class="die" id="d2"></div></div></div>
       <div id="sum"></div>
       <button id="roll" disabled>굴리기!</button>
-      <div id="risk"></div>
       <div id="msg"></div>
       <div id="news"></div>
     </div>
@@ -37,6 +35,10 @@
       <button class="ib" id="bLast" hidden>마지막 바퀴</button>
       <button class="ib" id="bRules" title="규칙">규칙</button>
       <button class="ib" id="bSound" title="소리"></button>
+      <div id="turnToasts">
+        <div id="passportToast" class="turn-toast reward" role="status" aria-atomic="true"></div>
+        <div id="riskToast" class="turn-toast warning" role="status" aria-atomic="true"></div>
+      </div>
     </div>
     <div id="players"></div>
   </div>
